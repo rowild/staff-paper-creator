@@ -10,6 +10,15 @@
     display: none !important;
   }
 
+  /* Hide side drawer and ensure canvas is visible */
+  aside {
+    display: none !important;
+  }
+
+  main {
+    margin-left: 0 !important;
+  }
+
   /* Reset body for clean printing */
   body {
     margin: 0 !important;

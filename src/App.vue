@@ -1,18 +1,28 @@
 <template>
-  <div class="min-h-screen bg-gray-50 px-6 py-8 md:px-10">
-    <header class="mx-auto mb-8 max-w-5xl print-hidden">
-      <h1 class="text-3xl font-bold text-gray-800">
-        Staff paper creator
-        <span class="ml-2 text-sm font-normal text-gray-500">v{{ version }}</span>
-      </h1>
-      <p class="mt-2 text-gray-600">Configure printable staff paper tailored to your needs.</p>
-    </header>
-
-    <section
-      id="configuration-panel"
-      class="mx-auto mb-8 max-w-5xl rounded-lg bg-white p-6 shadow-md print-hidden"
+  <div class="min-h-screen bg-gray-50 flex print-hidden">
+    <!-- Side Drawer -->
+    <aside
+      :class="[
+        'fixed left-0 top-0 h-full bg-white shadow-lg transition-transform duration-300 z-40 overflow-y-auto',
+        drawerOpen ? 'translate-x-0' : '-translate-x-full'
+      ]"
+      style="width: 400px;"
     >
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-gray-800">Configuration</h2>
+          <button
+            @click="drawerOpen = false"
+            class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+            aria-label="Close drawer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Configuration content -->
+        <div id="configuration-panel" class="space-y-6">
+      <div class="flex flex-col gap-6">
         <div class="flex flex-col gap-2">
           <label for="paper-size" class="text-sm font-medium text-gray-700">Paper size</label>
           <select
@@ -126,10 +136,10 @@
 
       </div>
 
-      <div class="mt-6">
+      <div>
         <label class="text-sm font-medium text-gray-700 mb-3 block">Page margins</label>
         <p class="text-xs text-gray-600 mb-4">Adjusting margins automatically recalculates inter-stave spacing to fit all staves on the page</p>
-        <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+        <div class="grid grid-cols-3 gap-4">
           <!-- Top margin (centered in top row) -->
           <div class="col-start-2 flex flex-col items-center gap-2">
             <div class="flex items-center gap-2">
@@ -279,7 +289,7 @@
         </div>
       </div>
 
-      <div class="mt-6 flex flex-wrap gap-3">
+      <div class="flex flex-col gap-3">
         <button
           type="button"
           class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -296,10 +306,33 @@
         >
           Print
         </button>
+        </div>
       </div>
-    </section>
+    </aside>
 
-    <section class="mx-auto max-w-5xl rounded-lg bg-white p-6 shadow-md">
+    <!-- Main Content Area -->
+    <main class="flex-1 transition-all duration-300" :style="{ marginLeft: drawerOpen ? '400px' : '0' }">
+      <!-- Toggle Button -->
+      <button
+        v-if="!drawerOpen"
+        @click="drawerOpen = true"
+        class="fixed left-4 top-4 z-30 flex h-12 w-12 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        aria-label="Open configuration"
+      >
+        ☰
+      </button>
+
+      <!-- Header -->
+      <header class="px-6 py-8 md:px-10">
+        <h1 class="text-3xl font-bold text-gray-800">
+          Staff paper creator
+          <span class="ml-2 text-sm font-normal text-gray-500">v{{ version }}</span>
+        </h1>
+        <p class="mt-2 text-gray-600">Configure printable staff paper tailored to your needs.</p>
+      </header>
+
+      <!-- Canvas Section -->
+      <section class="px-6 md:px-10">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600 print-hidden">
         <span>Paper: {{ selectedPaperSize }} ({{ displayPaperSize }})</span>
         <span>Staves: {{ staffCountText }}</span>
@@ -317,6 +350,7 @@
         </div>
       </div>
     </section>
+    </main>
   </div>
 </template>
 
@@ -371,6 +405,9 @@ const orientationOptions = [
 ]
 
 const staffPresetOptions = Object.freeze([4, 7, 10, 13, 16, 19, 22, 24])
+
+// UI state
+const drawerOpen = ref(true) // Side drawer open by default
 
 const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
