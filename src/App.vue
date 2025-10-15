@@ -21,8 +21,7 @@
         </div>
 
         <!-- Configuration content -->
-        <div id="configuration-panel" class="space-y-6">
-      <div class="flex flex-col gap-6">
+        <div id="configuration-panel" class="flex flex-col gap-6">
         <div class="flex flex-col gap-2">
           <label for="paper-size" class="text-sm font-medium text-gray-700">Paper size</label>
           <select
@@ -79,9 +78,8 @@
             Enter a value between 1 and 200 to generate custom staves.
           </p>
         </div>
-      </div>
 
-      <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div class="flex flex-col gap-2">
           <label class="text-sm font-medium text-gray-700">Barlines</label>
           <div class="flex items-center gap-3">
@@ -329,6 +327,7 @@
         >
           Print
         </button>
+        </div>
         </div>
       </div>
     </aside>
