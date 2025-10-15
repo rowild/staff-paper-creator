@@ -9,7 +9,7 @@
       id="configuration-panel"
       class="mx-auto mb-8 max-w-5xl rounded-lg bg-white p-6 shadow-md print-hidden"
     >
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div class="flex flex-col gap-2">
           <label for="paper-size" class="text-sm font-medium text-gray-700">Paper size</label>
           <select
@@ -37,7 +37,7 @@
           </select>
         </div>
 
-        <div class="flex flex-col gap-2 lg:col-span-2">
+        <div class="flex flex-col gap-2">
           <label for="staff-count" class="text-sm font-medium text-gray-700">Staves per page</label>
           <div class="flex flex-col gap-2 sm:flex-row">
             <select
@@ -65,6 +65,56 @@
           <p v-if="selectedStaffOption === 'custom' && !hasValidStaffCount" class="text-sm text-red-600">
             Enter a value between 1 and 200 to generate custom staves.
           </p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Barlines</label>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="showBarlines = !showBarlines"
+              :class="[
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                showBarlines ? 'bg-blue-600' : 'bg-gray-300'
+              ]"
+            >
+              <span
+                :class="[
+                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                  showBarlines ? 'translate-x-6' : 'translate-x-1'
+                ]"
+              ></span>
+            </button>
+            <span class="text-sm text-gray-600">{{ showBarlines ? 'Show' : 'Hide' }} barlines</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Line spacing (spatium)</label>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="spatiumValue = Math.max(4, spatiumValue - 1)"
+              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :disabled="spatiumValue <= 4"
+              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
+            >
+              −
+            </button>
+            <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ spatiumValue }}px</span>
+            <button
+              type="button"
+              @click="spatiumValue = Math.min(20, spatiumValue + 1)"
+              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :disabled="spatiumValue >= 20"
+              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
+            >
+              +
+            </button>
+          </div>
+          <p class="text-xs text-gray-500">Adjust the vertical distance between staff lines (4-20px)</p>
         </div>
       </div>
 
@@ -132,6 +182,8 @@ const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
 const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
+const showBarlines = ref(true)
+const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE)
 
 const canvasRef = ref(null)
 
@@ -202,13 +254,20 @@ const drawStaves = () => {
   renderer.resize(dimensions.width, dimensions.height)
   const context = renderer.getContext()
 
-  const config = calculateStaffConfig(dimensions, count)
+  const config = calculateStaffConfig(dimensions, count, spatiumValue.value)
 
   for (let index = 0; index < config.staffCount; index += 1) {
     const y = config.margin + config.topSpacing + index * (config.staffHeight + config.staffGap)
     const stave = new VF.Stave(config.margin, y, config.staffWidth, {
-      spacing_between_lines_px: config.spacingBetweenLines
+      spacing_between_lines_px: spatiumValue.value
     })
+
+    // Set barline visibility based on toggle
+    if (!showBarlines.value) {
+      stave.setBegBarType(VF.Barline.type.NONE)
+      stave.setEndBarType(VF.Barline.type.NONE)
+    }
+
     stave.setContext(context).draw()
   }
 }
@@ -229,5 +288,5 @@ const printPage = () => {
   window.print()
 }
 
-watch([selectedPaperSize, selectedOrientation, staffCount], renderStaffPaper, { immediate: true })
+watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue], renderStaffPaper, { immediate: true })
 </script>
