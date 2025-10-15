@@ -21,7 +21,7 @@
         </div>
 
         <!-- Configuration content -->
-        <div id="configuration-panel" class="flex flex-col gap-6">
+        <div id="configuration-panel" class="flex flex-col gap-4">
         <div class="flex flex-col gap-2">
           <label for="paper-size" class="text-sm font-medium text-gray-700">Paper size</label>
           <select
@@ -33,7 +33,6 @@
               {{ size.label }}
             </option>
           </select>
-          <p class="text-sm text-gray-500">{{ displayPaperSize }}</p>
         </div>
 
         <div class="flex flex-col gap-2">
@@ -56,7 +55,7 @@
               id="staff-count"
               v-model="selectedStaffOption"
               @change="handlePresetChange"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:max-w-xs"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option v-for="preset in staffPresetOptions" :key="preset" :value="String(preset)">
                 {{ preset }} staves
@@ -80,89 +79,72 @@
         </div>
 
         <!-- Barlines Control -->
-        <div class="rounded-lg border border-gray-200 p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Barlines</label>
-              <p class="text-xs text-gray-500 mt-1">{{ showBarlines ? 'Show' : 'Hide' }} vertical lines at staff ends</p>
-            </div>
-            <button
-              type="button"
-              @click="showBarlines = !showBarlines"
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-gray-700">Barlines</label>
+          <button
+            type="button"
+            @click="showBarlines = !showBarlines"
+            :class="[
+              'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+              showBarlines ? 'bg-blue-600' : 'bg-gray-300'
+            ]"
+          >
+            <span
               :class="[
-                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-                showBarlines ? 'bg-blue-600' : 'bg-gray-300'
+                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                showBarlines ? 'translate-x-6' : 'translate-x-1'
               ]"
-            >
-              <span
-                :class="[
-                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                  showBarlines ? 'translate-x-6' : 'translate-x-1'
-                ]"
-              ></span>
-            </button>
-          </div>
+            ></span>
+          </button>
         </div>
 
         <!-- Vertical Alignment Control -->
-        <div class="rounded-lg border border-gray-200 p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Vertical alignment</label>
-              <p class="text-xs text-gray-500 mt-1">
-                {{ verticalAlignment === 'spread' ? 'Staves distributed across full page height' : 'Staves start at top margin with fixed spacing' }}
-              </p>
-            </div>
-            <button
-              type="button"
-              @click="verticalAlignment = verticalAlignment === 'spread' ? 'top' : 'spread'"
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-gray-700">Vertical alignment</label>
+          <button
+            type="button"
+            @click="verticalAlignment = verticalAlignment === 'spread' ? 'top' : 'spread'"
+            :class="[
+              'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+              verticalAlignment === 'spread' ? 'bg-blue-600' : 'bg-gray-300'
+            ]"
+          >
+            <span
               :class="[
-                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-                verticalAlignment === 'spread' ? 'bg-blue-600' : 'bg-gray-300'
+                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                verticalAlignment === 'spread' ? 'translate-x-6' : 'translate-x-1'
               ]"
-            >
-              <span
-                :class="[
-                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                  verticalAlignment === 'spread' ? 'translate-x-6' : 'translate-x-1'
-                ]"
-              ></span>
-            </button>
-          </div>
+            ></span>
+          </button>
         </div>
 
         <!-- Staff Line Spacing Control -->
-        <div class="rounded-lg border border-gray-200 p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
-              <p class="text-xs text-gray-500 mt-1">Distance between the 5 lines within each staff</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="spatiumValue <= 4"
-                :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
-              >
-                −
-              </button>
-              <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ spatiumValue }}px</span>
-              <button
-                type="button"
-                @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="spatiumValue >= 20"
-                :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
-              >
-                +
-              </button>
-            </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
+              @mouseup="stopHoldIncrement"
+              @mouseleave="stopHoldIncrement"
+              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+              :disabled="spatiumValue <= 4"
+              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
+            >
+              −
+            </button>
+            <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ spatiumValue }}px</span>
+            <button
+              type="button"
+              @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
+              @mouseup="stopHoldIncrement"
+              @mouseleave="stopHoldIncrement"
+              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+              :disabled="spatiumValue >= 20"
+              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
+            >
+              +
+            </button>
           </div>
         </div>
 

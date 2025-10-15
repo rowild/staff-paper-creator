@@ -74,12 +74,24 @@
     display: block !important;
   }
 
-  /* Hide the outer section styling */
+  /* Canvas section should be visible and properly styled */
   section {
     margin: 0 !important;
     padding: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+  }
+
+  /* Ensure canvas container and canvas are visible */
+  #canvas-container,
+  #staff-canvas {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Hide only the info text above canvas */
+  .print-hidden {
+    display: none !important;
   }
 }
 
