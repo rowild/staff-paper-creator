@@ -131,81 +131,97 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                @click="marginTop = Math.max(10, marginTop - 10)"
+                @click="marginTop = Math.max(0, marginTop - 10)"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginTop <= 10"
-                :class="{ 'opacity-50 cursor-not-allowed': marginTop <= 10 }"
+                :disabled="marginTop <= 0"
+                :class="{ 'opacity-50 cursor-not-allowed': marginTop <= 0 }"
               >
                 −
               </button>
+              <input
+                type="number"
+                v-model.number="marginTop"
+                min="0"
+                class="w-16 rounded-md border border-gray-300 px-2 py-1 text-center text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
               <button
                 type="button"
-                @click="marginTop = Math.min(200, marginTop + 10)"
+                @click="marginTop = marginTop + 10"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginTop >= 200"
-                :class="{ 'opacity-50 cursor-not-allowed': marginTop >= 200 }"
               >
                 +
               </button>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-xl">↑</span>
-              <span class="text-xs text-gray-600">{{ marginTop }}px</span>
+              <span class="text-xs text-gray-600">Top</span>
             </div>
           </div>
 
           <!-- Left and Right margins (middle row) -->
           <div class="col-start-1 flex items-center justify-end gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">←</span>
-              <span class="text-xs text-gray-600">{{ marginLeft }}px</span>
-            </div>
-            <div class="flex flex-col gap-1">
-              <button
-                type="button"
-                @click="marginLeft = Math.min(200, marginLeft + 10)"
-                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginLeft >= 200"
-                :class="{ 'opacity-50 cursor-not-allowed': marginLeft >= 200 }"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                @click="marginLeft = Math.max(10, marginLeft - 10)"
-                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginLeft <= 10"
-                :class="{ 'opacity-50 cursor-not-allowed': marginLeft <= 10 }"
-              >
-                −
-              </button>
+            <div class="flex flex-col items-center gap-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">←</span>
+                <span class="text-xs text-gray-600">Left</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  @click="marginLeft = Math.max(0, marginLeft - 10)"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="marginLeft <= 0"
+                  :class="{ 'opacity-50 cursor-not-allowed': marginLeft <= 0 }"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  v-model.number="marginLeft"
+                  min="0"
+                  class="w-14 rounded-md border border-gray-300 px-1 py-1 text-center text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  @click="marginLeft = marginLeft + 10"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
 
           <div class="col-start-3 flex items-center justify-start gap-2">
-            <div class="flex flex-col gap-1">
-              <button
-                type="button"
-                @click="marginRight = Math.min(200, marginRight + 10)"
-                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginRight >= 200"
-                :class="{ 'opacity-50 cursor-not-allowed': marginRight >= 200 }"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                @click="marginRight = Math.max(10, marginRight - 10)"
-                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginRight <= 10"
-                :class="{ 'opacity-50 cursor-not-allowed': marginRight <= 10 }"
-              >
-                −
-              </button>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-gray-600">{{ marginRight }}px</span>
-              <span class="text-xl">→</span>
+            <div class="flex flex-col items-center gap-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-600">Right</span>
+                <span class="text-xl">→</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  @click="marginRight = Math.max(0, marginRight - 10)"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="marginRight <= 0"
+                  :class="{ 'opacity-50 cursor-not-allowed': marginRight <= 0 }"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  v-model.number="marginRight"
+                  min="0"
+                  class="w-14 rounded-md border border-gray-300 px-1 py-1 text-center text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  @click="marginRight = marginRight + 10"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
 
@@ -213,24 +229,28 @@
           <div class="col-start-2 flex flex-col items-center gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xl">↓</span>
-              <span class="text-xs text-gray-600">{{ marginBottom }}px</span>
+              <span class="text-xs text-gray-600">Bottom</span>
             </div>
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                @click="marginBottom = Math.max(10, marginBottom - 10)"
+                @click="marginBottom = Math.max(0, marginBottom - 10)"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginBottom <= 10"
-                :class="{ 'opacity-50 cursor-not-allowed': marginBottom <= 10 }"
+                :disabled="marginBottom <= 0"
+                :class="{ 'opacity-50 cursor-not-allowed': marginBottom <= 0 }"
               >
                 −
               </button>
+              <input
+                type="number"
+                v-model.number="marginBottom"
+                min="0"
+                class="w-16 rounded-md border border-gray-300 px-2 py-1 text-center text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
               <button
                 type="button"
-                @click="marginBottom = Math.min(200, marginBottom + 10)"
+                @click="marginBottom = marginBottom + 10"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginBottom >= 200"
-                :class="{ 'opacity-50 cursor-not-allowed': marginBottom >= 200 }"
               >
                 +
               </button>
