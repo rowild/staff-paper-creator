@@ -9,15 +9,24 @@
       style="width: 400px;"
     >
       <div class="p-6">
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center justify-between gap-2 mb-6">
           <h2 class="text-xl font-bold text-gray-800">Configuration</h2>
-          <button
-            @click="drawerOpen = false"
-            class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-            aria-label="Close drawer"
-          >
-            ✕
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              @click="printPage"
+              class="flex h-12 px-4 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              aria-label="Print"
+            >
+              <span class="text-sm font-medium">Print</span>
+            </button>
+            <button
+              @click="drawerOpen = false"
+              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+              aria-label="Close drawer"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <!-- Configuration content -->
@@ -301,17 +310,6 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-3">
-        <button
-          type="button"
-          class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          :disabled="selectedStaffOption === 'custom' && !hasValidStaffCount"
-          :class="{ 'opacity-60 cursor-not-allowed': selectedStaffOption === 'custom' && !hasValidStaffCount }"
-          @click="renderStaffPaper"
-        >
-          Generate
-        </button>
-        </div>
         </div>
       </div>
     </aside>
@@ -427,8 +425,8 @@ const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
 const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
-const showBarlines = ref(true)
-const verticalAlignment = ref('spread') // 'spread' or 'top'
+const showBarlines = ref(false)
+const verticalAlignment = ref('top') // 'spread' or 'top'
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
 const marginTop = ref(50)
 const marginRight = ref(50)

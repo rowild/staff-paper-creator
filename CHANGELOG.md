@@ -47,6 +47,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tailwind CSS 4.1.14
 - TypeScript-aware development workflow
 
+## [0.0.3] - 2025-10-15
+
+### Added
+- Added a Print button within the configuration drawer mirroring the main print control.
+
+### Changed
+- Barlines toggle now defaults to off to prevent barlines until explicitly enabled.
+- Vertical alignment toggle now defaults to top alignment for stacked staff layouts.
+
 ## [0.0.2] - 2025-10-15
 
 ### Added
