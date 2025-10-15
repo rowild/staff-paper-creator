@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-screen bg-gray-50 flex print-hidden">
+  <div class="min-h-screen bg-gray-50 flex">
     <!-- Side Drawer (Right Side) -->
     <aside
       :class="[
-        'fixed right-0 top-0 h-full bg-white shadow-lg transition-transform duration-300 z-40 overflow-y-auto',
+        'fixed right-0 top-0 h-full bg-white shadow-lg transition-transform duration-300 z-40 overflow-y-auto print-hidden',
         drawerOpen ? 'translate-x-0' : 'translate-x-full'
       ]"
       style="width: 400px;"
@@ -319,7 +319,7 @@
     <!-- Main Content Area -->
     <main class="flex-1 transition-all duration-300" :style="{ marginRight: drawerOpen ? '400px' : '0' }">
       <!-- Toggle Buttons (Top Right) -->
-      <div class="fixed right-4 top-4 z-30 flex gap-2">
+      <div class="fixed right-4 top-4 z-30 flex gap-2 print-hidden">
         <button
           @click="printPage"
           class="flex h-12 px-4 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -337,7 +337,7 @@
       </div>
 
       <!-- Header -->
-      <header class="px-6 py-8 md:px-10">
+      <header class="px-6 py-8 md:px-10 print-hidden">
         <h1 class="text-3xl font-bold text-gray-800">
           Staff paper creator
           <span class="ml-2 text-sm font-normal text-gray-500">v{{ version }}</span>
