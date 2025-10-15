@@ -51,9 +51,10 @@ export function calculatePaperDimensions(paperSize, dpi, orientation = 'portrait
  * @param {object} paperDimensions - { width, height } in pixels
  * @param {number} staffCount - number of staves to render
  * @param {number} spatium - spacing between staff lines in pixels (default 10)
+ * @param {number} interStaffSpacing - spacing between different staves in pixels (default 60)
  * @returns {object} staff configuration
  */
-export function calculateStaffConfig(paperDimensions, staffCount = null, spatium = 10) {
+export function calculateStaffConfig(paperDimensions, staffCount = null, spatium = 10, interStaffSpacing = 60) {
   const { width, height } = paperDimensions;
   const margin = 50; // Fixed 50px margin for equal top and bottom spacing
   const usableHeight = height - (margin * 2);
@@ -62,15 +63,15 @@ export function calculateStaffConfig(paperDimensions, staffCount = null, spatium
   // Use the exact staff count requested
   const calculatedStaffCount = staffCount || Math.max(1, 10); // Default to 10 if not specified
 
-  // Use the provided spatium value (line spacing)
+  // Use the provided spatium value (line spacing within a staff)
   const spacingBetweenLines = spatium;
 
   // Calculate actual staff height based on spatium
   // A staff has 5 lines, so height is 4 spaces between lines
   const actualStaffHeight = 4 * spacingBetweenLines;
 
-  // Calculate spacing between staves based on staff height
-  const actualStaffGap = actualStaffHeight * 1.2;
+  // Use the provided inter-staff spacing
+  let actualStaffGap = interStaffSpacing;
 
   // Calculate total required height
   const totalRequiredHeight = (calculatedStaffCount * actualStaffHeight) + ((calculatedStaffCount - 1) * actualStaffGap);

@@ -68,7 +68,7 @@
         </div>
       </div>
 
-      <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div class="flex flex-col gap-2">
           <label class="text-sm font-medium text-gray-700">Barlines</label>
           <div class="flex items-center gap-3">
@@ -92,7 +92,7 @@
         </div>
 
         <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-gray-700">Line spacing (spatium)</label>
+          <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
           <div class="flex items-center gap-3">
             <button
               type="button"
@@ -114,7 +114,33 @@
               +
             </button>
           </div>
-          <p class="text-xs text-gray-500">Adjust the vertical distance between staff lines (4-20px)</p>
+          <p class="text-xs text-gray-500">Distance between the 5 lines within each staff (4-20px)</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Inter-staff spacing</label>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="interStaffSpacing = Math.max(20, interStaffSpacing - 5)"
+              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :disabled="interStaffSpacing <= 20"
+              :class="{ 'opacity-50 cursor-not-allowed': interStaffSpacing <= 20 }"
+            >
+              −
+            </button>
+            <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ interStaffSpacing }}px</span>
+            <button
+              type="button"
+              @click="interStaffSpacing = Math.min(150, interStaffSpacing + 5)"
+              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :disabled="interStaffSpacing >= 150"
+              :class="{ 'opacity-50 cursor-not-allowed': interStaffSpacing >= 150 }"
+            >
+              +
+            </button>
+          </div>
+          <p class="text-xs text-gray-500">Vertical distance between different staves (20-150px)</p>
         </div>
       </div>
 
@@ -183,7 +209,8 @@ const selectedOrientation = ref('portrait')
 const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
 const showBarlines = ref(true)
-const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE)
+const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
+const interStaffSpacing = ref(60) // Distance between different staves
 
 const canvasRef = ref(null)
 
@@ -254,7 +281,7 @@ const drawStaves = () => {
   renderer.resize(dimensions.width, dimensions.height)
   const context = renderer.getContext()
 
-  const config = calculateStaffConfig(dimensions, count, spatiumValue.value)
+  const config = calculateStaffConfig(dimensions, count, spatiumValue.value, interStaffSpacing.value)
 
   for (let index = 0; index < config.staffCount; index += 1) {
     const y = config.margin + config.topSpacing + index * (config.staffHeight + config.staffGap)
@@ -288,5 +315,5 @@ const printPage = () => {
   window.print()
 }
 
-watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue], renderStaffPaper, { immediate: true })
+watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue, interStaffSpacing], renderStaffPaper, { immediate: true })
 </script>
