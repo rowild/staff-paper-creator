@@ -13,7 +13,7 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "version": "1.0.0",
+  "version": "0.0.1",
   "dependencies": {
     "tailwindcss": "^4.1.14",
     "vexflow": "^5.0.0",

@@ -1,7 +1,10 @@
 <template>
   <div class="min-h-screen bg-gray-50 px-6 py-8 md:px-10">
     <header class="mx-auto mb-8 max-w-5xl print-hidden">
-      <h1 class="text-3xl font-bold text-gray-800">Staff paper creator</h1>
+      <h1 class="text-3xl font-bold text-gray-800">
+        Staff paper creator
+        <span class="ml-2 text-sm font-normal text-gray-500">v{{ version }}</span>
+      </h1>
       <p class="mt-2 text-gray-600">Configure printable staff paper tailored to your needs.</p>
     </header>
 
@@ -163,7 +166,9 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { Renderer, Stave, Barline } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
+import packageJson from '../package.json'
 
+const version = packageJson.version
 const DPI = 150
 
 const paperSizeOptions = Object.entries(PAPER_SIZES).map(([value, dimensions]) => ({
