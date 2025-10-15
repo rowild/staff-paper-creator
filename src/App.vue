@@ -99,7 +99,9 @@
           <div class="flex items-center gap-3">
             <button
               type="button"
-              @click="spatiumValue = Math.max(4, spatiumValue - 1)"
+              @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
+              @mouseup="stopHoldIncrement"
+              @mouseleave="stopHoldIncrement"
               class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
               :disabled="spatiumValue <= 4"
               :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
@@ -109,7 +111,9 @@
             <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ spatiumValue }}px</span>
             <button
               type="button"
-              @click="spatiumValue = Math.min(20, spatiumValue + 1)"
+              @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
+              @mouseup="stopHoldIncrement"
+              @mouseleave="stopHoldIncrement"
               class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
               :disabled="spatiumValue >= 20"
               :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
@@ -131,7 +135,9 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                @click="marginTop = Math.max(0, marginTop - 10)"
+                @mousedown="startHoldIncrement(() => marginTop = Math.max(0, marginTop - 10))"
+                @mouseup="stopHoldIncrement"
+                @mouseleave="stopHoldIncrement"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
                 :disabled="marginTop <= 0"
                 :class="{ 'opacity-50 cursor-not-allowed': marginTop <= 0 }"
@@ -146,7 +152,9 @@
               />
               <button
                 type="button"
-                @click="marginTop = marginTop + 10"
+                @mousedown="startHoldIncrement(() => marginTop = marginTop + 10)"
+                @mouseup="stopHoldIncrement"
+                @mouseleave="stopHoldIncrement"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
               >
                 +
@@ -168,7 +176,9 @@
               <div class="flex items-center gap-1">
                 <button
                   type="button"
-                  @click="marginLeft = Math.max(0, marginLeft - 10)"
+                  @mousedown="startHoldIncrement(() => marginLeft = Math.max(0, marginLeft - 10))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
                   class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
                   :disabled="marginLeft <= 0"
                   :class="{ 'opacity-50 cursor-not-allowed': marginLeft <= 0 }"
@@ -183,7 +193,9 @@
                 />
                 <button
                   type="button"
-                  @click="marginLeft = marginLeft + 10"
+                  @mousedown="startHoldIncrement(() => marginLeft = marginLeft + 10)"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
                   class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
                 >
                   +
@@ -201,7 +213,9 @@
               <div class="flex items-center gap-1">
                 <button
                   type="button"
-                  @click="marginRight = Math.max(0, marginRight - 10)"
+                  @mousedown="startHoldIncrement(() => marginRight = Math.max(0, marginRight - 10))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
                   class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
                   :disabled="marginRight <= 0"
                   :class="{ 'opacity-50 cursor-not-allowed': marginRight <= 0 }"
@@ -216,7 +230,9 @@
                 />
                 <button
                   type="button"
-                  @click="marginRight = marginRight + 10"
+                  @mousedown="startHoldIncrement(() => marginRight = marginRight + 10)"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
                   class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
                 >
                   +
@@ -234,7 +250,9 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                @click="marginBottom = Math.max(0, marginBottom - 10)"
+                @mousedown="startHoldIncrement(() => marginBottom = Math.max(0, marginBottom - 10))"
+                @mouseup="stopHoldIncrement"
+                @mouseleave="stopHoldIncrement"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
                 :disabled="marginBottom <= 0"
                 :class="{ 'opacity-50 cursor-not-allowed': marginBottom <= 0 }"
@@ -249,7 +267,9 @@
               />
               <button
                 type="button"
-                @click="marginBottom = marginBottom + 10"
+                @mousedown="startHoldIncrement(() => marginBottom = marginBottom + 10)"
+                @mouseup="stopHoldIncrement"
+                @mouseleave="stopHoldIncrement"
                 class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
               >
                 +
@@ -364,6 +384,31 @@ const marginBottom = ref(50)
 const marginLeft = ref(50)
 
 const canvasRef = ref(null)
+
+// Hold-to-increment functionality
+let holdIntervalId = null
+let holdTimeoutId = null
+
+const startHoldIncrement = (callback, initialDelay = 500, repeatInterval = 100) => {
+  // Execute once immediately on click
+  callback()
+
+  // Wait for initialDelay before starting auto-repeat
+  holdTimeoutId = setTimeout(() => {
+    holdIntervalId = setInterval(callback, repeatInterval)
+  }, initialDelay)
+}
+
+const stopHoldIncrement = () => {
+  if (holdTimeoutId) {
+    clearTimeout(holdTimeoutId)
+    holdTimeoutId = null
+  }
+  if (holdIntervalId) {
+    clearInterval(holdIntervalId)
+    holdIntervalId = null
+  }
+}
 
 const paperDimensions = computed(() =>
   calculatePaperDimensions(selectedPaperSize.value, DPI, selectedOrientation.value)
