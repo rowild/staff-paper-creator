@@ -258,7 +258,7 @@ const drawStaves = () => {
   for (let index = 0; index < config.staffCount; index += 1) {
     const y = config.margin + config.topSpacing + index * (config.staffHeight + config.staffGap)
     const stave = new Stave(config.margin, y, config.staffWidth, {
-      spacing_between_lines_px: spatiumValue.value
+      spacingBetweenLinesPx: spatiumValue.value
     })
 
     // Set barline visibility based on toggle
