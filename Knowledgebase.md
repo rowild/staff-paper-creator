@@ -185,6 +185,135 @@ Both terms are correct and interchangeable:
 - [VexFlow Tests](https://github.com/vexflow/vexflow/tree/main/tests)
 - [VexFlow 5.0 Release](https://github.com/vexflow/vexflow/releases)
 
+## Margin System and Auto-Spacing (v0.0.2)
+
+### The Problem
+Users need independent control over page margins (top, right, bottom, left) while ensuring all configured staves always fit on the page. Manual inter-stave spacing control conflicts with this requirement.
+
+### The Solution: Auto-Recalculating Inter-Stave Spacing
+
+When margins change, the system automatically recalculates inter-stave spacing to fit all staves within the available space.
+
+#### Formula
+```javascript
+// Calculate usable height
+const usableHeight = pageHeight - marginTop - marginBottom;
+
+// Calculate total height of all staves (without gaps)
+const totalStavesHeight = staffCount × staffHeight;
+
+// Calculate remaining space for gaps
+const availableSpaceForGaps = usableHeight - totalStavesHeight;
+
+// Number of gaps = number of staves - 1
+const numberOfGaps = staffCount - 1;
+
+// Calculate spacing to fill the page exactly
+const interStaveSpacing = availableSpaceForGaps / numberOfGaps;
+
+// Apply minimum spacing for readability
+const minSpacing = Math.max(5, staffHeight × 0.2);
+const finalSpacing = Math.max(minSpacing, interStaveSpacing);
+```
+
+#### Key Behaviors
+1. **Increasing top margin** → Top staff moves down, inter-stave spacing adjusts, bottom margin stays fixed
+2. **Increasing bottom margin** → Bottom space grows, inter-stave spacing adjusts, top staff stays fixed
+3. **Increasing both margins** → Staves compress with smaller spacing, all staves still fit
+4. **Decreasing margins** → Staves spread out with larger spacing
+
+#### Implementation Details
+- Top staff anchored at `marginTop` (topSpacing = 0)
+- Staff Y position: `marginTop + index × (staffHeight + staffGap)`
+- Minimum spacing prevents overlapping: `max(5px, staffHeight × 0.2)`
+- Both top and bottom margins always respected
+
+### Visual Margin Guides
+
+To make margins clearly visible, especially the bottom margin:
+
+```javascript
+// Draw dashed blue rectangle showing content area
+twoDContext.strokeStyle = '#93c5fd'; // light blue
+twoDContext.lineWidth = 1;
+twoDContext.setLineDash([5, 5]); // dashed line
+twoDContext.strokeRect(
+  marginLeft,
+  marginTop,
+  pageWidth - marginLeft - marginRight,
+  pageHeight - marginTop - marginBottom
+);
+twoDContext.setLineDash([]); // reset to solid line
+```
+
+**Visual indicators:**
+- Grey solid border = Page edge
+- Blue dashed border = Content area (inside margins)
+- White space between = Margins (top/right/bottom/left)
+- Staves = Rendered inside blue dashed area
+
+### Margin Controls UI
+
+**Features added in v0.0.2:**
+- Input fields for direct value entry with `v-model.number`
+- Minimum: 0px (no lower limit)
+- Maximum: unlimited (removed 200px cap)
+- +/- buttons for 10px increments
+- Real-time auto-update on input change
+
+```vue
+<input
+  type="number"
+  v-model.number="marginTop"
+  min="0"
+  class="w-16 rounded-md border border-gray-300 px-2 py-1 text-center text-sm"
+/>
+```
+
+### Print Functionality Enhancements
+
+#### Dynamic @page Size Injection
+
+```javascript
+// Create dynamic style element
+const printStyleElement = document.createElement('style');
+printStyleElement.setAttribute('media', 'print');
+printStyleElement.textContent = `
+  @page {
+    size: ${selectedPaperSize.value} ${selectedOrientation.value};
+    margin: 0;
+  }
+`;
+document.head.appendChild(printStyleElement);
+```
+
+#### Vue Lifecycle Integration
+```javascript
+onMounted(() => {
+  updatePrintStyles();
+});
+
+onUnmounted(() => {
+  if (printStyleElement && printStyleElement.parentNode) {
+    printStyleElement.parentNode.removeChild(printStyleElement);
+  }
+});
+
+// Watch for changes
+watch([selectedPaperSize, selectedOrientation], () => {
+  if (printStyleElement) {
+    updatePrintStyles();
+  }
+});
+```
+
+#### Print CSS Enhancements
+- Set `@page` size dynamically based on user selection
+- Remove all margins, padding, and decorative elements
+- Canvas scales to `width: 100%`, `height: auto`
+- Hide all UI controls with `.print-hidden` class
+- `page-break-inside: avoid` keeps canvas on single page
+
 ## Lessons Learned
 
 1. **Always check TypeScript source** when documentation seems outdated
@@ -192,3 +321,7 @@ Both terms are correct and interchangeable:
 3. **camelCase is the standard** for VexFlow 5.0+ (TypeScript convention)
 4. **Test with minimal examples** to isolate issues
 5. **VexFlow documentation lags behind** the TypeScript source code
+6. **Auto-spacing maintains consistency** - Remove manual controls that conflict with layout requirements
+7. **Visual feedback is critical** - Margin guides make changes immediately obvious
+8. **Input validation matters** - Use `v-model.number` for type safety with number inputs
+9. **Dynamic styles need cleanup** - Always remove injected DOM elements in onUnmounted

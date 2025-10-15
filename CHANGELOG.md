@@ -47,11 +47,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tailwind CSS 4.1.14
 - TypeScript-aware development workflow
 
+## [0.0.2] - 2025-10-15
+
+### Added
+- **4-direction margin controls** - Independent control for top, right, bottom, and left margins
+  - Circular/compass layout with directional arrows (↑ ↓ ← →)
+  - +/- buttons for 10px increments
+  - **Editable input fields** for direct value entry with auto-update
+  - Minimum value: 0px (no lower limit)
+  - Maximum value: unlimited (removed previous 200px cap)
+- **Visual margin guides** on canvas
+  - Light blue dashed rectangle showing content area (inside margins)
+  - Makes all four margins clearly visible in real-time
+  - Helps visualize margin changes instantly
+- **Auto-recalculating inter-stave spacing**
+  - When margins change, staves automatically adjust their spacing
+  - Maintains configured number of staves on the page
+  - Both top and bottom margins always respected
+  - No manual inter-stave spacing control needed
+- **Enhanced print functionality**
+  - Dynamic `@page` rule injection based on selected paper size/orientation
+  - Print preview now shows properly formatted pages matching canvas
+  - Edge-to-edge printing with zero margins in print mode
+  - All UI controls hidden during printing
+
+### Changed
+- Removed manual inter-stave spacing control (now automatic)
+- Margin controls now start at 0px instead of 10px
+- Margin controls have no maximum limit (was 200px)
+- Inter-stave spacing now calculated as: `(usableHeight - totalStavesHeight) / (numStaves - 1)`
+- Margin labels changed from "XXpx" to descriptive names (Top/Bottom/Left/Right)
+
+### Fixed
+- **CRITICAL**: Bottom margin now visually affects layout
+  - Visual guides make bottom margin changes clearly visible
+  - Inter-stave spacing adjusts when bottom margin changes
+  - Bottom margin white space now obvious on canvas
+- Print dialog now shows properly formatted A4/Letter/etc. pages
+  - Dynamic `@page` size based on user selection
+  - Canvas scales correctly for print output
+  - Maintains aspect ratio and staff rendering quality
+
+### Technical Details
+- Print styles use Vue lifecycle hooks (onMounted/onUnmounted)
+- Dynamic style injection for responsive `@page` rules
+- Canvas margin guide rendering with `setLineDash([5, 5])`
+- Minimum spacing constraint: `max(5px, staffHeight × 0.2)`
+- Input fields use `v-model.number` for automatic type conversion
+
+### Documentation
+- Updated margin system behavior in user interface
+- Added explanatory text: "Adjusting margins automatically recalculates inter-stave spacing"
+
 ## [Unreleased]
 
 ### Planned Features
 - Additional paper sizes
-- Margin controls
 - Line thickness options
 - Staff type selection (treble, bass, percussion)
 - Save/load configurations
