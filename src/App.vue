@@ -306,13 +306,44 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
 import { Renderer, Stave, Barline } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
 import packageJson from '../package.json'
 
 const version = packageJson.version
 const DPI = 150
+
+// Dynamic print style injection
+let printStyleElement = null
+
+const updatePrintStyles = () => {
+  // Remove existing style element if present
+  if (printStyleElement && printStyleElement.parentNode) {
+    printStyleElement.parentNode.removeChild(printStyleElement)
+  }
+
+  // Create new style element
+  printStyleElement = document.createElement('style')
+  printStyleElement.setAttribute('media', 'print')
+  printStyleElement.textContent = `
+    @page {
+      size: ${selectedPaperSize.value} ${selectedOrientation.value};
+      margin: 0;
+    }
+  `
+  document.head.appendChild(printStyleElement)
+}
+
+onMounted(() => {
+  updatePrintStyles()
+})
+
+onUnmounted(() => {
+  if (printStyleElement && printStyleElement.parentNode) {
+    printStyleElement.parentNode.removeChild(printStyleElement)
+  }
+})
 
 const paperSizeOptions = Object.entries(PAPER_SIZES).map(([value, dimensions]) => ({
   value,
@@ -451,7 +482,15 @@ const printPage = () => {
   window.print()
 }
 
+// Watch for staff rendering updates
 watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue, interStaveSpacing, marginTop, marginRight, marginBottom, marginLeft], renderStaffPaper, { immediate: true })
+
+// Watch for print style updates when paper size or orientation changes
+watch([selectedPaperSize, selectedOrientation], () => {
+  if (printStyleElement) {
+    updatePrintStyles()
+  }
+})
 </script>
 
 

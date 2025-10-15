@@ -4,36 +4,72 @@
 
 /* Print-specific styles */
 @media print {
+  /* Note: @page size is dynamically set in App.vue template based on user selection */
+
   .print-hidden {
     display: none !important;
   }
 
-  /* Focus only on the canvas container */
+  /* Reset body for clean printing */
   body {
-    margin: 0;
-    padding: 0;
+    margin: 0 !important;
+    padding: 0 !important;
     background: white !important;
   }
-  
+
+  /* Main container adjustments */
+  .min-h-screen {
+    min-height: auto !important;
+  }
+
+  .px-6, .py-8, .md\:px-10 {
+    padding: 0 !important;
+  }
+
   /* Remove shadows and borders for clean printing */
   .shadow-md {
     box-shadow: none !important;
   }
-  
+
   .border-2 {
-    border-color: #000 !important;
+    border: none !important;
   }
-  
+
+  /* Canvas container fills the page */
   #canvas-container {
     page-break-inside: avoid;
-    margin: 0;
-    padding: 0;
-  }
-  
-  #staff-canvas {
-    max-width: 100% !important;
-    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    height: 100% !important;
     display: block !important;
+  }
+
+  /* Canvas scales to fit the page exactly */
+  #staff-canvas {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Ensure staff container doesn't add extra spacing */
+  #staff-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    display: block !important;
+  }
+
+  /* Hide the outer section styling */
+  section {
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
 }
 
