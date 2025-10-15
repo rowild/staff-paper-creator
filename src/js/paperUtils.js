@@ -51,14 +51,14 @@ export function calculatePaperDimensions(paperSize, dpi, orientation = 'portrait
  * @param {object} paperDimensions - { width, height } in pixels
  * @param {number} staffCount - number of staves to render
  * @param {number} spatium - spacing between staff lines in pixels (default 10)
- * @param {number} interStaffSpacing - spacing between different staves in pixels (default 60)
+ * @param {number} interStaveSpacing - spacing between different staves in pixels (default 60)
+ * @param {object} margins - { top, right, bottom, left } in pixels
  * @returns {object} staff configuration
  */
-export function calculateStaffConfig(paperDimensions, staffCount = null, spatium = 10) {
+export function calculateStaffConfig(paperDimensions, staffCount = null, spatium = 10, interStaveSpacing = 60, margins = { top: 50, right: 50, bottom: 50, left: 50 }) {
   const { width, height } = paperDimensions;
-  const margin = 50; // Fixed 50px margin for equal top and bottom spacing
-  const usableHeight = height - (margin * 2);
-  const usableWidth = width - (margin * 2);
+  const usableHeight = height - margins.top - margins.bottom;
+  const usableWidth = width - margins.left - margins.right;
 
   // Use the exact staff count requested
   const calculatedStaffCount = staffCount || Math.max(1, 10); // Default to 10 if not specified
@@ -72,9 +72,8 @@ export function calculateStaffConfig(paperDimensions, staffCount = null, spatium
   // This accounts for the 4 spaces between 5 lines plus headroom above
   const actualStaffHeight = 9 * spacingBetweenLines;
 
-  // Calculate inter-staff spacing automatically based on staff height
-  // Give proportional spacing - larger spatium = larger gaps between staves
-  let actualStaffGap = actualStaffHeight * 1.2;
+  // Use the provided inter-stave spacing
+  let actualStaffGap = interStaveSpacing;
 
   // Calculate total required height
   const totalRequiredHeight = (calculatedStaffCount * actualStaffHeight) + ((calculatedStaffCount - 1) * actualStaffGap);
@@ -90,8 +89,8 @@ export function calculateStaffConfig(paperDimensions, staffCount = null, spatium
     compactSpacingBetweenStaves = Math.max(minSpacing, maxAllowedPerStaff - actualStaffHeight);
   }
 
-  // Staff width - use almost full available width (2mm margins on each side)
-  const staffWidth = usableWidth * 0.985;
+  // Staff width - use full available width
+  const staffWidth = usableWidth;
 
   return {
     staffCount: calculatedStaffCount,
@@ -99,7 +98,10 @@ export function calculateStaffConfig(paperDimensions, staffCount = null, spatium
     staffHeight: actualStaffHeight,
     staffGap: compactSpacingBetweenStaves,
     spacingBetweenLines,
-    margin,
-    topSpacing: compactSpacingBetweenStaves * 0.5 // Top padding within the overall spacing
+    marginTop: margins.top,
+    marginRight: margins.right,
+    marginBottom: margins.bottom,
+    marginLeft: margins.left,
+    topSpacing: 0 // Top staff starts at margin, no additional spacing
   };
 }

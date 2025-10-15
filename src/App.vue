@@ -71,7 +71,7 @@
         </div>
       </div>
 
-      <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div class="flex flex-col gap-2">
           <label class="text-sm font-medium text-gray-700">Barlines</label>
           <div class="flex items-center gap-3">
@@ -119,6 +119,149 @@
           </div>
           <p class="text-xs text-gray-500">Distance between the 5 lines within each staff (4-20px)</p>
         </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Inter-stave spacing</label>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="interStaveSpacing = Math.max(20, interStaveSpacing - 5)"
+              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :disabled="interStaveSpacing <= 20"
+              :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing <= 20 }"
+            >
+              −
+            </button>
+            <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ interStaveSpacing }}px</span>
+            <button
+              type="button"
+              @click="interStaveSpacing = Math.min(200, interStaveSpacing + 5)"
+              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              :disabled="interStaveSpacing >= 200"
+              :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing >= 200 }"
+            >
+              +
+            </button>
+          </div>
+          <p class="text-xs text-gray-500">Vertical distance between staves (20-200px)</p>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <label class="text-sm font-medium text-gray-700 mb-3 block">Page margins</label>
+        <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+          <!-- Top margin (centered in top row) -->
+          <div class="col-start-2 flex flex-col items-center gap-2">
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="marginTop = Math.max(10, marginTop - 10)"
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginTop <= 10"
+                :class="{ 'opacity-50 cursor-not-allowed': marginTop <= 10 }"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                @click="marginTop = Math.min(200, marginTop + 10)"
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginTop >= 200"
+                :class="{ 'opacity-50 cursor-not-allowed': marginTop >= 200 }"
+              >
+                +
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">↑</span>
+              <span class="text-xs text-gray-600">{{ marginTop }}px</span>
+            </div>
+          </div>
+
+          <!-- Left and Right margins (middle row) -->
+          <div class="col-start-1 flex items-center justify-end gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">←</span>
+              <span class="text-xs text-gray-600">{{ marginLeft }}px</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <button
+                type="button"
+                @click="marginLeft = Math.min(200, marginLeft + 10)"
+                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginLeft >= 200"
+                :class="{ 'opacity-50 cursor-not-allowed': marginLeft >= 200 }"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                @click="marginLeft = Math.max(10, marginLeft - 10)"
+                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginLeft <= 10"
+                :class="{ 'opacity-50 cursor-not-allowed': marginLeft <= 10 }"
+              >
+                −
+              </button>
+            </div>
+          </div>
+
+          <div class="col-start-3 flex items-center justify-start gap-2">
+            <div class="flex flex-col gap-1">
+              <button
+                type="button"
+                @click="marginRight = Math.min(200, marginRight + 10)"
+                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginRight >= 200"
+                :class="{ 'opacity-50 cursor-not-allowed': marginRight >= 200 }"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                @click="marginRight = Math.max(10, marginRight - 10)"
+                class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginRight <= 10"
+                :class="{ 'opacity-50 cursor-not-allowed': marginRight <= 10 }"
+              >
+                −
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-600">{{ marginRight }}px</span>
+              <span class="text-xl">→</span>
+            </div>
+          </div>
+
+          <!-- Bottom margin (centered in bottom row) -->
+          <div class="col-start-2 flex flex-col items-center gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">↓</span>
+              <span class="text-xs text-gray-600">{{ marginBottom }}px</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="marginBottom = Math.max(10, marginBottom - 10)"
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginBottom <= 10"
+                :class="{ 'opacity-50 cursor-not-allowed': marginBottom <= 10 }"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                @click="marginBottom = Math.min(200, marginBottom + 10)"
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="marginBottom >= 200"
+                :class="{ 'opacity-50 cursor-not-allowed': marginBottom >= 200 }"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-gray-500 text-center mt-3">Adjust page margins independently (10-200px)</p>
       </div>
 
       <div class="mt-6 flex flex-wrap gap-3">
@@ -189,6 +332,11 @@ const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
 const showBarlines = ref(true)
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
+const interStaveSpacing = ref(60) // Distance between different staves in pixels
+const marginTop = ref(50)
+const marginRight = ref(50)
+const marginBottom = ref(50)
+const marginLeft = ref(50)
 
 const canvasRef = ref(null)
 
@@ -258,11 +406,22 @@ const drawStaves = () => {
   renderer.resize(dimensions.width, dimensions.height)
   const context = renderer.getContext()
 
-  const config = calculateStaffConfig(dimensions, count, spatiumValue.value)
+  const config = calculateStaffConfig(
+    dimensions,
+    count,
+    spatiumValue.value,
+    interStaveSpacing.value,
+    {
+      top: marginTop.value,
+      right: marginRight.value,
+      bottom: marginBottom.value,
+      left: marginLeft.value
+    }
+  )
 
   for (let index = 0; index < config.staffCount; index += 1) {
-    const y = config.margin + config.topSpacing + index * (config.staffHeight + config.staffGap)
-    const stave = new Stave(config.margin, y, config.staffWidth, {
+    const y = config.marginTop + config.topSpacing + index * (config.staffHeight + config.staffGap)
+    const stave = new Stave(config.marginLeft, y, config.staffWidth, {
       spacingBetweenLinesPx: spatiumValue.value
     })
 
@@ -292,7 +451,7 @@ const printPage = () => {
   window.print()
 }
 
-watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue], renderStaffPaper, { immediate: true })
+watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue, interStaveSpacing, marginTop, marginRight, marginBottom, marginLeft], renderStaffPaper, { immediate: true })
 </script>
 
 
