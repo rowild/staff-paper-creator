@@ -187,7 +187,7 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import VexFlow from 'vexflow'
+import { Renderer, Stave, Barline } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
 
 const DPI = 150
@@ -276,8 +276,7 @@ const drawStaves = () => {
   twoDContext.lineWidth = 2
   twoDContext.strokeRect(0, 0, dimensions.width, dimensions.height)
 
-  const VF = VexFlow
-  const renderer = new VF.Renderer(canvas, VF.Renderer.Backends.CANVAS)
+  const renderer = new Renderer(canvas, Renderer.Backends.CANVAS)
   renderer.resize(dimensions.width, dimensions.height)
   const context = renderer.getContext()
 
@@ -285,14 +284,14 @@ const drawStaves = () => {
 
   for (let index = 0; index < config.staffCount; index += 1) {
     const y = config.margin + config.topSpacing + index * (config.staffHeight + config.staffGap)
-    const stave = new VF.Stave(config.margin, y, config.staffWidth, {
+    const stave = new Stave(config.margin, y, config.staffWidth, {
       spacing_between_lines_px: spatiumValue.value
     })
 
     // Set barline visibility based on toggle
     if (!showBarlines.value) {
-      stave.setBegBarType(VF.Barline.type.NONE)
-      stave.setEndBarType(VF.Barline.type.NONE)
+      stave.setBegBarType(Barline.type.NONE)
+      stave.setEndBarType(Barline.type.NONE)
     }
 
     stave.setContext(context).draw()

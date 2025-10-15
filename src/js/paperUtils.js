@@ -67,8 +67,10 @@ export function calculateStaffConfig(paperDimensions, staffCount = null, spatium
   const spacingBetweenLines = spatium;
 
   // Calculate actual staff height based on spatium
-  // A staff has 5 lines, so height is 4 spaces between lines
-  const actualStaffHeight = 4 * spacingBetweenLines;
+  // VexFlow formula: height = (num_lines + space_above_staff_ln) * spacing_between_lines_px
+  // Default: (5 lines + 4 space above) * spatium = 9 * spatium
+  // This accounts for the 4 spaces between 5 lines plus headroom above
+  const actualStaffHeight = 9 * spacingBetweenLines;
 
   // Use the provided inter-staff spacing
   let actualStaffGap = interStaffSpacing;
