@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nInitial commit: Staff paper generator application\n\nAdd Vue 3 application for generating printable staff paper with configurable\npaper sizes, orientation, and staves per page using VexFlow for rendering.\n\nFeatures:\n- Multiple paper size support (A4, A3, A5, Letter, etc.)\n- Portrait and landscape orientation options\n- Configurable staves per page (presets and custom values)\n- Print-optimized output with browser print dialog integration\n\nTech stack: Vue 3, Vite, VexFlow, Tailwind CSS v4\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git checkout:*)",
+      "Bash(npm run dev)",
+      "Bash(git commit:*)",
+      "Bash(cat:*)",
+      "Bash(git restore:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -52,9 +52,10 @@ export function calculatePaperDimensions(paperSize, dpi, orientation = 'portrait
  * @param {number} staffCount - number of staves to render
  * @param {number} spatium - spacing between staff lines in pixels (default 10)
  * @param {object} margins - { top, right, bottom, left } in pixels
+ * @param {string} verticalAlignment - 'spread' or 'top' (default 'spread')
  * @returns {object} staff configuration
  */
-export function calculateStaffConfig(paperDimensions, staffCount = null, spatium = 10, margins = { top: 50, right: 50, bottom: 50, left: 50 }) {
+export function calculateStaffConfig(paperDimensions, staffCount = null, spatium = 10, margins = { top: 50, right: 50, bottom: 50, left: 50 }, verticalAlignment = 'spread') {
   const { width, height } = paperDimensions;
   const usableHeight = height - margins.top - margins.bottom;
   const usableWidth = width - margins.left - margins.right;
@@ -71,28 +72,38 @@ export function calculateStaffConfig(paperDimensions, staffCount = null, spatium
   // This accounts for the 4 spaces between 5 lines plus headroom above
   const actualStaffHeight = 9 * spacingBetweenLines;
 
-  // CRITICAL: Always recalculate inter-stave spacing to fit within margins
-  // When margins change, the staves must adjust their spacing to fit the usable height
-  // while maintaining the configured number of staves and both top/bottom margins
+  // Calculate spacing based on vertical alignment mode
+  let finalStaffGap;
 
-  // Calculate the total height occupied by all staves (without gaps)
-  const totalStavesHeight = calculatedStaffCount * actualStaffHeight;
+  if (verticalAlignment === 'top') {
+    // ALIGN FROM TOP: Use fixed spacing, staves start at top margin
+    // Default spacing proportional to staff height
+    const defaultSpacing = Math.max(20, actualStaffHeight * 0.67);
+    finalStaffGap = defaultSpacing;
+  } else {
+    // SPREAD EVENLY: Recalculate inter-stave spacing to fit within margins
+    // When margins change, the staves adjust their spacing to fit the usable height
+    // while maintaining the configured number of staves and both top/bottom margins
 
-  // Calculate remaining space for gaps between staves
-  const availableSpaceForGaps = usableHeight - totalStavesHeight;
+    // Calculate the total height occupied by all staves (without gaps)
+    const totalStavesHeight = calculatedStaffCount * actualStaffHeight;
 
-  // Number of gaps = number of staves - 1
-  const numberOfGaps = Math.max(1, calculatedStaffCount - 1);
+    // Calculate remaining space for gaps between staves
+    const availableSpaceForGaps = usableHeight - totalStavesHeight;
 
-  // Calculate actual spacing between staves to fill the page exactly
-  // This ensures both top and bottom margins are respected
-  const calculatedStaffGap = availableSpaceForGaps / numberOfGaps;
+    // Number of gaps = number of staves - 1
+    const numberOfGaps = Math.max(1, calculatedStaffCount - 1);
 
-  // Base spacing to ensure minimum readability
-  const minSpacing = Math.max(5, actualStaffHeight * 0.2);
+    // Calculate actual spacing between staves to fill the page exactly
+    // This ensures both top and bottom margins are respected
+    const calculatedStaffGap = availableSpaceForGaps / numberOfGaps;
 
-  // Use the calculated gap, but ensure it's not negative or too small
-  const finalStaffGap = Math.max(minSpacing, calculatedStaffGap);
+    // Base spacing to ensure minimum readability
+    const minSpacing = Math.max(5, actualStaffHeight * 0.2);
+
+    // Use the calculated gap, but ensure it's not negative or too small
+    finalStaffGap = Math.max(minSpacing, calculatedStaffGap);
+  }
 
   // Staff width - use full available width
   const staffWidth = usableWidth;

@@ -105,6 +105,29 @@
         </div>
 
         <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium text-gray-700">Vertical alignment</label>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              @click="verticalAlignment = verticalAlignment === 'spread' ? 'top' : 'spread'"
+              :class="[
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                verticalAlignment === 'spread' ? 'bg-blue-600' : 'bg-gray-300'
+              ]"
+            >
+              <span
+                :class="[
+                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                  verticalAlignment === 'spread' ? 'translate-x-6' : 'translate-x-1'
+                ]"
+              ></span>
+            </button>
+            <span class="text-sm text-gray-600">{{ verticalAlignment === 'spread' ? 'Spread evenly' : 'Align from top' }}</span>
+          </div>
+          <p class="text-xs text-gray-500">{{ verticalAlignment === 'spread' ? 'Staves distributed across full page height' : 'Staves start at top margin with fixed spacing' }}</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
           <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
           <div class="flex items-center gap-3">
             <button
@@ -414,6 +437,7 @@ const selectedOrientation = ref('portrait')
 const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
 const showBarlines = ref(true)
+const verticalAlignment = ref('spread') // 'spread' or 'top'
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
 const marginTop = ref(50)
 const marginRight = ref(50)
@@ -521,7 +545,8 @@ const drawStaves = () => {
       right: marginRight.value,
       bottom: marginBottom.value,
       left: marginLeft.value
-    }
+    },
+    verticalAlignment.value
   )
 
   // Draw margin guides (dashed blue rectangle showing the content area)
@@ -573,7 +598,7 @@ const printPage = () => {
 }
 
 // Watch for staff rendering updates
-watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue, marginTop, marginRight, marginBottom, marginLeft], renderStaffPaper, { immediate: true })
+watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, verticalAlignment, spatiumValue, marginTop, marginRight, marginBottom, marginLeft], renderStaffPaper, { immediate: true })
 
 // Watch for print style updates when paper size or orientation changes
 watch([selectedPaperSize, selectedOrientation], () => {

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VexFlow Spacing Test</title>
+</head>
+<body>
+    <h1>VexFlow Line Spacing Test</h1>
+    <div>
+        <h2>Spacing: 5px</h2>
+        <canvas id="canvas1" width="500" height="200"></canvas>
+    </div>
+    <div>
+        <h2>Spacing: 10px (default)</h2>
+        <canvas id="canvas2" width="500" height="200"></canvas>
+    </div>
+    <div>
+        <h2>Spacing: 20px</h2>
+        <canvas id="canvas3" width="500" height="200"></canvas>
+    </div>
+
+    <script type="module">
+        import { Renderer, Stave } from './node_modules/vexflow/build/esm/entry/vexflow.js';
+
+        // Test 1: spacing = 5px
+        const canvas1 = document.getElementById('canvas1');
+        const renderer1 = new Renderer(canvas1, Renderer.Backends.CANVAS);
+        renderer1.resize(500, 200);
+        const ctx1 = renderer1.getContext();
+        const stave1 = new Stave(10, 40, 400, { spacing_between_lines_px: 5 });
+        stave1.setContext(ctx1).draw();
+
+        // Test 2: spacing = 10px (default)
+        const canvas2 = document.getElementById('canvas2');
+        const renderer2 = new Renderer(canvas2, Renderer.Backends.CANVAS);
+        renderer2.resize(500, 200);
+        const ctx2 = renderer2.getContext();
+        const stave2 = new Stave(10, 40, 400, { spacing_between_lines_px: 10 });
+        stave2.setContext(ctx2).draw();
+
+        // Test 3: spacing = 20px
+        const canvas3 = document.getElementById('canvas3');
+        const renderer3 = new Renderer(canvas3, Renderer.Backends.CANVAS);
+        renderer3.resize(500, 200);
+        const ctx3 = renderer3.getContext();
+        const stave3 = new Stave(10, 40, 400, { spacing_between_lines_px: 20 });
+        stave3.setContext(ctx3).draw();
+
+        console.log('Stave 1 spacing:', stave1.getSpacingBetweenLines());
+        console.log('Stave 2 spacing:', stave2.getSpacingBetweenLines());
+        console.log('Stave 3 spacing:', stave3.getSpacingBetweenLines());
+    </script>
+</body>
+</html>
