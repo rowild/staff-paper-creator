@@ -1,0 +1,27 @@
+{
+  "author": "Robert Wildling",
+  "description": "Paper Formats with CSS",
+  "homepage": "https://rowild.at",
+  "license": "MIT",
+  "name": "paper-formats-with-css",
+  "repository": {
+    "type": "git",
+    "url": "https://rowild@github.com/rowild/paper-formats-with-css.git"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "version": "1.0.0",
+  "dependencies": {
+    "tailwindcss": "^4.1.14",
+    "vexflow": "^5.0.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@tailwindcss/vite": "^4.1.14",
+    "vite": "^7.1.9"
+  }
+}

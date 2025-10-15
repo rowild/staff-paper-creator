@@ -1,0 +1,93 @@
+@import url("https://fonts.googleapis.com/css?family=Rajdhani:300,400,500,600,700");
+@import url('https://fonts.googleapis.com/css2?family=Rock+Salt&display=swap');
+@import "tailwindcss";
+
+/* Print-specific styles */
+@media print {
+  .print-hidden {
+    display: none !important;
+  }
+
+  /* Focus only on the canvas container */
+  body {
+    margin: 0;
+    padding: 0;
+    background: white !important;
+  }
+  
+  /* Remove shadows and borders for clean printing */
+  .shadow-md {
+    box-shadow: none !important;
+  }
+  
+  .border-2 {
+    border-color: #000 !important;
+  }
+  
+  #canvas-container {
+    page-break-inside: avoid;
+    margin: 0;
+    padding: 0;
+  }
+  
+  #staff-canvas {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    display: block !important;
+  }
+}
+
+/* Responsive adjustments for different screen sizes */
+@media (max-width: 768px) {
+  .flex-wrap {
+    flex-direction: column;
+  }
+  
+  .flex-1 {
+    width: 100%;
+  }
+  
+  .min-w-48 {
+    min-width: auto;
+  }
+  
+  /* Staff count dropdown should be full width on mobile */
+  .flex.gap-2 {
+    flex-direction: column;
+  }
+}
+
+/* Canvas container styling */
+#canvas-container {
+  display: inline-block;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#staff-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+/* Smooth transitions for interactive elements */
+select, button {
+  transition: all 0.2s ease;
+}
+
+select:focus, button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Disabled state styling */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Paper information display improvement */
+.bg-gray-100 {
+  border-left: 4px solid #3b82f6;
+}

@@ -1,0 +1,8 @@
+_MATERIAL
+_log
+_BU
+dist
+node_modules
+tmp
+.DS_Store
+.vscode
