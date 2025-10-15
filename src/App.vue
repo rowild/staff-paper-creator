@@ -120,35 +120,11 @@
           <p class="text-xs text-gray-500">Distance between the 5 lines within each staff (4-20px)</p>
         </div>
 
-        <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-gray-700">Inter-stave spacing</label>
-          <div class="flex items-center gap-3">
-            <button
-              type="button"
-              @click="interStaveSpacing = Math.max(20, interStaveSpacing - 5)"
-              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              :disabled="interStaveSpacing <= 20"
-              :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing <= 20 }"
-            >
-              −
-            </button>
-            <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ interStaveSpacing }}px</span>
-            <button
-              type="button"
-              @click="interStaveSpacing = Math.min(200, interStaveSpacing + 5)"
-              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              :disabled="interStaveSpacing >= 200"
-              :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing >= 200 }"
-            >
-              +
-            </button>
-          </div>
-          <p class="text-xs text-gray-500">Vertical distance between staves (20-200px)</p>
-        </div>
       </div>
 
       <div class="mt-6">
         <label class="text-sm font-medium text-gray-700 mb-3 block">Page margins</label>
+        <p class="text-xs text-gray-600 mb-4">Adjusting margins automatically recalculates inter-stave spacing to fit all staves on the page</p>
         <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
           <!-- Top margin (centered in top row) -->
           <div class="col-start-2 flex flex-col items-center gap-2">
@@ -261,7 +237,6 @@
             </div>
           </div>
         </div>
-        <p class="text-xs text-gray-500 text-center mt-3">Adjust page margins independently (10-200px)</p>
       </div>
 
       <div class="mt-6 flex flex-wrap gap-3">
@@ -363,7 +338,6 @@ const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
 const showBarlines = ref(true)
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
-const interStaveSpacing = ref(60) // Distance between different staves in pixels
 const marginTop = ref(50)
 const marginRight = ref(50)
 const marginBottom = ref(50)
@@ -441,7 +415,6 @@ const drawStaves = () => {
     dimensions,
     count,
     spatiumValue.value,
-    interStaveSpacing.value,
     {
       top: marginTop.value,
       right: marginRight.value,
@@ -483,7 +456,7 @@ const printPage = () => {
 }
 
 // Watch for staff rendering updates
-watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue, interStaveSpacing, marginTop, marginRight, marginBottom, marginLeft], renderStaffPaper, { immediate: true })
+watch([selectedPaperSize, selectedOrientation, staffCount, showBarlines, spatiumValue, marginTop, marginRight, marginBottom, marginLeft], renderStaffPaper, { immediate: true })
 
 // Watch for print style updates when paper size or orientation changes
 watch([selectedPaperSize, selectedOrientation], () => {
