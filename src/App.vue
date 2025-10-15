@@ -423,14 +423,13 @@ const drawStaves = () => {
   twoDContext.clearRect(0, 0, dimensions.width, dimensions.height)
   twoDContext.fillStyle = '#ffffff'
   twoDContext.fillRect(0, 0, dimensions.width, dimensions.height)
+
+  // Draw page border
   twoDContext.strokeStyle = '#e5e7eb'
   twoDContext.lineWidth = 2
   twoDContext.strokeRect(0, 0, dimensions.width, dimensions.height)
 
-  const renderer = new Renderer(canvas, Renderer.Backends.CANVAS)
-  renderer.resize(dimensions.width, dimensions.height)
-  const context = renderer.getContext()
-
+  // Calculate staff configuration
   const config = calculateStaffConfig(
     dimensions,
     count,
@@ -442,6 +441,22 @@ const drawStaves = () => {
       left: marginLeft.value
     }
   )
+
+  // Draw margin guides (dashed blue rectangle showing the content area)
+  twoDContext.strokeStyle = '#93c5fd' // light blue
+  twoDContext.lineWidth = 1
+  twoDContext.setLineDash([5, 5]) // dashed line
+  twoDContext.strokeRect(
+    config.marginLeft,
+    config.marginTop,
+    dimensions.width - config.marginLeft - config.marginRight,
+    dimensions.height - config.marginTop - config.marginBottom
+  )
+  twoDContext.setLineDash([]) // reset to solid line
+
+  const renderer = new Renderer(canvas, Renderer.Backends.CANVAS)
+  renderer.resize(dimensions.width, dimensions.height)
+  const context = renderer.getContext()
 
   for (let index = 0; index < config.staffCount; index += 1) {
     const y = config.marginTop + config.topSpacing + index * (config.staffHeight + config.staffGap)
