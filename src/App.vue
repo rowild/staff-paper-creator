@@ -1,10 +1,10 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex print-hidden">
-    <!-- Side Drawer -->
+    <!-- Side Drawer (Right Side) -->
     <aside
       :class="[
-        'fixed left-0 top-0 h-full bg-white shadow-lg transition-transform duration-300 z-40 overflow-y-auto',
-        drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        'fixed right-0 top-0 h-full bg-white shadow-lg transition-transform duration-300 z-40 overflow-y-auto',
+        drawerOpen ? 'translate-x-0' : 'translate-x-full'
       ]"
       style="width: 400px;"
     >
@@ -79,10 +79,13 @@
           </p>
         </div>
 
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-gray-700">Barlines</label>
-          <div class="flex items-center gap-3">
+        <!-- Barlines Control -->
+        <div class="rounded-lg border border-gray-200 p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <label class="text-sm font-medium text-gray-700">Barlines</label>
+              <p class="text-xs text-gray-500 mt-1">{{ showBarlines ? 'Show' : 'Hide' }} vertical lines at staff ends</p>
+            </div>
             <button
               type="button"
               @click="showBarlines = !showBarlines"
@@ -98,13 +101,18 @@
                 ]"
               ></span>
             </button>
-            <span class="text-sm text-gray-600">{{ showBarlines ? 'Show' : 'Hide' }} barlines</span>
           </div>
         </div>
 
-        <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-gray-700">Vertical alignment</label>
-          <div class="flex items-center gap-3">
+        <!-- Vertical Alignment Control -->
+        <div class="rounded-lg border border-gray-200 p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <label class="text-sm font-medium text-gray-700">Vertical alignment</label>
+              <p class="text-xs text-gray-500 mt-1">
+                {{ verticalAlignment === 'spread' ? 'Staves distributed across full page height' : 'Staves start at top margin with fixed spacing' }}
+              </p>
+            </div>
             <button
               type="button"
               @click="verticalAlignment = verticalAlignment === 'spread' ? 'top' : 'spread'"
@@ -120,42 +128,43 @@
                 ]"
               ></span>
             </button>
-            <span class="text-sm text-gray-600">{{ verticalAlignment === 'spread' ? 'Spread evenly' : 'Align from top' }}</span>
           </div>
-          <p class="text-xs text-gray-500">{{ verticalAlignment === 'spread' ? 'Staves distributed across full page height' : 'Staves start at top margin with fixed spacing' }}</p>
         </div>
 
-        <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
-          <div class="flex items-center gap-3">
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              :disabled="spatiumValue <= 4"
-              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
-            >
-              −
-            </button>
-            <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ spatiumValue }}px</span>
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-9 w-9 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              :disabled="spatiumValue >= 20"
-              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
-            >
-              +
-            </button>
+        <!-- Staff Line Spacing Control -->
+        <div class="rounded-lg border border-gray-200 p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
+              <p class="text-xs text-gray-500 mt-1">Distance between the 5 lines within each staff</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
+                @mouseup="stopHoldIncrement"
+                @mouseleave="stopHoldIncrement"
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="spatiumValue <= 4"
+                :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
+              >
+                −
+              </button>
+              <span class="min-w-[3rem] text-center text-sm font-medium text-gray-700">{{ spatiumValue }}px</span>
+              <button
+                type="button"
+                @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
+                @mouseup="stopHoldIncrement"
+                @mouseleave="stopHoldIncrement"
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="spatiumValue >= 20"
+                :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
+              >
+                +
+              </button>
+            </div>
           </div>
-          <p class="text-xs text-gray-500">Distance between the 5 lines within each staff (4-20px)</p>
         </div>
-
-      </div>
 
       <div>
         <label class="text-sm font-medium text-gray-700 mb-3 block">Page margins</label>
@@ -320,29 +329,30 @@
         >
           Generate
         </button>
-        <button
-          type="button"
-          class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          @click="printPage"
-        >
-          Print
-        </button>
         </div>
         </div>
       </div>
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 transition-all duration-300" :style="{ marginLeft: drawerOpen ? '400px' : '0' }">
-      <!-- Toggle Button -->
-      <button
-        v-if="!drawerOpen"
-        @click="drawerOpen = true"
-        class="fixed left-4 top-4 z-30 flex h-12 w-12 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        aria-label="Open configuration"
-      >
-        ☰
-      </button>
+    <main class="flex-1 transition-all duration-300" :style="{ marginRight: drawerOpen ? '400px' : '0' }">
+      <!-- Toggle Buttons (Top Right) -->
+      <div class="fixed right-4 top-4 z-30 flex gap-2">
+        <button
+          @click="printPage"
+          class="flex h-12 px-4 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          aria-label="Print"
+        >
+          <span class="text-sm font-medium">Print</span>
+        </button>
+        <button
+          @click="drawerOpen = !drawerOpen"
+          class="flex h-12 w-12 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'"
+        >
+          {{ drawerOpen ? '✕' : '☰' }}
+        </button>
+      </div>
 
       <!-- Header -->
       <header class="px-6 py-8 md:px-10">
