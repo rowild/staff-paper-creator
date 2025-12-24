@@ -681,7 +681,7 @@ const resetCanvasState = () => {
  * Canvas renders at full resolution but displays scaled to fit viewport
  * The canvas should always be fully visible (scaled down if necessary)
  */
-const calculateContainerSize = () => {
+const calculateContainerSize = (caller = 'unknown') => {
   const dimensions = paperDimensions.value
 
   // Calculate available viewport space
@@ -703,8 +703,33 @@ const calculateContainerSize = () => {
   const targetHeight = dimensions.height * scale
 
   // Ensure minimum sizes
-  canvasDisplayWidth.value = Math.max(100, targetWidth)
-  canvasDisplayHeight.value = Math.max(100, targetHeight)
+  const newDisplayWidth = Math.max(100, targetWidth)
+  const newDisplayHeight = Math.max(100, targetHeight)
+  
+  console.log(`%c[calculateContainerSize] Called by: ${caller}`, 'color: blue; font-weight: bold')
+  console.log('  Window:', { innerWidth: window.innerWidth, innerHeight: window.innerHeight })
+  console.log('  Drawer:', { open: drawerOpen.value, width: drawerWidth })
+  console.log('  Available:', { width: availableWidth, height: availableHeight })
+  console.log('  Paper dimensions:', { width: dimensions.width, height: dimensions.height })
+  console.log('  Scale factors:', { byWidth: scaleByWidth.toFixed(4), byHeight: scaleByHeight.toFixed(4), chosen: scale.toFixed(4) })
+  console.log('  Previous display:', { width: canvasDisplayWidth.value, height: canvasDisplayHeight.value })
+  console.log('  New display:', { width: newDisplayWidth.toFixed(2), height: newDisplayHeight.toFixed(2) })
+  
+  canvasDisplayWidth.value = newDisplayWidth
+  canvasDisplayHeight.value = newDisplayHeight
+  
+  // Check if canvas element exists and log its current state
+  const canvas = canvasRef.value
+  if (canvas) {
+    console.log('  Canvas element state:', {
+      'canvas.width (buffer)': canvas.width,
+      'canvas.height (buffer)': canvas.height,
+      'style.width': canvas.style.width,
+      'style.height': canvas.style.height
+    })
+  } else {
+    console.warn('  Canvas element not yet available')
+  }
 }
 
 const drawStaves = () => {
@@ -882,11 +907,56 @@ const drawStaves = () => {
       staffGap: config.staffGap
     })
   }
+  
+  // FIX: VexFlow's resize() overwrites the canvas style with full resolution values.
+  // We must manually re-apply the correct display dimensions after VexFlow is done.
+  if (canvas && canvasDisplayWidth.value > 0 && canvasDisplayHeight.value > 0) {
+    canvas.style.width = canvasDisplayWidth.value + 'px'
+    canvas.style.height = canvasDisplayHeight.value + 'px'
+    console.log('%c[drawStaves] Applied display size fix:', 'color: red; font-weight: bold', {
+      width: canvasDisplayWidth.value,
+      height: canvasDisplayHeight.value
+    })
+  }
 }
 
 const renderStaffPaper = async () => {
+  console.log('%c[renderStaffPaper] START', 'color: green; font-weight: bold')
+  console.log('  Waiting for nextTick...')
   await nextTick()
+  console.log('  nextTick resolved, calling drawStaves...')
   drawStaves()
+  console.log('  drawStaves complete')
+  
+  // Check canvas state after drawStaves
+  const canvas = canvasRef.value
+  if (canvas) {
+    console.log('  Canvas after drawStaves:', {
+      'canvas.width': canvas.width,
+      'canvas.height': canvas.height,
+      'style.width': canvas.style.width,
+      'style.height': canvas.style.height
+    })
+  }
+  
+  // Recalculate display size after canvas buffer is set up
+  // This ensures CSS dimensions are applied after direct canvas manipulation
+  calculateContainerSize('renderStaffPaper-after-draw')
+  
+  // Force Vue to flush the style updates to the DOM
+  console.log('  Waiting for second nextTick...')
+  await nextTick()
+  
+  // Check final canvas state
+  if (canvas) {
+    console.log('  Canvas FINAL state:', {
+      'canvas.width': canvas.width,
+      'canvas.height': canvas.height,
+      'style.width': canvas.style.width,
+      'style.height': canvas.style.height
+    })
+  }
+  console.log('%c[renderStaffPaper] END', 'color: green; font-weight: bold')
 }
 
 const handlePresetChange = (event) => {
@@ -936,16 +1006,25 @@ watch([selectedPaperSize, selectedOrientation], () => {
 
 // Watch drawer state for container size recalculation
 watch(drawerOpen, () => {
-  calculateContainerSize()
+  console.log('%c[watch:drawerOpen] Drawer toggled', 'color: orange; font-weight: bold')
+  calculateContainerSize('drawerOpen-watcher')
 })
 
 // Lifecycle hooks
 onMounted(async () => {
+  console.log('%c[onMounted] START', 'color: purple; font-weight: bold')
   updatePrintStyles()
+  
   // Calculate container size and render after DOM is ready
-  calculateContainerSize()
+  console.log('  Calling initial calculateContainerSize...')
+  calculateContainerSize('onMounted-initial')
+  
+  console.log('  Calling renderStaffPaper...')
   await renderStaffPaper()
+  
+  console.log('  Adding resize listener')
   window.addEventListener('resize', handleWindowResize)
+  console.log('%c[onMounted] END', 'color: purple; font-weight: bold')
 })
 
 onUnmounted(() => {
