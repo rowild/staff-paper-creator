@@ -105,14 +105,92 @@ import VexFlow from 'vexflow';
   numLines: 5,                     // Number of staff lines
   leftBar: true,                   // Draw left vertical bar
   rightBar: true,                  // Draw right vertical bar
-  spacingBetweenLinesPx: 10,      // ✅ camelCase! Pixels between lines
-  spaceAboveStaffLn: 4,           // Staff lines of space above
-  spaceBelowStaffLn: 4,           // Staff lines of space below
+  spacingBetweenLinesPx: 10,      // ✅ camelCase! Pixels between lines (spatium)
+  spaceAboveStaffLn: 4,           // Staff lines of space above (headroom)
+  spaceBelowStaffLn: 4,           // Staff lines of space below (footroom)
   topTextPosition: 1,             // Position for top text
   bottomTextPosition: 4,          // Position for bottom text
   lineConfig: []                  // Array of line visibility configs
 }
 ```
+
+### Staff Padding Options (spaceAboveStaffLn / spaceBelowStaffLn)
+
+VexFlow reserves "padding" space above and below each staff for musical elements that extend beyond the 5 staff lines. These are measured in **line-units** (multiples of `spacingBetweenLinesPx`).
+
+#### What They're For
+
+**spaceAboveStaffLn (default: 4):**
+- Ledger lines above the staff (high notes)
+- Upward note stems
+- Articulations above notes (accents, staccato)
+- Slurs and ties arcing over the staff
+- Dynamics and tempo markings above
+
+**spaceBelowStaffLn (default: 4):**
+- Ledger lines below the staff (low notes)
+- Downward note stems
+- Lyrics under the staff
+- Articulations below notes
+- Dynamics placed below
+
+#### How They Affect Staff Height
+
+```
+Full Staff Height = (4 + spaceAboveLn + spaceBelowLn) × spatium
+
+With defaults (spatium=10, above=4, below=4):
+Full Height = (4 + 4 + 4) × 10 = 120 pixels
+```
+
+#### Visual Diagram
+
+```
+Position (y) passed to VexFlow Stave constructor
+     │
+     ▼
+     ├─────────────────────────────── (y + 0)      ┐
+     │  spaceAboveStaffLn × spatium                │ Headroom (40px default)
+     │  Reserved for ledger lines, stems, etc.    │
+     ├─────────────────────────────── (y + 40px)  ─┤ ← Top line (line 0)
+     │  spatium                                    │
+     ├─────────────────────────────── (y + 50px)   │
+     │  spatium                                    │ The 5 visible
+     ├─────────────────────────────── (y + 60px)   │ staff lines
+     │  spatium                                    │ (4 × spatium = 40px)
+     ├─────────────────────────────── (y + 70px)   │
+     │  spatium                                    │
+     ├─────────────────────────────── (y + 80px)  ─┤ ← Bottom line (line 4)
+     │  spaceBelowStaffLn × spatium                │ Footroom (40px default)
+     │  Reserved for ledger lines, lyrics         │
+     └─────────────────────────────── (y + 120px) ┘
+```
+
+#### Setting Custom Values
+
+```javascript
+// Reduce headroom (tighter spacing above)
+const stave = new Stave(x, y, width, {
+  spacingBetweenLinesPx: 10,
+  spaceAboveStaffLn: 2,  // Reduced from 4
+  spaceBelowStaffLn: 4
+});
+
+// Increase footroom (more space for lyrics)
+const stave = new Stave(x, y, width, {
+  spacingBetweenLinesPx: 10,
+  spaceAboveStaffLn: 4,
+  spaceBelowStaffLn: 6  // Increased from 4
+});
+
+// Minimal padding (dense staff paper, no notes)
+const stave = new Stave(x, y, width, {
+  spacingBetweenLinesPx: 10,
+  spaceAboveStaffLn: 0,  // No headroom
+  spaceBelowStaffLn: 0   // No footroom
+});
+```
+
 
 ## Barline Control
 
