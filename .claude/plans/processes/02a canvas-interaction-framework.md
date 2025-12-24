@@ -68,121 +68,91 @@ npm install xstate @xstate/vue
 
 ---
 
-## Part 1: Mode-Based Sidebar System
+## Part 1: Mode-Based Sidebar System ✅ IMPLEMENTED
 
-### Sidebar Mode Enum
+### Architecture: BaseSidebar with Button Ribbon
+
+The sidebar uses a **button ribbon** pattern where mode buttons are always visible at the top:
+
+```
+┌─────────────────────────────────────────┐
+│  [Configuration] [Brackets] [future...] │  ← Button Ribbon (56px)
+├─────────────────────────────────────────┤
+│                                         │
+│   Mode-specific content goes here       │  ← Content area (slots)
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+### Files Created
+
+#### `src/components/BaseSidebar.vue`
+
+Wrapper component that provides:
+- Persistent button ribbon at top (56px height)
+- Horizontally scrollable if many buttons
+- Slot for mode-specific content below
+
+```vue
+<BaseSidebar
+  :is-open="drawerOpen"
+  :current-mode="sidebarMode"
+  :modes="sidebarModes"
+  @mode-change="handleSidebarModeChange"
+>
+  <BracketsSidebar v-if="isBracketsMode" ... />
+  <div v-else class="p-6">Config content...</div>
+</BaseSidebar>
+```
+
+#### `src/components/BracketsSidebar.vue`
+
+Content for brackets mode:
+- Header: "Add Brackets | Braces"
+- Bracket type selection (Bracket, Brace, Single, Double)
+- Instructions for adding brackets
+- Status display during selection
+- List of existing groups with delete option
+
+#### `src/composables/useAppMode.js` 
+
+XState v5 integration using `useMachine`:
 
 ```javascript
-// src/composables/useAppMode.js
-import { ref, computed } from 'vue'
+const { snapshot, send, actorRef } = useMachine(interactionMachine)
 
-export const APP_MODES = Object.freeze({
-  CONFIG: 'CONFIG',       // Default: configuration panels
-  BRACKETS: 'BRACKETS',   // Bracket insertion/editing
-  TEXT: 'TEXT',           // Future: text box editing
-  ANNOTATIONS: 'ANNOTATIONS' // Future: annotations
-})
-
-const currentMode = ref(APP_MODES.CONFIG)
-
-export function useAppMode() {
-  const isConfigMode = computed(() => currentMode.value === APP_MODES.CONFIG)
-  const isBracketsMode = computed(() => currentMode.value === APP_MODES.BRACKETS)
-  
-  const enterBracketsMode = () => { currentMode.value = APP_MODES.BRACKETS }
-  const exitToConfigMode = () => { currentMode.value = APP_MODES.CONFIG }
-  
-  return {
-    currentMode,
-    isConfigMode,
-    isBracketsMode,
-    enterBracketsMode,
-    exitToConfigMode
-  }
+// Safe accessor for XState v5 API
+const matches = (stateValue) => {
+  const s = snapshot.value
+  return s && typeof s.matches === 'function' ? s.matches(stateValue) : false
 }
+
+const isConfigMode = computed(() => matches('configMode'))
+const isBracketsMode = computed(() => matches('bracketsMode'))
 ```
 
-### Sidebar Template Structure
+### App.vue Integration
 
-```vue
-<!-- App.vue sidebar section -->
-<aside class="sidebar">
-  <!-- Config Mode Sidebar -->
-  <ConfigSidebar v-if="isConfigMode" />
-  
-  <!-- Brackets Mode Sidebar -->
-  <BracketsSidebar 
-    v-else-if="isBracketsMode"
-    @exit="exitToConfigMode"
-  />
-  
-  <!-- Future: Text Mode Sidebar -->
-  <TextSidebar v-else-if="isTextMode" @exit="exitToConfigMode" />
-</aside>
-```
-
-### BracketsSidebar Component
-
-```vue
-<!-- src/components/BracketsSidebar.vue -->
-<template>
-  <div class="p-6">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-xl font-bold text-gray-800">🔧 Brackets Mode</h2>
-      <button @click="$emit('exit')" class="text-gray-500 hover:text-gray-700">
-        ✕ Exit
-      </button>
-    </div>
-    
-    <div class="border-b border-gray-200 pb-4 mb-4">
-      <p class="text-sm text-gray-600 mb-3">Select bracket type:</p>
-      <div class="space-y-2">
-        <label v-for="type in bracketTypes" :key="type.value" 
-               class="flex items-center p-2 rounded cursor-pointer hover:bg-gray-50"
-               :class="{ 'bg-blue-50 ring-2 ring-blue-500': selectedType === type.value }">
-          <input type="radio" v-model="selectedType" :value="type.value" class="sr-only" />
-          <span class="text-2xl mr-3">{{ type.icon }}</span>
-          <span class="text-sm">{{ type.label }}</span>
-        </label>
-      </div>
-    </div>
-    
-    <div class="text-sm text-gray-600 space-y-2">
-      <p><strong>How to use:</strong></p>
-      <ol class="list-decimal list-inside space-y-1">
-        <li>Select a bracket type above</li>
-        <li>Click on the first staff to start</li>
-        <li>Click on the last staff to complete</li>
-        <li>Drag handles to adjust</li>
-      </ol>
-    </div>
-    
-    <div v-if="groups.length > 0" class="mt-6 border-t border-gray-200 pt-4">
-      <h3 class="text-sm font-medium text-gray-700 mb-2">Existing Groups</h3>
-      <div v-for="group in groups" :key="group.id" 
-           class="flex items-center justify-between p-2 bg-gray-50 rounded mb-2">
-        <span class="text-sm">{{ group.name || 'Unnamed' }} ({{ group.startStaffIndex + 1 }}-{{ group.endStaffIndex + 1 }})</span>
-        <button @click="deleteGroup(group.id)" class="text-red-500 text-xs">Delete</button>
-      </div>
-    </div>
-  </div>
-</template>
-
-<script setup>
-import { ref } from 'vue'
-
-const emit = defineEmits(['exit'])
-
-const bracketTypes = [
-  { value: 'BRACKET', label: 'Bracket', icon: '[' },
-  { value: 'BRACE', label: 'Brace', icon: '{' },
-  { value: 'SINGLE', label: 'Single Line', icon: '│' },
-  { value: 'DOUBLE', label: 'Double Line', icon: '‖' },
+```javascript
+// Sidebar mode config for BaseSidebar
+const sidebarModes = [
+  { id: 'config', label: 'Configuration' },
+  { id: 'brackets', label: 'Brackets' }
 ]
 
-const selectedType = ref('BRACKET')
-const groups = ref([]) // Will be connected to main state
-</script>
+// Map internal XState mode to sidebar mode ID
+const sidebarMode = computed(() => {
+  return isBracketsMode.value ? 'brackets' : 'config'
+})
+
+// Handle mode change from ribbon buttons
+const handleSidebarModeChange = (modeId) => {
+  if (modeId === 'brackets') {
+    enterBracketsMode()
+  } else {
+    exitToConfigMode()
+  }
+}
 ```
 
 ---
