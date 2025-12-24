@@ -17,9 +17,11 @@
   },
   "version": "0.0.3",
   "dependencies": {
+    "@xstate/vue": "^5.0.0",
     "tailwindcss": "^4.1.14",
     "vexflow": "^5.0.0",
-    "vue": "^3.5.13"
+    "vue": "^3.5.13",
+    "xstate": "^5.25.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.14",
