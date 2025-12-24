@@ -12,18 +12,17 @@
 `feature/groups`
 
 ### Last Completed Task
-**Phase 0.1: XState Integration** (see `.claude/plans/processes/02a canvas-interaction-framework.md`)
-- Installed xstate v5 and @xstate/vue
-- Created `src/machines/interactionMachine.js` (XState state machine)
-- Created `src/composables/useAppMode.js` (Vue composable)
-- Added 16 state machine tests (44 total tests passing)
+**Phase 0.2: Mode-Based Sidebar with Button Ribbon**
+- Created `src/components/BaseSidebar.vue` (button ribbon at top)
+- Created `src/components/BracketsSidebar.vue` with header
+- Integrated mode switching via ribbon
+- 44 tests passing
 
 ### Next Task
-**Phase 0.2: Mode-Based Sidebar**
-- Extract current sidebar from `App.vue` into `ConfigSidebar.vue`
-- Create `BracketsSidebar.vue` for bracket tool mode
-- Implement sidebar mode switching in App.vue
-- Add "Enter Brackets Mode" button
+**Phase 0.3: Hit Detection System**
+- Register staves during canvas render
+- Implement `findElementAt()` for click detection
+- Create element registry for interactive objects
 
 ### Implementation Plan Reference
 - Primary: `.claude/plans/processes/02a canvas-interaction-framework.md`
