@@ -29,31 +29,44 @@ export const APP_MODES = Object.freeze({
  */
 export function useAppMode() {
   // Create the XState machine instance
-  const { state, send, actorRef } = useMachine(interactionMachine)
+  // In XState v5 + @xstate/vue, useMachine returns { snapshot, send, actorRef }
+  const { snapshot, send, actorRef } = useMachine(interactionMachine)
+  
+  // Helper to safely check state matches
+  const matches = (stateValue) => {
+    const s = snapshot.value
+    return s && typeof s.matches === 'function' ? s.matches(stateValue) : false
+  }
+  
+  // Helper to safely get context
+  const getContext = () => {
+    const s = snapshot.value
+    return s?.context || {}
+  }
   
   // Mode computed properties
   const currentMode = computed(() => {
-    if (state.value.matches('configMode')) return APP_MODES.CONFIG
-    if (state.value.matches('bracketsMode')) return APP_MODES.BRACKETS
-    if (state.value.matches('textMode')) return APP_MODES.TEXT
-    if (state.value.matches('annotationsMode')) return APP_MODES.ANNOTATIONS
+    if (matches('configMode')) return APP_MODES.CONFIG
+    if (matches('bracketsMode')) return APP_MODES.BRACKETS
+    if (matches('textMode')) return APP_MODES.TEXT
+    if (matches('annotationsMode')) return APP_MODES.ANNOTATIONS
     return APP_MODES.CONFIG
   })
   
-  const isConfigMode = computed(() => state.value.matches('configMode'))
-  const isBracketsMode = computed(() => state.value.matches('bracketsMode'))
+  const isConfigMode = computed(() => matches('configMode'))
+  const isBracketsMode = computed(() => matches('bracketsMode'))
   
   // Bracket mode sub-states
-  const isBracketsIdle = computed(() => state.value.matches('bracketsMode.idle'))
-  const isSelectingEnd = computed(() => state.value.matches('bracketsMode.selectingEnd'))
-  const isBracketSelected = computed(() => state.value.matches('bracketsMode.bracketSelected'))
-  const isDraggingHandle = computed(() => state.value.matches('bracketsMode.draggingHandle'))
+  const isBracketsIdle = computed(() => matches('bracketsMode.idle'))
+  const isSelectingEnd = computed(() => matches('bracketsMode.selectingEnd'))
+  const isBracketSelected = computed(() => matches('bracketsMode.bracketSelected'))
+  const isDraggingHandle = computed(() => matches('bracketsMode.draggingHandle'))
   
   // Context accessors
-  const selectedElement = computed(() => state.value.context.selectedElement)
-  const hoveredElement = computed(() => state.value.context.hoveredElement)
-  const bracketPreview = computed(() => state.value.context.bracketPreview)
-  const selectedBracketType = computed(() => state.value.context.selectedBracketType)
+  const selectedElement = computed(() => getContext().selectedElement)
+  const hoveredElement = computed(() => getContext().hoveredElement)
+  const bracketPreview = computed(() => getContext().bracketPreview)
+  const selectedBracketType = computed(() => getContext().selectedBracketType || 'BRACKET')
   
   // Mode transitions
   const enterBracketsMode = () => send({ type: 'ENTER_BRACKETS_MODE' })
@@ -74,7 +87,7 @@ export function useAppMode() {
   
   return {
     // Raw XState
-    state,
+    snapshot,
     send,
     actorRef,
     

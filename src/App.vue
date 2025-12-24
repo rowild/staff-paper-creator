@@ -1,14 +1,25 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex">
-    <!-- Side Drawer (Right Side) -->
-    <aside
-      :class="[
-        'fixed right-0 top-0 h-screen bg-white transition-transform duration-300 z-40 overflow-y-auto print-hidden',
-        drawerOpen ? 'translate-x-0' : 'translate-x-full'
-      ]"
-      style="width: 400px; box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
+    <!-- Side Drawer with Button Ribbon -->
+    <BaseSidebar
+      :is-open="drawerOpen"
+      :current-mode="sidebarMode"
+      :modes="sidebarModes"
+      @mode-change="handleSidebarModeChange"
     >
-      <div class="p-6">
+      <!-- BRACKETS MODE SIDEBAR -->
+      <BracketsSidebar
+        v-if="isBracketsMode"
+        :groups="groups"
+        :is-selecting-end="isSelectingEnd"
+        :current-bracket-type="currentBracketType"
+
+        @delete-group="deleteGroup"
+        @update:current-bracket-type="handleBracketTypeChange"
+      />
+
+      <!-- CONFIG MODE SIDEBAR -->
+      <div v-else class="p-6">
         <div class="flex items-center justify-between gap-2 mb-6">
           <h2 class="text-xl font-bold text-gray-800">Configuration</h2>
         </div>
@@ -769,7 +780,7 @@
 
         </div>
       </div>
-    </aside>
+    </BaseSidebar>
 
     <!-- Main Content Area -->
     <main class="flex-1 transition-all duration-300" :style="{ marginRight: drawerOpen ? '400px' : '0' }">
@@ -865,6 +876,9 @@
 import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
 import { Renderer, Stave, Barline, StaveModifier } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
+import { useAppMode } from './composables/useAppMode.js'
+import BaseSidebar from './components/BaseSidebar.vue'
+import BracketsSidebar from './components/BracketsSidebar.vue'
 import packageJson from '../package.json'
 
 const version = packageJson.version
@@ -1055,6 +1069,58 @@ const assignInstrumentsAccordionOpen = ref(false) // Nested accordion: Assign in
 const pageSettingsAccordionOpen = ref(false) // Page Settings accordion - closed by default
 const stavesAccordionOpen = ref(false) // Staves accordion - closed by default
 const nameDistanceSpatium = ref(1.5) // Distance between name and staff in spatium units (min 1)
+
+// ============================================================================
+// STAFF GROUPING FEATURE
+// ============================================================================
+
+// Initialize the app mode composable (XState integration)
+const {
+  isConfigMode,
+  isBracketsMode,
+  isSelectingEnd,
+  selectedBracketType,
+  enterBracketsMode,
+  exitToConfigMode,
+  setBracketType
+} = useAppMode()
+
+// Staff groups array
+const groups = ref([])
+
+// Current bracket type for UI binding
+const currentBracketType = ref('BRACKET')
+
+// Handle bracket type changes from sidebar
+const handleBracketTypeChange = (type) => {
+  currentBracketType.value = type
+  setBracketType(type)
+}
+
+// Delete a group by ID
+const deleteGroup = (groupId) => {
+  groups.value = groups.value.filter(g => g.id !== groupId)
+}
+
+// Sidebar mode switching (for BaseSidebar ribbon)
+const sidebarModes = [
+  { id: 'config', label: 'Configuration' },
+  { id: 'brackets', label: 'Brackets' }
+]
+
+// Map internal mode to sidebar mode ID
+const sidebarMode = computed(() => {
+  return isBracketsMode.value ? 'brackets' : 'config'
+})
+
+// Handle mode change from ribbon
+const handleSidebarModeChange = (modeId) => {
+  if (modeId === 'brackets') {
+    enterBracketsMode()
+  } else {
+    exitToConfigMode()
+  }
+}
 
 // Global font settings for instrument names - FIRST LINE
 const nameFontFamily = ref('serif') // Shared by both lines
