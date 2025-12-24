@@ -1,139 +1,152 @@
-# Instructions for Claude AI Assistant
+# Claude AI Assistant - Project Guide
 
-**Please read [AGENT.md](AGENT.md) for complete project documentation.**
+> **Read this file at the start of every session.**
 
 ---
 
-## For Claude Code Sessions
+## 🔄 Working Status
 
-### MCP Servers Configuration
+**Last Updated:** 2024-12-24
 
-This project uses MCP (Model Context Protocol) servers to extend Claude's capabilities with specialized tools.
+### Current Branch
+`feature/groups`
 
-**Configuration:** All MCP servers are loaded at session start via `.mcp.json` and `.claude/settings.local.json`.
+### Last Completed Task
+**Phase 0.1: XState Integration** (see `.claude/plans/processes/02a canvas-interaction-framework.md`)
+- Installed xstate v5 and @xstate/vue
+- Created `src/machines/interactionMachine.js` (XState state machine)
+- Created `src/composables/useAppMode.js` (Vue composable)
+- Added 16 state machine tests (44 total tests passing)
 
-**Available MCP Servers:**
+### Next Task
+**Phase 0.2: Mode-Based Sidebar**
+- Extract current sidebar from `App.vue` into `ConfigSidebar.vue`
+- Create `BracketsSidebar.vue` for bracket tool mode
+- Implement sidebar mode switching in App.vue
+- Add "Enter Brackets Mode" button
 
-1. **Ref** (HTTP-based, always loaded)
-   - Type: Documentation lookup service
-   - When to use: When you need API documentation, library references, or usage examples
-   - Tools provided: `ref_search_documentation`, `ref_read_url`
-   - Best for: Quick API lookups, checking method signatures, finding official docs
+### Implementation Plan Reference
+- Primary: `.claude/plans/processes/02a canvas-interaction-framework.md`
+- Feature overview: `.claude/plans/02 advanced-staff-features-plan.md`
 
-2. **Playwright** (always loaded)
-   - Type: Browser automation
-   - When to use: When you need to automate browser interactions or test web functionality
-   - Tools provided: playwright navigation, screenshots, interaction tools
-   - Best for: Automated testing, screenshot capture, DOM manipulation
+---
 
-3. **BrowserMCP** (always loaded)
-   - Type: Browser testing capabilities
-   - When to use: When you need to verify frontend behavior or debug UI issues
-   - Tools provided: browser interaction, console monitoring, state inspection
-   - Best for: Visual verification, console error checking, testing user flows
+## Project Overview
 
-**Usage Notes:**
-- Use `ref_search_documentation` when encountering unfamiliar APIs or needing current library documentation
-- Use `ref_read_url` to read full documentation pages after finding them via search
-- Playwright/BrowserMCP are essential for the browser-testing agent (see below)
+This application generates printable staff paper with empty staves, allowing musicians to configure page layout parameters before printing.
 
-### Specialized Agents
+### Core Features
+- Multiple paper sizes (A4, A3, A5, Letter, etc.)
+- Staves-per-page selector (4-24 in increments of 3, plus custom values)
+- Print action for browser/system print dialog
+- Instrument names with typography controls
+- **In Progress:** Staff grouping with brackets and braces
 
-This project uses specialized agents to reduce context usage and handle complex tasks autonomously.
+### Technology Stack
+- [Vue 3](https://vuejs.org/) (Composition API) - UI framework
+- [Vite](https://vitejs.dev/) - Build tool (dev server at http://localhost:5173)
+- [VexFlow 5.0](https://www.vexflow.com/) - Musical notation rendering
+- [Tailwind CSS v4](https://tailwindcss.com/) - Styling
+- [XState v5](https://stately.ai/docs/xstate) - State management for canvas interactions
+- [Vitest](https://vitest.dev/) - Unit testing
 
-**1. Browser Testing Agent** (`.claude/agents/browser-testing-agent.md`)
+### Project Structure
 
-**When to invoke:**
-- After completing code changes to VexFlow rendering
-- When user asks to "test the app"
-- Before marking todos complete
-- After refactoring UI components
-- When visual verification is needed for staff paper output
+```
+paper-formats-vexflow/
+├── .claude/
+│   ├── agents/              # Agent configurations
+│   ├── plans/               # Feature plans and specifications
+│   │   └── processes/       # Detailed implementation processes
+│   ├── test-results/        # Screenshots, console logs, reports
+│   └── docs/                # Fetched documentation
+├── src/
+│   ├── composables/         # Vue composables (useAppMode.js)
+│   ├── machines/            # XState machines (interactionMachine.js)
+│   ├── utils/               # Utility functions (geometry.js)
+│   ├── css/app.css          # Tailwind imports and custom styles
+│   ├── js/paperUtils.js     # Paper size calculations
+│   ├── App.vue              # Main Vue component
+│   └── main.js              # Vue app initialization
+├── vitest.config.js         # Test configuration
+├── package.json             # Dependencies and scripts
+└── CLAUDE.md                # This file
+```
 
-**Purpose:**
-- Test app at http://localhost:5173 (Vite dev server)
-- Capture screenshots of rendered staff paper
-- Check console for VexFlow errors
-- Verify print functionality works correctly
+### Key Commands
 
-**Saves results to:**
+```bash
+npm run dev        # Start dev server (http://localhost:5173)
+npm run build      # Build for production
+npm run test       # Run vitest tests
+npm run test:watch # Run tests in watch mode
+```
+
+---
+
+## Code Style
+
+- Vue 3 Composition API with `<script setup>`
+- Plain JavaScript (no TypeScript)
+- `const` and `ref`/`computed` for reactive state
+- ES6+ features (arrow functions, destructuring)
+
+---
+
+## MCP Servers
+
+**Available servers** (configured in `.mcp.json`):
+
+1. **Ref** - Documentation lookup (`ref_search_documentation`, `ref_read_url`)
+2. **Playwright** - Browser automation and testing
+3. **BrowserMCP** - Browser interaction and console monitoring
+
+---
+
+## Testing Guidelines
+
+- **Dev server:** Always use http://localhost:5173
+- **Unit tests:** `npm test` (44 tests currently passing)
+- **Visual testing:** Use Playwright/BrowserMCP for screenshot capture
+- **Print testing:** Staff paper must print correctly - this is the critical test
+- **VexFlow debugging:** Check console for VexFlow-specific errors
+
+### Test Results Location
 - Screenshots: `.claude/test-results/screenshots/`
 - Console logs: `.claude/test-results/console/`
-- Test reports: `.claude/test-results/reports/`
-
-**How to invoke:**
-```
-Use the Task tool with subagent_type="general-purpose" and include:
-- Context about what changed (e.g., "Added double bar lines")
-- What to verify (e.g., "Check if bar lines render correctly in print preview")
-- Request screenshot and console error checks
-- Ask agent to save results to .claude/test-results/
-```
-
-**2. Documentation Fetcher Agent** (`.claude/agents/docs-fetcher-agent.md`)
-
-**When to invoke:**
-- Encountering unfamiliar VexFlow APIs
-- Need current documentation for Vue 3, Vite, or Tailwind CSS
-- Checking for breaking changes in dependencies
-- User asks about library/tool documentation
-- Implementing new features with uncertain API usage
-
-**Purpose:**
-- Fetch latest documentation using Ref MCP or web search
-- Format as markdown with examples
-- Save to project for future reference
-- Extract key points and gotchas
-
-**Saves results to:**
-- Documentation: `.claude/docs/{tool-name}_{YYYY-MM-DD}.md`
-- Auto-generated index: `.claude/docs/README.md`
-
-**How to invoke:**
-```
-Use the Task tool with subagent_type="doc-fetcher" and include:
-- Tool/library name and version (e.g., "VexFlow 5.x")
-- Specific API/features needed (e.g., "bar line types and formatting")
-- Request examples and common patterns
-- Specify save path: .claude/docs/
-```
-
-**Example:**
-```
-Main Claude: "We need to implement double bar lines. Fetch VexFlow documentation
-             on bar line types and how to customize them."
-
-Agent:
-1. Uses ref_search_documentation to find VexFlow bar line docs
-2. Uses ref_read_url to read full documentation
-3. Formats as markdown with code examples
-4. Saves to .claude/docs/vexflow-barlines_2025-12-11.md
-5. Returns summary of bar line types and usage patterns
-```
-
-**Why use agents?**
-
-Agents run independently with their own context budget, saving tokens in the main conversation. A 30K token agent task returns only a 500 token summary to main Claude, allowing you to work on larger features without hitting context limits.
-
-**Read `.claude/agents/README-AGENTS.md` for complete guide on the agent system.**
+- Reports: `.claude/test-results/reports/`
 
 ---
 
-## Project-Specific Context
+## Specialized Agents
 
-**Tech Stack:**
-- Vue 3 (Composition API)
-- Vite dev server (runs on http://localhost:5173)
-- VexFlow (music notation rendering)
-- Tailwind CSS v4
+### Browser Testing Agent
+**File:** `.claude/agents/browser-testing-agent.md`
 
-**Key Files:**
-- `src/App.vue` - Main application component
-- `src/js/paperUtils.js` - Paper size calculations and staff rendering logic
-- `public/index.html` - Entry point
+**When to use:**
+- After VexFlow rendering changes
+- Before marking todos complete
+- When visual verification is needed
 
-**When testing:**
-- Always use http://localhost:5173 (not port 8080)
-- Print preview is the critical test - staff paper must print correctly
-- VexFlow renders to canvas elements - check console for VexFlow-specific errors
-- Test with multiple paper sizes (A4, Letter, A3) and orientations
+### Documentation Fetcher Agent
+**File:** `.claude/agents/docs-fetcher-agent.md`
+
+**When to use:**
+- Unfamiliar VexFlow/Vue/Vite APIs
+- Checking for breaking changes
+- Implementing features with uncertain API usage
+
+**Saved to:** `.claude/docs/{tool-name}_{YYYY-MM-DD}.md`
+
+---
+
+## Quick Reference
+
+| What | Where |
+|------|-------|
+| Main component | `src/App.vue` |
+| Paper calculations | `src/js/paperUtils.js` |
+| State machine | `src/machines/interactionMachine.js` |
+| Geometry utils | `src/utils/geometry.js` |
+| Current plan | `.claude/plans/processes/02a canvas-interaction-framework.md` |
+| Feature roadmap | `.claude/plans/02 advanced-staff-features-plan.md` |
