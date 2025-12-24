@@ -3,10 +3,10 @@
     <!-- Side Drawer (Right Side) -->
     <aside
       :class="[
-        'fixed right-0 top-0 h-full bg-white shadow-lg transition-transform duration-300 z-40 overflow-y-auto print-hidden',
+        'fixed right-0 top-0 h-screen bg-white transition-transform duration-300 z-40 overflow-y-auto print-hidden',
         drawerOpen ? 'translate-x-0' : 'translate-x-full'
       ]"
-      style="width: 400px;"
+      style="width: 400px; box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
     >
       <div class="p-6">
         <div class="flex items-center justify-between gap-2 mb-6">
@@ -15,396 +15,757 @@
 
         <!-- Configuration content -->
         <div id="configuration-panel" class="flex flex-col gap-4">
-        <div class="flex flex-col gap-2">
-          <label for="paper-size" class="text-sm font-medium text-gray-700">Paper size</label>
-          <select
-            id="paper-size"
-            v-model="selectedPaperSize"
-            class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option v-for="size in paperSizeOptions" :key="size.value" :value="size.value">
-              {{ size.label }}
-            </option>
-          </select>
-        </div>
 
-        <div class="flex flex-col gap-2">
-          <label for="orientation" class="text-sm font-medium text-gray-700">Orientation</label>
-          <select
-            id="orientation"
-            v-model="selectedOrientation"
-            class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option v-for="option in orientationOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </select>
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label for="staff-count" class="text-sm font-medium text-gray-700">Staves per page</label>
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <select
-              id="staff-count"
-              v-model="selectedStaffOption"
-              @change="handlePresetChange"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option v-for="preset in staffPresetOptions" :key="preset" :value="String(preset)">
-                {{ preset }} staves
-              </option>
-              <option value="custom">Custom</option>
-            </select>
-
-            <input
-              v-if="selectedStaffOption === 'custom'"
-              v-model="customStaffCountInput"
-              type="number"
-              min="1"
-              max="200"
-              placeholder="Enter staves"
-              class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:max-w-xs"
-            >
-          </div>
-          <p v-if="selectedStaffOption === 'custom' && !hasValidStaffCount" class="text-sm text-red-600">
-            Enter a value between 1 and 200 to generate custom staves.
-          </p>
-        </div>
-
-        <!-- Barlines Control -->
-        <div class="flex items-center justify-between">
-          <label class="text-sm font-medium text-gray-700">Barlines</label>
+        <!-- PAGE SETTINGS Accordion -->
+        <div>
+          <!-- Accordion Header -->
           <button
             type="button"
-            @click="showBarlines = !showBarlines"
-            :class="[
-              'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-              showBarlines ? 'bg-blue-600' : 'bg-gray-300'
-            ]"
+            @click="pageSettingsAccordionOpen = !pageSettingsAccordionOpen"
+            class="w-full flex items-center justify-between text-left py-2 px-3 bg-gray-100 rounded"
           >
-            <span
-              :class="[
-                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                showBarlines ? 'translate-x-6' : 'translate-x-1'
-              ]"
-            ></span>
+            <span class="text-sm font-medium text-gray-700">Page Settings</span>
+            <svg
+              :class="['w-4 h-4 transition-transform', pageSettingsAccordionOpen ? 'rotate-180' : '']"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
-        </div>
 
-        <!-- Vertical Alignment Control -->
-        <div class="flex items-center justify-between">
-          <label class="text-sm font-medium text-gray-700">Vertical alignment</label>
-          <button
-            type="button"
-            @click="verticalAlignment = verticalAlignment === 'spread' ? 'top' : 'spread'"
-            :class="[
-              'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-              verticalAlignment === 'spread' ? 'bg-blue-600' : 'bg-gray-300'
-            ]"
-          >
-            <span
-              :class="[
-                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                verticalAlignment === 'spread' ? 'translate-x-6' : 'translate-x-1'
-              ]"
-            ></span>
-          </button>
-        </div>
+          <!-- Accordion Content -->
+          <div v-show="pageSettingsAccordionOpen" class="mt-3 flex flex-col gap-3 px-1">
+            <!-- Paper Size -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-600 w-1/3">Paper size</span>
+              <select
+                id="paper-size"
+                v-model="selectedPaperSize"
+                class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option v-for="size in paperSizeOptions" :key="size.value" :value="size.value">
+                  {{ size.label }}
+                </option>
+              </select>
+            </div>
 
-        <!-- Staff Line Spacing Control -->
-        <div class="flex items-center justify-between">
-          <label class="text-sm font-medium text-gray-700">Staff line spacing (spatium)</label>
-          <div class="flex items-center gap-1">
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              :disabled="spatiumValue <= 4"
-              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
-            >
-              −
-            </button>
-            <div class="w-20 rounded-md border border-gray-300 px-2 py-1 text-center text-sm font-medium text-gray-700 bg-white">{{ spatiumValue }}px</div>
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              :disabled="spatiumValue >= 20"
-              :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
-            >
-              +
-            </button>
-          </div>
-        </div>
+            <!-- Orientation -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-600 w-1/3">Orientation</span>
+              <select
+                id="orientation"
+                v-model="selectedOrientation"
+                class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option v-for="option in orientationOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
 
-        <!-- Space Above Staff Control -->
-        <div class="flex items-center justify-between">
-          <div>
-            <label class="text-sm font-medium text-gray-700">Space above staff</label>
-            <p class="text-xs text-gray-500">For ledger lines, stems, articulations</p>
-          </div>
-          <div class="flex items-center gap-1">
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spaceAboveStaffLn = Math.max(0, spaceAboveStaffLn - 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              :disabled="spaceAboveStaffLn <= 0"
-              :class="{ 'opacity-50 cursor-not-allowed': spaceAboveStaffLn <= 0 }"
-            >
-              −
-            </button>
-            <div class="w-20 rounded-md border border-gray-300 px-2 py-1 text-center text-sm font-medium text-gray-700 bg-white">{{ spaceAboveStaffLn }} lines</div>
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spaceAboveStaffLn = Math.min(8, spaceAboveStaffLn + 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              :disabled="spaceAboveStaffLn >= 8"
-              :class="{ 'opacity-50 cursor-not-allowed': spaceAboveStaffLn >= 8 }"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        <!-- Space Below Staff Control -->
-        <div class="flex items-center justify-between">
-          <div>
-            <label class="text-sm font-medium text-gray-700">Space below staff</label>
-            <p class="text-xs text-gray-500">For ledger lines, lyrics, annotations</p>
-          </div>
-          <div class="flex items-center gap-1">
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spaceBelowStaffLn = Math.max(0, spaceBelowStaffLn - 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              :disabled="spaceBelowStaffLn <= 0"
-              :class="{ 'opacity-50 cursor-not-allowed': spaceBelowStaffLn <= 0 }"
-            >
-              −
-            </button>
-            <div class="w-20 rounded-md border border-gray-300 px-2 py-1 text-center text-sm font-medium text-gray-700 bg-white">{{ spaceBelowStaffLn }} lines</div>
-            <button
-              type="button"
-              @mousedown="startHoldIncrement(() => spaceBelowStaffLn = Math.min(8, spaceBelowStaffLn + 1))"
-              @mouseup="stopHoldIncrement"
-              @mouseleave="stopHoldIncrement"
-              class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              :disabled="spaceBelowStaffLn >= 8"
-              :class="{ 'opacity-50 cursor-not-allowed': spaceBelowStaffLn >= 8 }"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        <!-- Inter-Stave Spacing Control -->
-        <div class="flex flex-col gap-1">
-          <div class="flex items-center justify-between">
+            <!-- Page Margins -->
             <div>
-              <label class="text-sm font-medium text-gray-700">Inter-stave spacing</label>
-              <p class="text-xs text-gray-500">Gap between staves</p>
-            </div>
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                @mousedown="startHoldIncrement(() => interStaveSpacing = Math.max(0, interStaveSpacing - 5))"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="interStaveSpacing < 0 || interStaveSpacing <= 0"
-                :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing < 0 || interStaveSpacing <= 0 }"
-              >
-                −
-              </button>
-              <div class="w-20 rounded-md border border-gray-300 px-2 py-1 text-center text-sm font-medium text-gray-700 bg-white">{{ interStaveSpacing < 0 ? 'auto' : interStaveSpacing + 'px' }}</div>
-              <button
-                type="button"
-                @mousedown="startHoldIncrement(() => { if (interStaveSpacing < 0) interStaveSpacing = 0; interStaveSpacing = Math.min(200, interStaveSpacing + 5) })"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="interStaveSpacing >= 200"
-                :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing >= 200 }"
-              >
-                +
-              </button>
+              <p class="text-xs text-gray-600 mb-2">Page margins</p>
+              <div class="grid grid-cols-3 gap-3">
+                <!-- Top margin (centered in top row) -->
+                <div class="col-start-2 flex flex-col items-center gap-1">
+                  <div class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      @mousedown="startHoldIncrement(() => marginTop = Math.max(0, marginTop - 10))"
+                      @mouseup="stopHoldIncrement"
+                      @mouseleave="stopHoldIncrement"
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      :disabled="marginTop <= 0"
+                      :class="{ 'opacity-50 cursor-not-allowed': marginTop <= 0 }"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      v-model.number="marginTop"
+                      min="0"
+                      class="w-12 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      @mousedown="startHoldIncrement(() => marginTop = marginTop + 10)"
+                      @mouseup="stopHoldIncrement"
+                      @mouseleave="stopHoldIncrement"
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-sm">↑</span>
+                    <span class="text-xs text-gray-500">Top</span>
+                  </div>
+                </div>
+
+                <!-- Left and Right margins (middle row) -->
+                <div class="col-start-1 flex items-center justify-end">
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="flex items-center gap-1">
+                      <span class="text-sm">←</span>
+                      <span class="text-xs text-gray-500">Left</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => marginLeft = Math.max(0, marginLeft - 10))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-5 w-5 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                        :disabled="marginLeft <= 0"
+                        :class="{ 'opacity-50 cursor-not-allowed': marginLeft <= 0 }"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        v-model.number="marginLeft"
+                        min="0"
+                        class="w-10 rounded border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => marginLeft = marginLeft + 10)"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-5 w-5 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-start-3 flex items-center justify-start">
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs text-gray-500">Right</span>
+                      <span class="text-sm">→</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => marginRight = Math.max(0, marginRight - 10))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-5 w-5 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                        :disabled="marginRight <= 0"
+                        :class="{ 'opacity-50 cursor-not-allowed': marginRight <= 0 }"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        v-model.number="marginRight"
+                        min="0"
+                        class="w-10 rounded border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => marginRight = marginRight + 10)"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-5 w-5 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom margin (centered in bottom row) -->
+                <div class="col-start-2 flex flex-col items-center gap-1">
+                  <div class="flex items-center gap-1">
+                    <span class="text-sm">↓</span>
+                    <span class="text-xs text-gray-500">Bottom</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      @mousedown="startHoldIncrement(() => marginBottom = Math.max(0, marginBottom - 10))"
+                      @mouseup="stopHoldIncrement"
+                      @mouseleave="stopHoldIncrement"
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      :disabled="marginBottom <= 0"
+                      :class="{ 'opacity-50 cursor-not-allowed': marginBottom <= 0 }"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      v-model.number="marginBottom"
+                      min="0"
+                      class="w-12 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      @mousedown="startHoldIncrement(() => marginBottom = marginBottom + 10)"
+                      @mouseup="stopHoldIncrement"
+                      @mouseleave="stopHoldIncrement"
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <!-- Reset to auto button - only shown when not in auto mode -->
-          <div v-if="interStaveSpacing >= 0" class="flex justify-end">
-            <button
-              type="button"
-              @click="interStaveSpacing = -1"
-              class="text-xs text-blue-600 hover:text-blue-800 hover:underline"
+        </div>
+
+        <!-- STAVES Accordion -->
+        <div>
+          <!-- Accordion Header -->
+          <button
+            type="button"
+            @click="stavesAccordionOpen = !stavesAccordionOpen"
+            class="w-full flex items-center justify-between text-left py-2 px-3 bg-gray-100 rounded"
+          >
+            <span class="text-sm font-medium text-gray-700">Staves</span>
+            <svg
+              :class="['w-4 h-4 transition-transform', stavesAccordionOpen ? 'rotate-180' : '']"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              Reset to auto
-            </button>
-          </div>
-        </div>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
 
-      <div>
-        <label class="text-sm font-medium text-gray-700 mb-3 block">Page margins</label>
-        <p class="text-xs text-gray-600 mb-4">Adjusting margins automatically recalculates inter-stave spacing to fit all staves on the page</p>
-        <div class="grid grid-cols-3 gap-4">
-          <!-- Top margin (centered in top row) -->
-          <div class="col-start-2 flex flex-col items-center gap-2">
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @mousedown="startHoldIncrement(() => marginTop = Math.max(0, marginTop - 10))"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginTop <= 0"
-                :class="{ 'opacity-50 cursor-not-allowed': marginTop <= 0 }"
-              >
-                −
-              </button>
-              <input
-                type="number"
-                v-model.number="marginTop"
-                min="0"
-                class="w-16 rounded-md border border-gray-300 px-2 py-1 text-center text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="button"
-                @mousedown="startHoldIncrement(() => marginTop = marginTop + 10)"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-              >
-                +
-              </button>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xl">↑</span>
-              <span class="text-xs text-gray-600">Top</span>
-            </div>
-          </div>
-
-          <!-- Left and Right margins (middle row) -->
-          <div class="col-start-1 flex items-center justify-end gap-2">
-            <div class="flex flex-col items-center gap-1">
+          <!-- Accordion Content -->
+          <div v-show="stavesAccordionOpen" class="mt-3 flex flex-col gap-3 px-1">
+            <!-- Staves per page -->
+            <div class="flex flex-col gap-1">
               <div class="flex items-center gap-2">
-                <span class="text-xl">←</span>
-                <span class="text-xs text-gray-600">Left</span>
+                <span class="text-xs text-gray-600 w-1/3">Staves per page</span>
+                <select
+                  id="staff-count"
+                  v-model="selectedStaffOption"
+                  @change="handlePresetChange"
+                  class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                  <option v-for="preset in staffPresetOptions" :key="preset" :value="String(preset)">
+                    {{ preset }} staves
+                  </option>
+                  <option value="custom">Custom</option>
+                </select>
               </div>
+              <div v-if="selectedStaffOption === 'custom'" class="flex items-center gap-2">
+                <span class="text-xs text-gray-600 w-1/3"></span>
+                <input
+                  v-model="customStaffCountInput"
+                  type="number"
+                  min="1"
+                  max="200"
+                  placeholder="Enter staves"
+                  class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+              </div>
+              <p v-if="selectedStaffOption === 'custom' && !hasValidStaffCount" class="text-xs text-red-600">
+                Enter a value between 1 and 200.
+              </p>
+            </div>
+
+            <!-- Staff line spacing -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-gray-600">Staff line spacing</span>
               <div class="flex items-center gap-1">
                 <button
                   type="button"
-                  @mousedown="startHoldIncrement(() => marginLeft = Math.max(0, marginLeft - 10))"
+                  @mousedown="startHoldIncrement(() => spatiumValue = Math.max(4, spatiumValue - 1))"
                   @mouseup="stopHoldIncrement"
                   @mouseleave="stopHoldIncrement"
-                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                  :disabled="marginLeft <= 0"
-                  :class="{ 'opacity-50 cursor-not-allowed': marginLeft <= 0 }"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="spatiumValue <= 4"
+                  :class="{ 'opacity-50 cursor-not-allowed': spatiumValue <= 4 }"
                 >
                   −
                 </button>
-                <input
-                  type="number"
-                  v-model.number="marginLeft"
-                  min="0"
-                  class="w-14 rounded-md border border-gray-300 px-1 py-1 text-center text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+                <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">{{ spatiumValue }}px</div>
                 <button
                   type="button"
-                  @mousedown="startHoldIncrement(() => marginLeft = marginLeft + 10)"
+                  @mousedown="startHoldIncrement(() => spatiumValue = Math.min(20, spatiumValue + 1))"
                   @mouseup="stopHoldIncrement"
                   @mouseleave="stopHoldIncrement"
-                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="spatiumValue >= 20"
+                  :class="{ 'opacity-50 cursor-not-allowed': spatiumValue >= 20 }"
                 >
                   +
                 </button>
               </div>
             </div>
-          </div>
 
-          <div class="col-start-3 flex items-center justify-start gap-2">
-            <div class="flex flex-col items-center gap-1">
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-600">Right</span>
-                <span class="text-xl">→</span>
+            <!-- Space above staff -->
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs text-gray-600">Space above staff</span>
+                <p class="text-xs text-gray-400">Ledger lines, stems</p>
               </div>
               <div class="flex items-center gap-1">
                 <button
                   type="button"
-                  @mousedown="startHoldIncrement(() => marginRight = Math.max(0, marginRight - 10))"
+                  @mousedown="startHoldIncrement(() => spaceAboveStaffLn = Math.max(0, spaceAboveStaffLn - 1))"
                   @mouseup="stopHoldIncrement"
                   @mouseleave="stopHoldIncrement"
-                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                  :disabled="marginRight <= 0"
-                  :class="{ 'opacity-50 cursor-not-allowed': marginRight <= 0 }"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="spaceAboveStaffLn <= 0"
+                  :class="{ 'opacity-50 cursor-not-allowed': spaceAboveStaffLn <= 0 }"
                 >
                   −
                 </button>
-                <input
-                  type="number"
-                  v-model.number="marginRight"
-                  min="0"
-                  class="w-14 rounded-md border border-gray-300 px-1 py-1 text-center text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+                <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">{{ spaceAboveStaffLn }} ln</div>
                 <button
                   type="button"
-                  @mousedown="startHoldIncrement(() => marginRight = marginRight + 10)"
+                  @mousedown="startHoldIncrement(() => spaceAboveStaffLn = Math.min(8, spaceAboveStaffLn + 1))"
                   @mouseup="stopHoldIncrement"
                   @mouseleave="stopHoldIncrement"
-                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="spaceAboveStaffLn >= 8"
+                  :class="{ 'opacity-50 cursor-not-allowed': spaceAboveStaffLn >= 8 }"
                 >
                   +
                 </button>
               </div>
             </div>
-          </div>
 
-          <!-- Bottom margin (centered in bottom row) -->
-          <div class="col-start-2 flex flex-col items-center gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">↓</span>
-              <span class="text-xs text-gray-600">Bottom</span>
+            <!-- Space below staff -->
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs text-gray-600">Space below staff</span>
+                <p class="text-xs text-gray-400">Lyrics, annotations</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  @mousedown="startHoldIncrement(() => spaceBelowStaffLn = Math.max(0, spaceBelowStaffLn - 1))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="spaceBelowStaffLn <= 0"
+                  :class="{ 'opacity-50 cursor-not-allowed': spaceBelowStaffLn <= 0 }"
+                >
+                  −
+                </button>
+                <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">{{ spaceBelowStaffLn }} ln</div>
+                <button
+                  type="button"
+                  @mousedown="startHoldIncrement(() => spaceBelowStaffLn = Math.min(8, spaceBelowStaffLn + 1))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="spaceBelowStaffLn >= 8"
+                  :class="{ 'opacity-50 cursor-not-allowed': spaceBelowStaffLn >= 8 }"
+                >
+                  +
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
+
+            <!-- Space between staves -->
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-600">Space between staves</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => interStaveSpacing = Math.max(0, interStaveSpacing - 5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="interStaveSpacing < 0 || interStaveSpacing <= 0"
+                    :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing < 0 || interStaveSpacing <= 0 }"
+                  >
+                    −
+                  </button>
+                  <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">{{ interStaveSpacing < 0 ? 'auto' : interStaveSpacing + 'px' }}</div>
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => { if (interStaveSpacing < 0) interStaveSpacing = 0; interStaveSpacing = Math.min(200, interStaveSpacing + 5) })"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="interStaveSpacing >= 200"
+                    :class="{ 'opacity-50 cursor-not-allowed': interStaveSpacing >= 200 }"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <!-- Set to auto link - always shown -->
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  @click="interStaveSpacing = -1"
+                  :class="[
+                    'text-xs hover:underline',
+                    interStaveSpacing < 0 ? 'text-gray-400 cursor-default' : 'text-blue-600 hover:text-blue-800'
+                  ]"
+                  :disabled="interStaveSpacing < 0"
+                >
+                  Set to auto
+                </button>
+              </div>
+            </div>
+
+            <!-- Vertical alignment -->
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs text-gray-600">Spread staves evenly</span>
+                <p class="text-xs text-gray-400 italic leading-tight">This will set 'Space between staves' to 'auto'!</p>
+              </div>
               <button
                 type="button"
-                @mousedown="startHoldIncrement(() => marginBottom = Math.max(0, marginBottom - 10))"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
-                :disabled="marginBottom <= 0"
-                :class="{ 'opacity-50 cursor-not-allowed': marginBottom <= 0 }"
+                @click="() => { if (verticalAlignment === 'spread') { verticalAlignment = 'top' } else { verticalAlignment = 'spread'; interStaveSpacing = -1 } }"
+                :class="[
+                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                  verticalAlignment === 'spread' ? 'bg-blue-600' : 'bg-gray-300'
+                ]"
               >
-                −
+                <span
+                  :class="[
+                    'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                    verticalAlignment === 'spread' ? 'translate-x-5' : 'translate-x-1'
+                  ]"
+                ></span>
               </button>
-              <input
-                type="number"
-                v-model.number="marginBottom"
-                min="0"
-                class="w-16 rounded-md border border-gray-300 px-2 py-1 text-center text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+            </div>
+
+            <!-- Barlines -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-gray-600">Barlines</span>
               <button
                 type="button"
-                @mousedown="startHoldIncrement(() => marginBottom = marginBottom + 10)"
-                @mouseup="stopHoldIncrement"
-                @mouseleave="stopHoldIncrement"
-                class="flex h-8 w-8 items-center justify-center rounded-md bg-gray-200 text-gray-700 transition-colors hover:bg-gray-300"
+                @click="showBarlines = !showBarlines"
+                :class="[
+                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                  showBarlines ? 'bg-blue-600' : 'bg-gray-300'
+                ]"
               >
-                +
+                <span
+                  :class="[
+                    'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                    showBarlines ? 'translate-x-5' : 'translate-x-1'
+                  ]"
+                ></span>
               </button>
             </div>
           </div>
         </div>
-      </div>
 
+        <!-- Instrument Names Accordion -->
+        <div>
+          <!-- Accordion Header (grey bg, no border above) -->
+          <button
+            type="button"
+            @click="instrumentNamesAccordionOpen = !instrumentNamesAccordionOpen"
+            class="w-full flex items-center justify-between text-left py-2 px-3 bg-gray-100 rounded"
+          >
+            <span class="text-sm font-medium text-gray-700">Instrument Names</span>
+            <svg
+              :class="['w-4 h-4 transition-transform', instrumentNamesAccordionOpen ? 'rotate-180' : '']"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Accordion Content -->
+          <div v-show="instrumentNamesAccordionOpen" class="mt-3 flex flex-col gap-3 px-1">
+            <!-- Enable/Disable Toggle -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-gray-600 w-1/3">Show names</span>
+              <div class="w-2/3 flex justify-end">
+                <button
+                  type="button"
+                  @click="showInstrumentNames = !showInstrumentNames"
+                  :class="[
+                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                    showInstrumentNames ? 'bg-blue-600' : 'bg-gray-300'
+                  ]"
+                >
+                  <span
+                    :class="[
+                      'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                      showInstrumentNames ? 'translate-x-5' : 'translate-x-1'
+                    ]"
+                  ></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Settings (only shown when enabled) -->
+            <div v-if="showInstrumentNames" class="flex flex-col gap-2">
+              <!-- Horizontal divider after Show names -->
+              <div class="border-t border-gray-200 my-1"></div>
+
+              <!-- FORMATTING Nested Accordion -->
+              <div>
+                <button
+                  type="button"
+                  @click="formattingAccordionOpen = !formattingAccordionOpen"
+                  class="w-full flex items-center justify-between text-left py-1.5 px-2 bg-gray-50 rounded border border-gray-200"
+                >
+                  <span class="text-xs font-medium text-gray-600">Formatting</span>
+                  <svg
+                    :class="['w-3 h-3 transition-transform', formattingAccordionOpen ? 'rotate-180' : '']"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                <div v-show="formattingAccordionOpen" class="mt-2 flex flex-col gap-2 pl-2">
+                  <!-- Display Mode (1/3 - 2/3 layout) -->
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 w-1/3">Display</span>
+                    <select
+                      v-model="nameDisplayMode"
+                      class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="full">Full names</option>
+                      <option value="abbreviated">Abbreviated</option>
+                    </select>
+                  </div>
+
+                  <!-- Auto-indent (1/3 - 2/3) -->
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 w-1/3">Auto-indent</span>
+                    <div class="w-2/3 flex">
+                      <button
+                        type="button"
+                        @click="autoIndentForNames = !autoIndentForNames"
+                        :class="[
+                          'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                          autoIndentForNames ? 'bg-blue-600' : 'bg-gray-300'
+                        ]"
+                      >
+                        <span
+                          :class="[
+                            'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                            autoIndentForNames ? 'translate-x-5' : 'translate-x-1'
+                          ]"
+                        ></span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Distance (1/3 - 2/3) -->
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 w-1/3">Distance (sp)</span>
+                    <input
+                      type="number"
+                      v-model.number="nameDistanceSpatium"
+                      min="1"
+                      max="10"
+                      step="0.5"
+                      class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <!-- FIRST LINE Group (bordered) -->
+                  <div class="border border-gray-300 rounded p-2 mt-1">
+                    <p class="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2">First Line</p>
+                    
+                    <!-- Font (2/3) + Size + px in one row -->
+                    <div class="flex items-center gap-1 mb-1">
+                      <select
+                        v-model="nameFontFamily"
+                        class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      >
+                        <option v-for="opt in fontFamilyOptions" :key="opt.value" :value="opt.value">
+                          {{ opt.label }}
+                        </option>
+                      </select>
+                      <span class="text-xs text-gray-500">Size</span>
+                      <input
+                        type="number"
+                        v-model.number="nameFontSize"
+                        min="8"
+                        max="32"
+                        class="w-12 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <span class="text-xs text-gray-400">px</span>
+                    </div>
+
+                    <!-- Styles row -->
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs text-gray-500 w-10">Style</span>
+                      <select
+                        v-model="nameFontWeight"
+                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="bold">Bold</option>
+                      </select>
+                      <select
+                        v-model="nameFontStyle"
+                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="italic">Italic</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- SECOND LINE Group (bordered) -->
+                  <div class="border border-gray-300 rounded p-2">
+                    <p class="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2">Second Line</p>
+                    
+                    <!-- Font (2/3) + Size + px in one row -->
+                    <div class="flex items-center gap-1 mb-1">
+                      <select
+                        v-model="secondLineFontFamily"
+                        class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      >
+                        <option v-for="opt in fontFamilyOptions" :key="opt.value" :value="opt.value">
+                          {{ opt.label }}
+                        </option>
+                      </select>
+                      <span class="text-xs text-gray-500">Size</span>
+                      <input
+                        type="number"
+                        v-model.number="secondLineFontSize"
+                        min="8"
+                        max="24"
+                        class="w-12 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <span class="text-xs text-gray-400">px</span>
+                    </div>
+
+                    <!-- Styles row -->
+                    <div class="flex items-center gap-1 mb-2">
+                      <span class="text-xs text-gray-500 w-10">Style</span>
+                      <select
+                        v-model="secondLineFontWeight"
+                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="bold">Bold</option>
+                      </select>
+                      <select
+                        v-model="secondLineFontStyle"
+                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="italic">Italic</option>
+                      </select>
+                    </div>
+
+                    <!-- Info text (italic) -->
+                    <p class="text-xs text-gray-500 italic mb-1">In abbreviated mode:</p>
+
+                    <!-- Checkboxes row -->
+                    <div class="flex items-center gap-3">
+                      <label class="flex items-center gap-1 text-xs text-gray-600">
+                        <input
+                          type="checkbox"
+                          v-model="useSecondLineInAbbr"
+                          class="w-3 h-3"
+                        />
+                        show/hide
+                      </label>
+                      <label class="flex items-center gap-1 text-xs text-gray-600">
+                        <input
+                          type="checkbox"
+                          v-model="moveSecondLineToFirst"
+                          class="w-3 h-3"
+                        />
+                        move to first line
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ASSIGN INSTRUMENTS TO STAVES Nested Accordion -->
+              <div>
+                <button
+                  type="button"
+                  @click="assignInstrumentsAccordionOpen = !assignInstrumentsAccordionOpen"
+                  class="w-full flex items-center justify-between text-left py-1.5 px-2 bg-gray-50 rounded border border-gray-200"
+                >
+                  <span class="text-xs font-medium text-gray-600">Assign instruments to staves</span>
+                  <svg
+                    :class="['w-3 h-3 transition-transform', assignInstrumentsAccordionOpen ? 'rotate-180' : '']"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                <div v-show="assignInstrumentsAccordionOpen" class="mt-2 flex flex-col gap-3 pl-2">
+                  <!-- Staff Names List (no fixed height, no scrollbar) -->
+                  <div
+                    v-for="(staff, index) in staves"
+                    :key="staff.id"
+                    class="p-2 bg-gray-50 rounded"
+                  >
+                    <!-- Staff label - left aligned with "Staff" word -->
+                    <div class="text-xs text-gray-500 mb-1 font-medium">Staff {{ index + 1 }}</div>
+                    
+                    <!-- Preset dropdown -->
+                    <select
+                      @change="(e) => { applyPresetToStaff(index, e.target.value); e.target.value = ''; }"
+                      class="w-full rounded border border-gray-300 px-1 py-0.5 text-xs text-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500 mb-1"
+                    >
+                      <option value="" disabled selected>Choose preset...</option>
+                      <option v-for="preset in INSTRUMENT_PRESETS.slice(1)" :key="preset.fullName" :value="preset.fullName">
+                        {{ preset.fullName }}
+                      </option>
+                    </select>
+                    
+                    <!-- Line 1: Full name (2/3) + Abbreviation (1/3) side by side -->
+                    <div class="flex gap-1 mb-1">
+                      <input
+                        type="text"
+                        v-model="staff.fullName"
+                        @blur="updateAbbreviationFromFullName(index)"
+                        placeholder="Full name"
+                        class="w-2/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <input
+                        type="text"
+                        v-model="staff.abbreviation"
+                        placeholder="Abbr."
+                        class="w-1/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                    </div>
+                    
+                    <!-- Line 2: Second line (2/3) + Second line Abbr (1/3) -->
+                    <div class="flex gap-1">
+                      <input
+                        type="text"
+                        v-model="staff.secondLine"
+                        placeholder="2nd line (e.g., 'in Bb')"
+                        class="w-2/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <input
+                        type="text"
+                        v-model="staff.secondLineAbbr"
+                        placeholder="Abbr."
+                        class="w-1/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         </div>
       </div>
@@ -422,41 +783,41 @@
           type="button"
           @click="showDebugOverlay = !showDebugOverlay"
           :class="[
-            'flex h-12 px-3 items-center gap-2 rounded-md shadow-lg transition-colors focus:outline-none focus:ring-2',
+            'flex h-10 w-10 items-center justify-center rounded-md shadow-lg transition-colors focus:outline-none focus:ring-2',
             showDebugOverlay ? 'bg-orange-500 text-white focus:ring-orange-400' : 'bg-white text-gray-700 border border-gray-300 focus:ring-gray-400'
           ]"
           aria-label="Toggle debug overlay"
         >
-          <span class="text-sm font-medium">Debug</span>
-          <span
-            :class="[
-              'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
-              showDebugOverlay ? 'bg-orange-300' : 'bg-gray-300'
-            ]"
-          >
-            <span
-              :class="[
-                'inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow',
-                showDebugOverlay ? 'translate-x-4' : 'translate-x-1'
-              ]"
-            ></span>
-          </span>
+          <!-- Bug Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V5m0 14c-3.866 0-7-1.343-7-3V8c0-1.657 3.134-3 7-3s7 1.343 7 3v8c0 1.657-3.134 3-7 3zM5 8h14M5 12h14M5 16h14M9 5V3m6 2V3" />
+          </svg>
         </button>
         <!-- Print Button -->
         <button
           @click="printPage"
-          class="flex h-12 px-4 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          class="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           aria-label="Print"
         >
-          <span class="text-sm font-medium">Print</span>
+          <!-- Printer Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
         </button>
         <!-- Drawer Toggle -->
         <button
           @click="drawerOpen = !drawerOpen"
-          class="flex h-12 w-12 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'"
         >
-          {{ drawerOpen ? '✕' : '☰' }}
+          <!-- Close Icon (X) -->
+          <svg v-if="drawerOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          <!-- Hamburger Icon -->
+          <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
         </button>
       </div>
 
@@ -502,7 +863,7 @@
 
 <script setup>
 import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
-import { Renderer, Stave, Barline } from 'vexflow'
+import { Renderer, Stave, Barline, StaveModifier } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
 import packageJson from '../package.json'
 
@@ -557,7 +918,7 @@ const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
 const showBarlines = ref(false)
 const verticalAlignment = ref('top') // 'spread' or 'top'
-const interStaveSpacing = ref(-1) // -1 = auto (calculated based on vertical alignment), 0+ = manual spacing in pixels
+const interStaveSpacing = ref(0) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
 const showDebugOverlay = ref(false) // Debug visualization toggle
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
 const spaceAboveStaffLn = ref(4) // VexFlow default: 4 line-units of "headroom" above the top staff line (for ledger lines, stems, etc.)
@@ -573,6 +934,213 @@ const containerRef = ref(null)
 // Container sizing state
 const canvasDisplayWidth = ref(0)
 const canvasDisplayHeight = ref(0)
+
+// ============================================================================
+// INSTRUMENT NAMES FEATURE
+// ============================================================================
+
+// Common instrument presets with full names and abbreviations
+const INSTRUMENT_PRESETS = Object.freeze([
+  { fullName: '', abbreviation: '' }, // Empty option
+  // Strings
+  { fullName: 'Violin I', abbreviation: 'Vl. I' },
+  { fullName: 'Violin II', abbreviation: 'Vl. II' },
+  { fullName: 'Viola', abbreviation: 'Vla.' },
+  { fullName: 'Violoncello', abbreviation: 'Vc.' },
+  { fullName: 'Contrabass', abbreviation: 'Cb.' },
+  { fullName: 'Double Bass', abbreviation: 'D.B.' },
+  // Woodwinds
+  { fullName: 'Flute', abbreviation: 'Fl.' },
+  { fullName: 'Piccolo', abbreviation: 'Picc.' },
+  { fullName: 'Oboe', abbreviation: 'Ob.' },
+  { fullName: 'English Horn', abbreviation: 'E.H.' },
+  { fullName: 'Clarinet in Bb', abbreviation: 'Cl.' },
+  { fullName: 'Clarinet in A', abbreviation: 'Cl. (A)' },
+  { fullName: 'Bass Clarinet', abbreviation: 'B. Cl.' },
+  { fullName: 'Bassoon', abbreviation: 'Bsn.' },
+  { fullName: 'Contrabassoon', abbreviation: 'C. Bsn.' },
+  // Brass
+  { fullName: 'Horn in F', abbreviation: 'Hn.' },
+  { fullName: 'Trumpet in Bb', abbreviation: 'Tpt.' },
+  { fullName: 'Trumpet in C', abbreviation: 'Tpt. (C)' },
+  { fullName: 'Trombone', abbreviation: 'Tbn.' },
+  { fullName: 'Bass Trombone', abbreviation: 'B. Tbn.' },
+  { fullName: 'Tuba', abbreviation: 'Tba.' },
+  // Percussion
+  { fullName: 'Timpani', abbreviation: 'Timp.' },
+  { fullName: 'Percussion', abbreviation: 'Perc.' },
+  { fullName: 'Snare Drum', abbreviation: 'S.D.' },
+  { fullName: 'Bass Drum', abbreviation: 'B.D.' },
+  { fullName: 'Cymbals', abbreviation: 'Cym.' },
+  { fullName: 'Triangle', abbreviation: 'Tri.' },
+  { fullName: 'Glockenspiel', abbreviation: 'Glock.' },
+  { fullName: 'Xylophone', abbreviation: 'Xyl.' },
+  { fullName: 'Vibraphone', abbreviation: 'Vib.' },
+  { fullName: 'Marimba', abbreviation: 'Mar.' },
+  // Keyboard
+  { fullName: 'Piano', abbreviation: 'Pno.' },
+  { fullName: 'Celesta', abbreviation: 'Cel.' },
+  { fullName: 'Harpsichord', abbreviation: 'Hpsd.' },
+  { fullName: 'Organ', abbreviation: 'Org.' },
+  { fullName: 'Harp', abbreviation: 'Hp.' },
+  // Voice
+  { fullName: 'Soprano', abbreviation: 'S.' },
+  { fullName: 'Alto', abbreviation: 'A.' },
+  { fullName: 'Tenor', abbreviation: 'T.' },
+  { fullName: 'Baritone', abbreviation: 'Bar.' },
+  { fullName: 'Bass', abbreviation: 'B.' },
+  { fullName: 'Choir', abbreviation: 'Ch.' },
+  // Guitar/Other
+  { fullName: 'Guitar', abbreviation: 'Gtr.' },
+  { fullName: 'Electric Guitar', abbreviation: 'E. Gtr.' },
+  { fullName: 'Bass Guitar', abbreviation: 'B. Gtr.' },
+  { fullName: 'Accordion', abbreviation: 'Acc.' },
+  { fullName: 'Recorder', abbreviation: 'Rec.' },
+])
+
+/**
+ * Auto-generate abbreviation from full instrument name
+ * Uses common abbreviation patterns from orchestral scores
+ */
+const generateAbbreviation = (fullName) => {
+  if (!fullName || fullName.trim() === '') return ''
+  
+  // Check if there's a preset match first
+  const preset = INSTRUMENT_PRESETS.find(p => 
+    p.fullName.toLowerCase() === fullName.toLowerCase()
+  )
+  if (preset) return preset.abbreviation
+  
+  // Otherwise, generate abbreviation using common patterns
+  const name = fullName.trim()
+  
+  // Handle numbered instruments (e.g., "Violin I" -> "Vl. I")
+  const numberMatch = name.match(/^(.+?)\s+(I{1,3}|IV|V|VI{0,3}|[1-9])$/i)
+  if (numberMatch) {
+    const baseName = numberMatch[1]
+    const number = numberMatch[2]
+    const baseAbbrev = generateAbbreviation(baseName).replace(/\.$/, '')
+    return `${baseAbbrev}. ${number}`
+  }
+  
+  // Handle "in X" transposition (e.g., "Clarinet in Bb" -> "Cl.")
+  const transpositionMatch = name.match(/^(.+?)\s+in\s+\w+$/i)
+  if (transpositionMatch) {
+    return generateAbbreviation(transpositionMatch[1])
+  }
+  
+  // Handle compound names (e.g., "Bass Clarinet" -> "B. Cl.")
+  const words = name.split(/\s+/)
+  if (words.length >= 2) {
+    return words.map(w => w.charAt(0).toUpperCase() + '.').join(' ')
+  }
+  
+  // Single word: take first 2-3 letters + period
+  if (name.length <= 4) {
+    return name + '.'
+  }
+  return name.substring(0, 3) + '.'
+}
+
+// Staff definitions array (reactive)
+const staves = ref([])
+
+// Instrument names display settings
+const showInstrumentNames = ref(false)
+const nameDisplayMode = ref('full') // 'full' | 'abbreviated' | 'auto'
+const autoIndentForNames = ref(true)
+const instrumentNamesAccordionOpen = ref(false) // Accordion state
+const formattingAccordionOpen = ref(false) // Nested accordion: Formatting
+const assignInstrumentsAccordionOpen = ref(false) // Nested accordion: Assign instruments to staves
+const pageSettingsAccordionOpen = ref(false) // Page Settings accordion - closed by default
+const stavesAccordionOpen = ref(false) // Staves accordion - closed by default
+const nameDistanceSpatium = ref(1.5) // Distance between name and staff in spatium units (min 1)
+
+// Global font settings for instrument names - FIRST LINE
+const nameFontFamily = ref('serif') // Shared by both lines
+const nameFontSize = ref(16) // First line font size (px)
+const nameFontWeight = ref('normal') // 'normal' | 'bold'
+const nameFontStyle = ref('normal') // 'normal' | 'italic'
+
+// Global font settings for instrument names - SECOND LINE
+const secondLineFontFamily = ref('serif') // Second line font family
+const secondLineFontSize = ref(12) // Second line font size (px)
+const secondLineFontWeight = ref('normal') // 'normal' | 'bold'
+const secondLineFontStyle = ref('italic') // 'normal' | 'italic' - often italic for "in Bb"
+const useSecondLineInAbbr = ref(false) // Global: show second line in abbreviated mode
+const moveSecondLineToFirst = ref(false) // Global: append second line to first line in abbreviated mode
+
+// Font family options
+const fontFamilyOptions = Object.freeze([
+  { value: 'serif', label: 'Serif' },
+  { value: 'sans-serif', label: 'Sans-serif' },
+  { value: 'Times New Roman, serif', label: 'Times New Roman' },
+  { value: 'Georgia, serif', label: 'Georgia' },
+  { value: 'Arial, sans-serif', label: 'Arial' },
+  { value: 'Helvetica, sans-serif', label: 'Helvetica' },
+])
+
+/**
+ * Create a new empty staff definition
+ * secondLine for long instrument names (e.g., "in Bb")
+ * Font settings are now global, not per-staff
+ */
+const createStaffDefinition = (index) => ({
+  id: `staff-${index + 1}-${Date.now()}`,
+  fullName: '',
+  secondLine: '', // For long names like "Bassclarinet\nin Bb" - this holds "in Bb"
+  abbreviation: '',
+  secondLineAbbr: '', // Abbreviated version of second line (e.g., "Bb")
+  showName: true,
+})
+
+/**
+ * Apply a preset instrument to a staff
+ */
+const applyPresetToStaff = (staffIndex, presetFullName) => {
+  const preset = INSTRUMENT_PRESETS.find(p => p.fullName === presetFullName)
+  if (preset && staves.value[staffIndex]) {
+    staves.value[staffIndex].fullName = preset.fullName
+    staves.value[staffIndex].abbreviation = preset.abbreviation
+  }
+}
+
+/**
+ * Update abbreviation when full name changes (auto-abbreviation)
+ */
+const updateAbbreviationFromFullName = (staffIndex) => {
+  const staff = staves.value[staffIndex]
+  if (staff) {
+    staff.abbreviation = generateAbbreviation(staff.fullName)
+  }
+}
+
+/**
+ * Calculate the width needed for the longest instrument name
+ * Returns pixels needed for left margin when auto-indent is enabled
+ */
+const calculateNameIndent = (ctx, displayMode) => {
+  if (!showInstrumentNames.value || !autoIndentForNames.value) return 0
+  if (!ctx) return 0
+  
+  // Set font for measurement
+  const fontString = `${nameFontStyle.value} ${nameFontWeight.value} ${nameFontSize.value}px ${nameFontFamily.value}`
+  ctx.font = fontString
+  
+  let maxWidth = 0
+  for (const staff of staves.value) {
+    const displayName = displayMode === 'abbreviated' 
+      ? staff.abbreviation 
+      : staff.fullName
+    if (displayName) {
+      const width = ctx.measureText(displayName).width
+      maxWidth = Math.max(maxWidth, width)
+    }
+  }
+  
+  // Add padding (10px between text and staff)
+  return maxWidth > 0 ? maxWidth + 15 : 0
+}
 
 // Hold-to-increment functionality
 let holdIntervalId = null
@@ -786,13 +1354,19 @@ const drawStaves = () => {
 
   // Store staff Y positions for debug overlay
   const staffPositions = []
+  
+  // Calculate name indent if instrument names are enabled
+  const displayMode = nameDisplayMode.value
+  const nameIndent = calculateNameIndent(twoDContext, displayMode)
+  const effectiveMarginLeft = config.marginLeft + nameIndent
+  const effectiveStaffWidth = config.staffWidth - nameIndent
 
   for (let index = 0; index < config.staffCount; index += 1) {
     // Position staves using the FULL bounding box height (includes above/below padding)
     const y = config.marginTop + config.topSpacing + index * (config.fullStaffHeight + config.staffGap)
     staffPositions.push(y)
 
-    const stave = new Stave(config.marginLeft, y, config.staffWidth, {
+    const stave = new Stave(effectiveMarginLeft, y, effectiveStaffWidth, {
       spacingBetweenLinesPx: spatiumValue.value,
       spaceAboveStaffLn: config.spaceAboveLn,  // Pass VexFlow padding option
       spaceBelowStaffLn: config.spaceBelowLn   // Pass VexFlow padding option
@@ -805,6 +1379,82 @@ const drawStaves = () => {
     }
 
     stave.setContext(context).draw()
+    
+    // Draw instrument name to the left of the staff
+    if (showInstrumentNames.value && staves.value[index]) {
+      const staffDef = staves.value[index]
+      const displayName = displayMode === 'abbreviated' 
+        ? staffDef.abbreviation 
+        : staffDef.fullName
+      const hasSecondLine = staffDef.secondLine && staffDef.secondLine.trim() !== ''
+      
+      if (displayName && displayName.trim() !== '') {
+        // Calculate staff center Y (center of the 5 lines)
+        const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
+        
+        // Calculate distance in pixels from spatium setting (min 1 spatium)
+        const distancePx = Math.max(1, nameDistanceSpatium.value) * spatiumValue.value
+        
+        // Position text to the left of the staff with spatium-based distance
+        const textX = effectiveMarginLeft - distancePx
+        
+        // Set font strings for both lines
+        const mainFontString = `${nameFontStyle.value} ${nameFontWeight.value} ${nameFontSize.value}px ${nameFontFamily.value}`
+        const secondFontString = `${secondLineFontStyle.value} ${secondLineFontWeight.value} ${secondLineFontSize.value}px ${secondLineFontFamily.value}`
+        twoDContext.fillStyle = '#000000'
+        twoDContext.textAlign = 'right'
+        
+        if (hasSecondLine && displayMode === 'full') {
+          // Two lines in full mode: center both around the staff center
+          const mainLineHeight = nameFontSize.value * 1.2
+          const secLineHeight = secondLineFontSize.value * 1.2
+          const totalHeight = mainLineHeight + secLineHeight
+          const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
+          const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
+          
+          // Draw first line with main font
+          twoDContext.font = mainFontString
+          twoDContext.textBaseline = 'middle'
+          twoDContext.fillText(displayName, textX, topLineY)
+          
+          // Draw second line with global second line font settings
+          twoDContext.font = secondFontString
+          twoDContext.fillText(staffDef.secondLine, textX, bottomLineY)
+        } else if (displayMode === 'abbreviated' && hasSecondLine && useSecondLineInAbbr.value) {
+          // Abbreviated mode with second line visible
+          const secondLineText = staffDef.secondLineAbbr || staffDef.secondLine
+          
+          if (moveSecondLineToFirst.value) {
+            // Append second line text to first line (e.g., "Bcl. Bb")
+            const combinedName = `${displayName} ${secondLineText}`
+            twoDContext.font = mainFontString
+            twoDContext.textBaseline = 'middle'
+            twoDContext.fillText(combinedName, textX, staffCenterY)
+          } else {
+            // Show on separate lines
+            const mainLineHeight = nameFontSize.value * 1.2
+            const secLineHeight = secondLineFontSize.value * 1.2
+            const totalHeight = mainLineHeight + secLineHeight
+            const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
+            const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
+            
+            // Draw first line (abbreviation)
+            twoDContext.font = mainFontString
+            twoDContext.textBaseline = 'middle'
+            twoDContext.fillText(displayName, textX, topLineY)
+            
+            // Draw second line with global second line font settings
+            twoDContext.font = secondFontString
+            twoDContext.fillText(secondLineText, textX, bottomLineY)
+          }
+        } else {
+          // Single line: center on staff
+          twoDContext.font = mainFontString
+          twoDContext.textBaseline = 'middle'
+          twoDContext.fillText(displayName, textX, staffCenterY)
+        }
+      }
+    }
   }
 
   // STEP 6: Draw debug overlay AFTER VexFlow renders (so it appears on top)
@@ -987,14 +1637,32 @@ watch(
     marginRight,
     marginBottom,
     marginLeft,
-    showDebugOverlay
+    showDebugOverlay,
+    // Instrument names settings - first line
+    showInstrumentNames,
+    nameDisplayMode,
+    autoIndentForNames,
+    nameDistanceSpatium,
+    nameFontFamily,
+    nameFontSize,
+    nameFontWeight,
+    nameFontStyle,
+    // Instrument names settings - second line (global)
+    secondLineFontFamily,
+    secondLineFontSize,
+    secondLineFontWeight,
+    secondLineFontStyle,
+    useSecondLineInAbbr,
+    moveSecondLineToFirst,
+    staves  // Deep watch on staves array for name changes
   ],
   async () => {
     // Recalculate container sizing first (may change with paper/orientation)
     calculateContainerSize()
     // Then perform full re-render
     await renderStaffPaper()
-  }
+  },
+  { deep: true }  // Enable deep watching for staves array changes
 )
 
 // Watch for print style updates when paper size or orientation changes
@@ -1008,6 +1676,33 @@ watch([selectedPaperSize, selectedOrientation], () => {
 watch(drawerOpen, () => {
   console.log('%c[watch:drawerOpen] Drawer toggled', 'color: orange; font-weight: bold')
   calculateContainerSize('drawerOpen-watcher')
+})
+
+// Sync staves array with staffCount changes
+watch(staffCount, (newCount, oldCount) => {
+  if (newCount === null || newCount === undefined) return
+  
+  const currentLength = staves.value.length
+  
+  if (newCount > currentLength) {
+    // Add new staff definitions
+    for (let i = currentLength; i < newCount; i++) {
+      staves.value.push(createStaffDefinition(i))
+    }
+    console.log(`[staves sync] Added ${newCount - currentLength} staff definitions`)
+  } else if (newCount < currentLength) {
+    // Remove excess staff definitions (from end)
+    staves.value = staves.value.slice(0, newCount)
+    console.log(`[staves sync] Removed ${currentLength - newCount} staff definitions`)
+  }
+}, { immediate: true })  // Run immediately to initialize staves array
+
+// Close nested accordions when parent Instrument Names accordion closes
+watch(instrumentNamesAccordionOpen, (isOpen) => {
+  if (!isOpen) {
+    formattingAccordionOpen.value = false
+    assignInstrumentsAccordionOpen.value = false
+  }
 })
 
 // Lifecycle hooks

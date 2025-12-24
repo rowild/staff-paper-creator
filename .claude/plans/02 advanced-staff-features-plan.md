@@ -34,40 +34,57 @@ This document outlines four major feature areas for enhancing the staff paper cr
 
 ---
 
-## Feature 2: Instrument Names
+## Feature 2: Instrument Names ✅ COMPLETED
 
 **Purpose:** Display instrument names before each staff, with full names on the first system and abbreviations on subsequent systems.
+
+**Status:** Fully implemented with additional enhancements.
 
 ### Requirements
 
 1. **Instrument Data Model**
-   - [ ] Each staff should have associated metadata:
+   - [x] Each staff should have associated metadata:
      - `fullName`: Full instrument name (e.g., "Violin I", "Clarinet in Bb")
      - `abbreviation`: Short name (e.g., "Vl. I", "Cl.")
      - Optional: transposition info, MIDI channel, etc. (future)
+   - [x] **BONUS:** `secondLine` and `secondLineAbbr` fields for two-line names (e.g., "Clarinet" + "in Bb")
 
 2. **Group Names**
    - [ ] Groups should also have `fullName` and `abbreviation`
    - [ ] Example: `{ fullName: "Violins I", abbreviation: "Vl. I" }`
+   - Note: Deferred to Feature 1 (Staff Grouping)
 
 3. **Automatic Display Logic**
-   - [ ] First system of a piece/page: Display full names
-   - [ ] Subsequent systems: Display abbreviations
-   - [ ] User toggle: "Always show full names" / "Always show abbreviations" / "Auto"
+   - [x] First system of a piece/page: Display full names
+   - [x] Subsequent systems: Display abbreviations
+   - [x] User toggle: "Full names" / "Abbreviated" (via `nameDisplayMode`)
 
 4. **Positioning**
-   - [ ] Names appear to the left of the staff
-   - [ ] Names should be vertically centered relative to the staff (or group bracket)
-   - [ ] Consider alignment: right-aligned text for cleaner appearance
+   - [x] Names appear to the left of the staff
+   - [x] Names should be vertically centered relative to the staff
+   - [x] Right-aligned text for cleaner appearance
+   - [x] **BONUS:** Configurable distance from staff in spatium units (`nameDistanceSpatium`)
 
 5. **Typography**
-   - [ ] Font family, size, weight should be configurable
-   - [ ] Default: clean sans-serif or serif as per engraving conventions
+   - [x] Font family, size, weight should be configurable
+   - [x] Default: serif font as per engraving conventions
+   - [x] **BONUS:** Separate typography controls for first and second line
+   - [x] **BONUS:** Font style (normal/italic) for each line
 
-6. **Technical Questions to Research**
-   - Does VexFlow support text labels attached to staves?
-   - How to position text precisely relative to staff coordinates?
-   - Font rendering on canvas vs SVG considerations
+6. **Technical Questions to Research** → All resolved
+   - ✅ VexFlow: Custom canvas text rendering (not using VexFlow's text API)
+   - ✅ Positioning: Calculated from staff coordinates with configurable distance
+   - ✅ Rendering: Native canvas 2D text with proper font strings
+
+### Additional Features Implemented (Beyond Original Plan)
+
+- **Preset Instruments:** 40+ common orchestral/ensemble instruments with auto-fill
+- **Auto-Abbreviation:** Generates abbreviations from full names using common patterns
+- **Two-Line Names:** Support for instruments needing second line (e.g., transposition)
+- **Global Distance Control:** Spatium-based distance between name and staff
+- **Auto-Indent:** Automatic left margin adjustment for longest name
+- **Second Line Visibility Options:** Show/hide in abbreviated mode, move to first line
+- **Accordion UI:** Collapsible section in sidebar for instrument names
 
 ---
 
