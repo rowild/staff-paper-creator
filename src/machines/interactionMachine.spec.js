@@ -27,7 +27,7 @@ describe('interactionMachine', () => {
       expect(context.selectedElement).toBeNull()
       expect(context.hoveredElement).toBeNull()
       expect(context.bracketPreview).toBeNull()
-      expect(context.selectedBracketType).toBe('BRACKET')
+      expect(context.selectedBracketType).toBeNull()
       
       actor.stop()
     })
@@ -246,7 +246,7 @@ describe('interactionMachine', () => {
       actor.start()
       actor.send({ type: 'ENTER_BRACKETS_MODE' })
       
-      expect(actor.getSnapshot().context.selectedBracketType).toBe('BRACKET')
+      expect(actor.getSnapshot().context.selectedBracketType).toBeNull()
       
       actor.send({ type: 'SET_BRACKET_TYPE', bracketType: 'BRACE' })
       

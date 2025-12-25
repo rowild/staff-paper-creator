@@ -36,9 +36,11 @@ export const interactionMachine = createMachine({
     // Preview bracket during creation
     bracketPreview: null,
     // Currently selected bracket type
-    selectedBracketType: 'BRACKET',
+    selectedBracketType: null,
     // Handle being dragged (for resize operations)
-    activeHandle: null
+    activeHandle: null,
+    // Bracket being hovered (for hit-area border)
+    hoveredBracket: null
   },
   
   states: {
@@ -71,6 +73,7 @@ export const interactionMachine = createMachine({
           actions: assign({
             selectedElement: null,
             hoveredElement: null,
+            hoveredBracket: null,
             bracketPreview: null,
             dragOrigin: null,
             dragCurrent: null,
@@ -90,12 +93,20 @@ export const interactionMachine = createMachine({
           on: {
             HOVER_STAVE: {
               actions: assign({
-                hoveredElement: ({ event }) => event.stave
+                hoveredElement: ({ event }) => event.stave,
+                hoveredBracket: null
+              })
+            },
+            HOVER_BRACKET: {
+              actions: assign({
+                hoveredElement: null,
+                hoveredBracket: ({ event }) => event.bracket
               })
             },
             HOVER_LEAVE: {
               actions: assign({
-                hoveredElement: null
+                hoveredElement: null,
+                hoveredBracket: null
               })
             },
             CLICK_STAVE: {
@@ -112,7 +123,8 @@ export const interactionMachine = createMachine({
               target: 'bracketSelected',
               actions: assign({
                 selectedElement: ({ event }) => event.bracket,
-                hoveredElement: null
+                hoveredElement: null,
+                hoveredBracket: null
               })
             }
           }

@@ -16,6 +16,8 @@
 
         @delete-group="deleteGroup"
         @update:current-bracket-type="handleBracketTypeChange"
+        @hover-group="handleHoverGroupFromSidebar"
+        @update-group="handleUpdateGroup"
       />
 
       <!-- CONFIG MODE SIDEBAR -->
@@ -226,6 +228,66 @@
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Systems per Page -->
+            <div class="flex items-center gap-2 pt-2 border-t border-gray-200">
+              <span class="text-xs text-gray-600 w-1/3">Systems per page</span>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  @click="systemsPerPage = Math.max(1, systemsPerPage - 1)"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="systemsPerPage <= 1"
+                  :class="{ 'opacity-50 cursor-not-allowed': systemsPerPage <= 1 }"
+                >
+                  −
+                </button>
+                <span class="w-8 text-center text-xs font-medium">{{ systemsPerPage }}</span>
+                <button
+                  type="button"
+                  @click="systemsPerPage = Math.min(10, systemsPerPage + 1)"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="systemsPerPage >= 10"
+                  :class="{ 'opacity-50 cursor-not-allowed': systemsPerPage >= 10 }"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Space between Systems (only shown when > 1 system) -->
+            <div v-if="systemsPerPage > 1" class="flex items-center gap-2">
+              <span class="text-xs text-gray-600 w-1/3">System spacing</span>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  @mousedown="startHoldIncrement(() => systemSpacing = Math.max(0, systemSpacing - 10))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  :disabled="systemSpacing <= 0"
+                  :class="{ 'opacity-50 cursor-not-allowed': systemSpacing <= 0 }"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  v-model.number="systemSpacing"
+                  min="0"
+                  class="w-12 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  @mousedown="startHoldIncrement(() => systemSpacing = systemSpacing + 10)"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
+                  class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                >
+                  +
+                </button>
+                <span class="text-xs text-gray-500">px</span>
               </div>
             </div>
           </div>
@@ -874,9 +936,11 @@
 
 <script setup>
 import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
-import { Renderer, Stave, Barline, StaveModifier } from 'vexflow'
+import { Renderer, Stave, Barline, StaveModifier, StaveConnector } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
 import { useAppMode } from './composables/useAppMode.js'
+import { useHitDetection, ELEMENT_TYPES, clearRegistry, registerElement } from './composables/useHitDetection.js'
+import { useCanvasEvents } from './composables/useCanvasEvents.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import BracketsSidebar from './components/BracketsSidebar.vue'
 import packageJson from '../package.json'
@@ -1079,17 +1143,151 @@ const {
   isConfigMode,
   isBracketsMode,
   isSelectingEnd,
+  isBracketSelected,
+  isDraggingHandle,
   selectedBracketType,
+  selectedElement,
+  hoveredElement,
+  hoveredBracket,
+  bracketPreview,
+  dragCurrent,
+  activeHandle,
+  snapshot,
+  send,
   enterBracketsMode,
   exitToConfigMode,
   setBracketType
 } = useAppMode()
 
-// Staff groups array
-const groups = ref([])
+// Handle bracket resize on drag end
+const handleDragEnd = (handle, position) => {
+  const bracketId = handle.bracketId
+  const group = groups.value.find(g => g.id === bracketId)
+  
+  if (!group) return
+  
+  // Calculate nearest stave to drag position
+  const staffCount = staves.value.length
+  const config = calculateStaffConfig(
+    paperDimensions.value,
+    staffCount,
+    spatiumValue.value,
+    {
+      top: marginTop.value,
+      right: marginRight.value,
+      bottom: marginBottom.value,
+      left: marginLeft.value
+    },
+    verticalAlignment.value,
+    spaceAboveStaffLn.value,
+    spaceBelowStaffLn.value,
+    interStaveSpacing.value
+  )
+  
+  // Find nearest stave to the drag Y position
+  let nearestIndex = 0
+  let minDistance = Infinity
+  
+  for (let i = 0; i < staffCount; i++) {
+    const staveY = config.marginTop + config.topSpacing + i * (config.fullStaffHeight + config.staffGap)
+    const staveCenter = staveY + config.spaceAbovePx + config.staffHeight / 2
+    const distance = Math.abs(position.y - staveCenter)
+    
+    if (distance < minDistance) {
+      minDistance = distance
+      nearestIndex = i
+    }
+  }
+  
+  // Update bracket based on which handle was dragged
+  if (handle.handleType === 'TOP') {
+    // Don't allow top to go past bottom
+    if (nearestIndex < group.endStaffIndex) {
+      group.startStaffIndex = nearestIndex
+    }
+  } else if (handle.handleType === 'BOTTOM') {
+    // Don't allow bottom to go above top
+    if (nearestIndex > group.startStaffIndex) {
+      group.endStaffIndex = nearestIndex
+    }
+  } else if (handle.handleType === 'HORIZONTAL') {
+    // Calculate X offset from drag position relative to current handle position
+    // The handle's center.x represents the current bracket X position
+    // Moving left (smaller x) = larger offset
+    const currentOffset = group.xOffset || 0
+    const dragDelta = handle.center.x - position.x  // Positive = dragged left
+    const newOffset = currentOffset + dragDelta
+    
+    console.log('[HORIZONTAL DRAG END] Debug info:')
+    console.log('  handle.center.x:', handle.center.x)
+    console.log('  position.x (mouse release):', position.x)
+    console.log('  currentOffset:', currentOffset)
+    console.log('  dragDelta:', dragDelta)
+    console.log('  newOffset (before clamp):', newOffset)
+    
+    // Limit offset to reasonable range (0 to 50 pixels left)
+    group.xOffset = Math.max(0, Math.min(50, newOffset))
+    
+    console.log('  group.xOffset (after clamp):', group.xOffset)
+    console.log('  group.id:', group.id)
+    
+    // Force Vue reactivity by creating new array reference on the systems array
+    const currentGroups = systems.value[selectedSystemIndex.value]?.groups
+    if (currentGroups) {
+      systems.value[selectedSystemIndex.value].groups = [...currentGroups]
+    }
+    console.log('  Forced re-render with spread operator')
+  }
+}
+
+// Initialize canvas event handling (only active in brackets mode)
+useCanvasEvents(canvasRef, send, isBracketsMode, selectedBracketType, { onDragEnd: handleDragEnd })
+
+// ============================================================================
+// MULTI-SYSTEM LAYOUT
+// ============================================================================
+
+// Number of systems (rows of staves) per page
+const systemsPerPage = ref(1)
+const systemSpacing = ref(50) // Gap between systems in pixels
+const selectedSystemIndex = ref(0) // Which system is selected for editing in sidebar
+
+// Systems array - each system contains its own bracket groups
+// Future-ready: measureRange field for note content
+const systems = ref([
+  {
+    id: 'system-0',
+    measureRange: null, // Future: { start: 1, end: 4 }
+    groups: []
+  }
+])
+
+// Watch for systemsPerPage changes to add/remove systems
+watch(systemsPerPage, (newCount, oldCount) => {
+  if (newCount > oldCount) {
+    // Add new systems, copying groups from system 0
+    for (let i = oldCount; i < newCount; i++) {
+      systems.value.push({
+        id: `system-${Date.now()}-${i}`,
+        measureRange: null,
+        groups: structuredClone(systems.value[0]?.groups || [])
+      })
+    }
+  } else if (newCount < oldCount) {
+    // Remove excess systems
+    systems.value = systems.value.slice(0, newCount)
+    // Ensure selected system index is valid
+    if (selectedSystemIndex.value >= newCount) {
+      selectedSystemIndex.value = newCount - 1
+    }
+  }
+})
+
+// Computed: groups for the currently selected system (for sidebar binding)
+const groups = computed(() => systems.value[selectedSystemIndex.value]?.groups || [])
 
 // Current bracket type for UI binding
-const currentBracketType = ref('BRACKET')
+const currentBracketType = ref(null)
 
 // Handle bracket type changes from sidebar
 const handleBracketTypeChange = (type) => {
@@ -1097,10 +1295,73 @@ const handleBracketTypeChange = (type) => {
   setBracketType(type)
 }
 
-// Delete a group by ID
+// Delete a group by ID from the currently selected system
 const deleteGroup = (groupId) => {
-  groups.value = groups.value.filter(g => g.id !== groupId)
+  const currentGroups = systems.value[selectedSystemIndex.value]?.groups
+  if (currentGroups) {
+    systems.value[selectedSystemIndex.value].groups = currentGroups.filter(g => g.id !== groupId)
+  }
 }
+
+// Track which group is being hovered in the sidebar (for highlighting in score)
+const hoveredGroupFromSidebar = ref(null)
+
+// Handle hover events from sidebar
+const handleHoverGroupFromSidebar = (groupId) => {
+  hoveredGroupFromSidebar.value = groupId
+  // Trigger redraw to update highlight
+  drawStaves()
+}
+
+// Handle group updates from sidebar (name change, checkbox toggle)
+const handleUpdateGroup = (updatedGroup) => {
+  const currentGroups = systems.value[selectedSystemIndex.value]?.groups
+  if (currentGroups) {
+    const index = currentGroups.findIndex(g => g.id === updatedGroup.id)
+    if (index !== -1) {
+      currentGroups[index] = { ...updatedGroup }
+      // Trigger reactive update
+      systems.value[selectedSystemIndex.value].groups = [...currentGroups]
+    }
+  }
+}
+
+// Create a new bracket group from the preview data for the currently selected system
+const createBracketGroup = (startIndex, endIndex, connectorType) => {
+  const group = {
+    id: `group-${Date.now()}`,
+    startStaffIndex: Math.min(startIndex, endIndex),
+    endStaffIndex: Math.max(startIndex, endIndex),
+    connectorType: connectorType || currentBracketType.value,
+    name: '',
+    showGroupName: false,
+    xOffset: 0  // Horizontal offset in pixels (0 = default position)
+  }
+  const currentGroups = systems.value[selectedSystemIndex.value]?.groups
+  if (currentGroups) {
+    currentGroups.push(group)
+  }
+  console.log('[Brackets] Created group for system', selectedSystemIndex.value, ':', group)
+}
+
+// Track previous state to detect transitions
+let previouslySelectingEnd = false
+
+// Watch snapshot for bracket creation when transitioning from selectingEnd to idle
+watch(snapshot, (newSnapshot) => {
+  const currentlySelectingEnd = newSnapshot?.matches?.('bracketsMode.selectingEnd') ?? false
+  const currentlyIdle = newSnapshot?.matches?.('bracketsMode.idle') ?? false
+  
+  // If we were selecting end and now idle, a bracket was completed
+  if (previouslySelectingEnd && currentlyIdle) {
+    const preview = bracketPreview.value
+    if (preview && preview.startIndex !== undefined && preview.endIndex !== undefined) {
+      createBracketGroup(preview.startIndex, preview.endIndex)
+    }
+  }
+  
+  previouslySelectingEnd = currentlySelectingEnd
+})
 
 // Sidebar mode switching (for BaseSidebar ribbon)
 const sidebarModes = [
@@ -1340,30 +1601,31 @@ const calculateContainerSize = (caller = 'unknown') => {
   const newDisplayWidth = Math.max(100, targetWidth)
   const newDisplayHeight = Math.max(100, targetHeight)
   
-  console.log(`%c[calculateContainerSize] Called by: ${caller}`, 'color: blue; font-weight: bold')
-  console.log('  Window:', { innerWidth: window.innerWidth, innerHeight: window.innerHeight })
-  console.log('  Drawer:', { open: drawerOpen.value, width: drawerWidth })
-  console.log('  Available:', { width: availableWidth, height: availableHeight })
-  console.log('  Paper dimensions:', { width: dimensions.width, height: dimensions.height })
-  console.log('  Scale factors:', { byWidth: scaleByWidth.toFixed(4), byHeight: scaleByHeight.toFixed(4), chosen: scale.toFixed(4) })
-  console.log('  Previous display:', { width: canvasDisplayWidth.value, height: canvasDisplayHeight.value })
-  console.log('  New display:', { width: newDisplayWidth.toFixed(2), height: newDisplayHeight.toFixed(2) })
+  // Debug logs commented out for drag testing
+  // console.log(`%c[calculateContainerSize] Called by: ${caller}`, 'color: blue; font-weight: bold')
+  // console.log('  Window:', { innerWidth: window.innerWidth, innerHeight: window.innerHeight })
+  // console.log('  Drawer:', { open: drawerOpen.value, width: drawerWidth })
+  // console.log('  Available:', { width: availableWidth, height: availableHeight })
+  // console.log('  Paper dimensions:', { width: dimensions.width, height: dimensions.height })
+  // console.log('  Scale factors:', { byWidth: scaleByWidth.toFixed(4), byHeight: scaleByHeight.toFixed(4), chosen: scale.toFixed(4) })
+  // console.log('  Previous display:', { width: canvasDisplayWidth.value, height: canvasDisplayHeight.value })
+  // console.log('  New display:', { width: newDisplayWidth.toFixed(2), height: newDisplayHeight.toFixed(2) })
   
   canvasDisplayWidth.value = newDisplayWidth
   canvasDisplayHeight.value = newDisplayHeight
   
   // Check if canvas element exists and log its current state
   const canvas = canvasRef.value
-  if (canvas) {
-    console.log('  Canvas element state:', {
-      'canvas.width (buffer)': canvas.width,
-      'canvas.height (buffer)': canvas.height,
-      'style.width': canvas.style.width,
-      'style.height': canvas.style.height
-    })
-  } else {
-    console.warn('  Canvas element not yet available')
-  }
+  // if (canvas) {
+  //   console.log('  Canvas element state:', {
+  //     'canvas.width (buffer)': canvas.width,
+  //     'canvas.height (buffer)': canvas.height,
+  //     'style.width': canvas.style.width,
+  //     'style.height': canvas.style.height
+  //   })
+  // } else {
+  //   console.warn('  Canvas element not yet available')
+  // }
 }
 
 const drawStaves = () => {
@@ -1378,6 +1640,9 @@ const drawStaves = () => {
 
   // STEP 1: Complete reset of previous state
   resetCanvasState()
+  
+  // Clear hit detection registry (will be rebuilt during render)
+  clearRegistry()
 
   // STEP 2: Set new canvas dimensions from paper size
   const dimensions = paperDimensions.value
@@ -1418,19 +1683,32 @@ const drawStaves = () => {
   vexflowRenderer.resize(dimensions.width, dimensions.height)
   const context = vexflowRenderer.getContext()
 
-  // Store staff Y positions for debug overlay
-  const staffPositions = []
+  // Store staff Y positions and stave instances PER SYSTEM (2D arrays)
+  const allStaffPositions = []  // allStaffPositions[systemIndex][staveIndex]
+  const allStaveInstances = []  // allStaveInstances[systemIndex][staveIndex]
   
   // Calculate name indent if instrument names are enabled
   const displayMode = nameDisplayMode.value
   const nameIndent = calculateNameIndent(twoDContext, displayMode)
   const effectiveMarginLeft = config.marginLeft + nameIndent
   const effectiveStaffWidth = config.staffWidth - nameIndent
+  
+  // Calculate height of one complete system (all staves + gaps, but not the top spacing)
+  const singleSystemHeight = config.fullStaffHeight * config.staffCount + 
+                             config.staffGap * (config.staffCount - 1)
+  
+  // Render each system
+  for (let systemIndex = 0; systemIndex < systemsPerPage.value; systemIndex++) {
+    const systemYOffset = systemIndex * (singleSystemHeight + systemSpacing.value)
+    
+    // Initialize arrays for this system
+    const staffPositions = []
+    const staveInstances = []
 
   for (let index = 0; index < config.staffCount; index += 1) {
     // Position staves using the FULL bounding box height (includes above/below padding)
-    const y = config.marginTop + config.topSpacing + index * (config.fullStaffHeight + config.staffGap)
-    staffPositions.push(y)
+    const y = config.marginTop + config.topSpacing + systemYOffset + index * (config.fullStaffHeight + config.staffGap)
+    staffPositions.push({ y, staveTop: y + config.spaceAbovePx, staveBottom: y + config.spaceAbovePx + config.staffHeight })
 
     const stave = new Stave(effectiveMarginLeft, y, effectiveStaffWidth, {
       spacingBetweenLinesPx: spatiumValue.value,
@@ -1445,6 +1723,25 @@ const drawStaves = () => {
     }
 
     stave.setContext(context).draw()
+    staveInstances.push(stave)
+    
+    // Register stave for hit detection
+    // Calculate the actual staff line area for hit detection
+    const staveTop = y + config.spaceAbovePx
+    const staveBottom = staveTop + config.staffHeight
+    const staveCenterY = (staveTop + staveBottom) / 2
+    
+    registerElement({
+      type: ELEMENT_TYPES.STAVE,
+      index,
+      bounds: {
+        x: effectiveMarginLeft,
+        y: staveTop,
+        width: effectiveStaffWidth,
+        height: config.staffHeight
+      },
+      centerY: staveCenterY
+    })
     
     // Draw instrument name to the left of the staff
     if (showInstrumentNames.value && staves.value[index]) {
@@ -1522,6 +1819,349 @@ const drawStaves = () => {
       }
     }
   }
+    
+    // Store this system's stave data to the aggregate arrays
+    allStaffPositions.push(staffPositions)
+    allStaveInstances.push(staveInstances)
+  } // End of outer system loop for stave rendering
+
+  // STEP 5.5: Draw hover highlight (brackets mode only)
+  if (isBracketsMode.value && hoveredElement.value) {
+    const hovered = hoveredElement.value
+    if (hovered.bounds) {
+      twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)' // blue-500 with 15% opacity
+      twoDContext.fillRect(
+        hovered.bounds.x,
+        hovered.bounds.y,
+        hovered.bounds.width,
+        hovered.bounds.height
+      )
+      // Draw border for emphasis
+      twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.5)'
+      twoDContext.lineWidth = 2
+      twoDContext.strokeRect(
+        hovered.bounds.x,
+        hovered.bounds.y,
+        hovered.bounds.width,
+        hovered.bounds.height
+      )
+    }
+  }
+
+  // STEP 5.6: Draw bracket preview (while selecting end stave)
+  const previewStaffPositions = allStaffPositions[selectedSystemIndex.value] || []
+  if (isSelectingEnd.value && bracketPreview.value && previewStaffPositions.length > 0) {
+    const preview = bracketPreview.value
+    const startPos = previewStaffPositions[preview.startIndex]
+    const endPos = previewStaffPositions[preview.endIndex] || startPos
+    
+    if (startPos && endPos) {
+      const previewX = effectiveMarginLeft - 20
+      const topY = Math.min(startPos.staveTop, endPos.staveTop)
+      const bottomY = Math.max(startPos.staveBottom, endPos.staveBottom)
+      
+      // Draw dashed preview line
+      twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.7)'
+      twoDContext.lineWidth = 3
+      twoDContext.setLineDash([8, 4])
+      
+      // Vertical line
+      twoDContext.beginPath()
+      twoDContext.moveTo(previewX, topY)
+      twoDContext.lineTo(previewX, bottomY)
+      twoDContext.stroke()
+      
+      // Top bracket hook
+      twoDContext.beginPath()
+      twoDContext.moveTo(previewX, topY)
+      twoDContext.lineTo(previewX + 10, topY)
+      twoDContext.stroke()
+      
+      // Bottom bracket hook
+      twoDContext.beginPath()
+      twoDContext.moveTo(previewX, bottomY)
+      twoDContext.lineTo(previewX + 10, bottomY)
+      twoDContext.stroke()
+      
+      twoDContext.setLineDash([]) // Reset
+    }
+  }
+
+  // STEP 5.7: Draw existing bracket groups using VexFlow StaveConnector
+  // Iterate over all systems and render each system's bracket groups
+  const BRACKET_X_OFFSET = 15 // How far left of the stave the bracket is drawn
+  const HANDLE_RADIUS = 8
+  
+  for (let sysIdx = 0; sysIdx < systems.value.length; sysIdx++) {
+    const systemGroups = systems.value[sysIdx]?.groups || []
+    const staveInstances = allStaveInstances[sysIdx] || []
+    const staffPositions = allStaffPositions[sysIdx] || []
+    
+    if (systemGroups.length === 0 || staveInstances.length === 0) continue
+    
+    systemGroups.forEach(group => {
+      const { startStaffIndex, endStaffIndex, connectorType, id } = group
+      
+      if (startStaffIndex < staveInstances.length && endStaffIndex < staveInstances.length) {
+        const topStave = staveInstances[startStaffIndex]
+        const bottomStave = staveInstances[endStaffIndex]
+        const topPos = staffPositions[startStaffIndex]
+        const bottomPos = staffPositions[endStaffIndex]
+        
+        // Map our connector types to VexFlow types (ALL available types)
+        const connectorTypeMap = {
+          'BRACKET': StaveConnector.type.BRACKET,
+          'BRACE': StaveConnector.type.BRACE,
+          'SINGLE': StaveConnector.type.SINGLE_LEFT,
+          'SINGLE_RIGHT': StaveConnector.type.SINGLE_RIGHT,
+          'DOUBLE': StaveConnector.type.DOUBLE,
+          'BOLD_DOUBLE_LEFT': StaveConnector.type.BOLD_DOUBLE_LEFT,
+          'BOLD_DOUBLE_RIGHT': StaveConnector.type.BOLD_DOUBLE_RIGHT,
+          'THIN_DOUBLE': StaveConnector.type.THIN_DOUBLE,
+          'NONE': StaveConnector.type.NONE
+        }
+        
+        // Use VexFlow's connector - xShift only works for BRACE type
+        const xOffset = group.xOffset || 0
+        const connector = new StaveConnector(topStave, bottomStave)
+        connector.setType(connectorTypeMap[connectorType] || StaveConnector.type.BRACKET)
+        
+        // Apply xShift only for BRACE (the only type that supports it)
+        if (connectorType === 'BRACE') {
+          connector.xShift = -xOffset
+        }
+        connector.setContext(context).draw()
+        
+        // Calculate bracket line position for hit detection (xOffset already defined above)
+        const bracketX = effectiveMarginLeft - BRACKET_X_OFFSET - xOffset
+        const topY = topPos.staveTop
+        const bottomY = bottomPos.staveBottom
+        
+        // Register bracket for hit detection
+        registerElement({
+          type: ELEMENT_TYPES.BRACKET,
+          id,
+          group,
+          bounds: {
+            lineX: bracketX,
+            lineTop: topY,
+            lineBottom: bottomY
+          }
+        })
+        
+        // Draw hit-area border if this bracket is hovered
+        const isHovered = hoveredBracket.value && hoveredBracket.value.id === id
+        if (isHovered) {
+          const HIT_AREA_PADDING = 15
+          twoDContext.strokeStyle = 'rgba(80, 80, 80, 0.8)'  // Darker gray
+          twoDContext.lineWidth = 2
+          twoDContext.setLineDash([4, 4])
+          twoDContext.beginPath()
+          twoDContext.rect(
+            bracketX - HIT_AREA_PADDING,
+            topY - 5,
+            HIT_AREA_PADDING * 2,
+            bottomY - topY + 10
+          )
+          twoDContext.stroke()
+          twoDContext.setLineDash([])
+        }
+        
+        // Draw selection handles if this bracket is selected
+        const isSelected = isBracketSelected.value && 
+                          selectedElement.value && 
+                          selectedElement.value.id === id
+        
+        if (isSelected) {
+          // Top handle
+          twoDContext.fillStyle = '#3b82f6' // blue-500
+          twoDContext.beginPath()
+          twoDContext.arc(bracketX, topY, HANDLE_RADIUS, 0, Math.PI * 2)
+          twoDContext.fill()
+          
+          // Register top handle for hit detection
+          registerElement({
+            type: ELEMENT_TYPES.HANDLE,
+            handleType: 'TOP',
+            bracketId: id,
+            center: { x: bracketX, y: topY },
+            radius: HANDLE_RADIUS
+          })
+          
+          // Bottom handle
+          twoDContext.beginPath()
+          twoDContext.arc(bracketX, bottomY, HANDLE_RADIUS, 0, Math.PI * 2)
+          twoDContext.fill()
+          
+          // Register bottom handle for hit detection
+          registerElement({
+            type: ELEMENT_TYPES.HANDLE,
+            handleType: 'BOTTOM',
+            bracketId: id,
+            center: { x: bracketX, y: bottomY },
+            radius: HANDLE_RADIUS
+          })
+          
+          // Draw selection highlight on bracket line
+          twoDContext.strokeStyle = '#3b82f6'
+          twoDContext.lineWidth = 3
+          twoDContext.beginPath()
+          twoDContext.moveTo(bracketX, topY)
+          twoDContext.lineTo(bracketX, bottomY)
+          twoDContext.stroke()
+          
+          // Orange horizontal handle ONLY for BRACE type (VexFlow xShift only works for BRACE)
+          if (connectorType === 'BRACE') {
+            const centerY = (topY + bottomY) / 2
+            const HORIZ_HANDLE_SIZE = 14  // Size of square handle (larger than blue circles)
+            twoDContext.fillStyle = '#f97316'  // orange-500
+            twoDContext.fillRect(
+              bracketX - HORIZ_HANDLE_SIZE / 2,
+              centerY - HORIZ_HANDLE_SIZE / 2,
+              HORIZ_HANDLE_SIZE,
+              HORIZ_HANDLE_SIZE
+            )
+            
+            // Register horizontal handle for hit detection (larger hit area)
+            registerElement({
+              type: ELEMENT_TYPES.HANDLE,
+              handleType: 'HORIZONTAL',
+              bracketId: id,
+              center: { x: bracketX, y: centerY },
+              radius: HORIZ_HANDLE_SIZE  // Full size for easy clicking
+            })
+          }
+        }
+        
+        // Draw sidebar hover highlight (when hovering group in sidebar list)
+        const isHoveredFromSidebar = hoveredGroupFromSidebar.value === id
+        if (isHoveredFromSidebar) {
+          const HIT_AREA_PADDING = 18
+          twoDContext.strokeStyle = 'rgba(34, 197, 94, 0.9)'  // green-500
+          twoDContext.lineWidth = 3
+          twoDContext.setLineDash([6, 3])
+          twoDContext.beginPath()
+          twoDContext.rect(
+            bracketX - HIT_AREA_PADDING,
+            topY - 8,
+            HIT_AREA_PADDING * 2,
+            bottomY - topY + 16
+          )
+          twoDContext.stroke()
+          twoDContext.setLineDash([])
+        }
+        
+        // Draw group name if showGroupName is true and name exists
+        if (group.showGroupName && group.name && group.name.trim()) {
+          const centerY = (topY + bottomY) / 2
+          const textX = bracketX - 12  // Position to the left of the bracket
+          
+          twoDContext.font = '16px serif'
+          twoDContext.textAlign = 'right'
+          twoDContext.textBaseline = 'middle'
+          twoDContext.fillStyle = '#000000'
+          
+          // Draw text horizontally, vertically centered to the bracket
+          twoDContext.fillText(group.name, textX, centerY)
+        }
+      }
+    })
+  }
+
+  // STEP 5.8: Draw drag preview (while dragging handle to resize)
+  if (isDraggingHandle.value && dragCurrent.value && selectedElement.value && activeHandle.value) {
+    const selected = selectedElement.value
+    const group = groups.value.find(g => g.id === selected.id)
+    const handleType = activeHandle.value.handleType
+    const staffPositions = allStaffPositions[selectedSystemIndex.value] || []
+    
+    if (group && staffPositions.length > 0) {
+      // Handle HORIZONTAL (X-offset) drag differently from vertical (TOP/BOTTOM) drag
+      if (handleType === 'HORIZONTAL') {
+        // HORIZONTAL DRAG: Show preview of bracket at new X position
+        const startPos = staffPositions[group.startStaffIndex]
+        const endPos = staffPositions[group.endStaffIndex]
+        
+        if (startPos && endPos) {
+          const topY = startPos.staveTop
+          const bottomY = endPos.staveBottom
+          const dragX = dragCurrent.value.x
+          
+          // Draw dashed preview line at new X position
+          twoDContext.strokeStyle = 'rgba(249, 115, 22, 0.7)'  // orange
+          twoDContext.lineWidth = 3
+          twoDContext.setLineDash([6, 4])
+          
+          twoDContext.beginPath()
+          twoDContext.moveTo(dragX, topY)
+          twoDContext.lineTo(dragX, bottomY)
+          twoDContext.stroke()
+          
+          // Draw square at drag position (matching orange handle style)
+          twoDContext.fillStyle = 'rgba(249, 115, 22, 0.8)'
+          const centerY = (topY + bottomY) / 2
+          twoDContext.fillRect(dragX - 7, centerY - 7, 14, 14)
+          
+          twoDContext.setLineDash([])
+        }
+      } else {
+        // VERTICAL DRAG (TOP or BOTTOM): Show preview of stave snap
+        const anchorIndex = handleType === 'TOP' 
+          ? group.endStaffIndex 
+          : group.startStaffIndex
+        const anchorPos = staffPositions[anchorIndex]
+        
+        if (anchorPos) {
+          const bracketX = effectiveMarginLeft - 15 - (group.xOffset || 0)
+          const anchorY = handleType === 'TOP' ? anchorPos.staveBottom : anchorPos.staveTop
+          const dragY = dragCurrent.value.y
+          
+          // Find and highlight the nearest stave to drag position
+          let nearestIndex = 0
+          let minDistance = Infinity
+          for (let i = 0; i < staffPositions.length; i++) {
+            const pos = staffPositions[i]
+            const staveCenter = pos.staveTop + (pos.staveBottom - pos.staveTop) / 2
+            const distance = Math.abs(dragY - staveCenter)
+            if (distance < minDistance) {
+              minDistance = distance
+              nearestIndex = i
+            }
+          }
+          
+          // Draw highlight on nearest stave
+          if (staffPositions[nearestIndex]) {
+            const hoverPos = staffPositions[nearestIndex]
+            twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)'
+            twoDContext.fillRect(
+              effectiveMarginLeft,
+              hoverPos.staveTop,
+              config.staffWidth,
+              hoverPos.staveBottom - hoverPos.staveTop
+            )
+          }
+          
+          // Draw dashed preview line from anchor to drag position
+          twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.7)'
+          twoDContext.lineWidth = 3
+          twoDContext.setLineDash([6, 4])
+          
+          twoDContext.beginPath()
+          twoDContext.moveTo(bracketX, anchorY)
+          twoDContext.lineTo(bracketX, dragY)
+          twoDContext.stroke()
+          
+          // Draw circle at drag position
+          twoDContext.fillStyle = 'rgba(59, 130, 246, 0.8)'
+          twoDContext.beginPath()
+          twoDContext.arc(bracketX, dragY, 10, 0, Math.PI * 2)
+          twoDContext.fill()
+          
+          twoDContext.setLineDash([])
+        }
+      }
+    }
+  }
 
   // STEP 6: Draw debug overlay AFTER VexFlow renders (so it appears on top)
   if (showDebugOverlay.value) {
@@ -1556,9 +2196,11 @@ const drawStaves = () => {
 
     twoDContext.setLineDash([]) // reset to solid line
 
-    // Draw staff bounding boxes and numbers
-    for (let index = 0; index < staffPositions.length; index += 1) {
-      const y = staffPositions[index]
+    // Draw staff bounding boxes and numbers for ALL systems
+    for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx++) {
+      const systemStaffPositions = allStaffPositions[sysIdx] || []
+      for (let index = 0; index < systemStaffPositions.length; index += 1) {
+        const y = systemStaffPositions[index].y
 
       // VexFlow's FULL bounding box (orange, includes above/below padding areas)
       // This shows the complete space VexFlow reserves for each staff
@@ -1601,11 +2243,16 @@ const drawStaves = () => {
       twoDContext.font = 'bold 16px sans-serif'
       twoDContext.textAlign = 'right'
       twoDContext.textBaseline = 'alphabetic'
+      // Show system number and staff number (e.g., "1.3" for system 1, staff 3)
+      const staffLabel = allStaffPositions.length > 1 
+        ? `${sysIdx + 1}.${index + 1}` 
+        : String(index + 1)
       twoDContext.fillText(
-        String(index + 1),
+        staffLabel,
         config.marginLeft - leftOffset,
         y + config.spaceAbovePx  // Text sits on the actual top line, not the bounding box top
       )
+      }
     }
 
     // Log calculated values for debugging
@@ -1629,50 +2276,50 @@ const drawStaves = () => {
   if (canvas && canvasDisplayWidth.value > 0 && canvasDisplayHeight.value > 0) {
     canvas.style.width = canvasDisplayWidth.value + 'px'
     canvas.style.height = canvasDisplayHeight.value + 'px'
-    console.log('%c[drawStaves] Applied display size fix:', 'color: red; font-weight: bold', {
-      width: canvasDisplayWidth.value,
-      height: canvasDisplayHeight.value
-    })
+    // console.log('%c[drawStaves] Applied display size fix:', 'color: red; font-weight: bold', {
+    //   width: canvasDisplayWidth.value,
+    //   height: canvasDisplayHeight.value
+    // })
   }
 }
 
 const renderStaffPaper = async () => {
-  console.log('%c[renderStaffPaper] START', 'color: green; font-weight: bold')
-  console.log('  Waiting for nextTick...')
+  // console.log('%c[renderStaffPaper] START', 'color: green; font-weight: bold')
+  // console.log('  Waiting for nextTick...')
   await nextTick()
-  console.log('  nextTick resolved, calling drawStaves...')
+  // console.log('  nextTick resolved, calling drawStaves...')
   drawStaves()
-  console.log('  drawStaves complete')
+  // console.log('  drawStaves complete')
   
   // Check canvas state after drawStaves
-  const canvas = canvasRef.value
-  if (canvas) {
-    console.log('  Canvas after drawStaves:', {
-      'canvas.width': canvas.width,
-      'canvas.height': canvas.height,
-      'style.width': canvas.style.width,
-      'style.height': canvas.style.height
-    })
-  }
+  // const canvas = canvasRef.value
+  // if (canvas) {
+  //   console.log('  Canvas after drawStaves:', {
+  //     'canvas.width': canvas.width,
+  //     'canvas.height': canvas.height,
+  //     'style.width': canvas.style.width,
+  //     'style.height': canvas.style.height
+  //   })
+  // }
   
   // Recalculate display size after canvas buffer is set up
   // This ensures CSS dimensions are applied after direct canvas manipulation
   calculateContainerSize('renderStaffPaper-after-draw')
   
   // Force Vue to flush the style updates to the DOM
-  console.log('  Waiting for second nextTick...')
+  // console.log('  Waiting for second nextTick...')
   await nextTick()
   
   // Check final canvas state
-  if (canvas) {
-    console.log('  Canvas FINAL state:', {
-      'canvas.width': canvas.width,
-      'canvas.height': canvas.height,
-      'style.width': canvas.style.width,
-      'style.height': canvas.style.height
-    })
-  }
-  console.log('%c[renderStaffPaper] END', 'color: green; font-weight: bold')
+  // if (canvas) {
+  //   console.log('  Canvas FINAL state:', {
+  //     'canvas.width': canvas.width,
+  //     'canvas.height': canvas.height,
+  //     'style.width': canvas.style.width,
+  //     'style.height': canvas.style.height
+  //   })
+  // }
+  // console.log('%c[renderStaffPaper] END', 'color: green; font-weight: bold')
 }
 
 const handlePresetChange = (event) => {
@@ -1730,6 +2377,53 @@ watch(
   },
   { deep: true }  // Enable deep watching for staves array changes
 )
+
+// Watch hoveredElement to trigger re-render for hover highlighting
+watch(hoveredElement, async () => {
+  if (isBracketsMode.value) {
+    await renderStaffPaper()
+  }
+})
+
+// Watch hoveredBracket to trigger re-render for hit-area border
+watch(hoveredBracket, async () => {
+  if (isBracketsMode.value) {
+    await renderStaffPaper()
+  }
+})
+
+// Watch bracketPreview to update preview during bracket creation
+watch(bracketPreview, async () => {
+  if (isSelectingEnd.value) {
+    await renderStaffPaper()
+  }
+}, { deep: true })
+
+// Watch groups to re-render when brackets are added/removed
+watch(groups, async () => {
+  await renderStaffPaper()
+}, { deep: true })
+
+// Watch selectedElement to re-render for selection handles
+watch(selectedElement, async () => {
+  if (isBracketsMode.value) {
+    await renderStaffPaper()
+  }
+})
+
+// Watch dragCurrent to update preview during handle drag
+watch(dragCurrent, async () => {
+  if (isDraggingHandle.value) {
+    await renderStaffPaper()
+  }
+}, { deep: true })
+
+// Watch for DELETE_BRACKET action (XState v5 doesn't expose event on snapshot, but DELETE isn't time-critical)
+// For DRAG_END, we use the callback approach in useCanvasEvents instead
+watch(snapshot, () => {
+  // NOTE: XState v5 doesn't expose the event on snapshot, so we can't detect DELETE_BRACKET here
+  // Deletion is handled via keyboard event listener instead
+})
 
 // Watch for print style updates when paper size or orientation changes
 watch([selectedPaperSize, selectedOrientation], () => {

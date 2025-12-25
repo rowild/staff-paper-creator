@@ -65,8 +65,11 @@ export function useAppMode() {
   // Context accessors
   const selectedElement = computed(() => getContext().selectedElement)
   const hoveredElement = computed(() => getContext().hoveredElement)
+  const hoveredBracket = computed(() => getContext().hoveredBracket)
   const bracketPreview = computed(() => getContext().bracketPreview)
-  const selectedBracketType = computed(() => getContext().selectedBracketType || 'BRACKET')
+  const selectedBracketType = computed(() => getContext().selectedBracketType)
+  const dragCurrent = computed(() => getContext().dragCurrent)
+  const activeHandle = computed(() => getContext().activeHandle)
   
   // Mode transitions
   const enterBracketsMode = () => send({ type: 'ENTER_BRACKETS_MODE' })
@@ -105,8 +108,11 @@ export function useAppMode() {
     // Context
     selectedElement,
     hoveredElement,
+    hoveredBracket,
     bracketPreview,
     selectedBracketType,
+    dragCurrent,
+    activeHandle,
     
     // Mode transitions
     enterBracketsMode,

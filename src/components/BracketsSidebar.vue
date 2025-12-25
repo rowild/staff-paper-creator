@@ -7,16 +7,26 @@
 
     <!-- Bracket Type Selection -->
     <div class="border-b border-gray-200 pb-4 mb-4">
-      <p class="text-sm text-gray-600 mb-3">Select bracket type:</p>
-      <div class="space-y-2">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-sm text-gray-600">Select bracket type:</p>
+        <button
+          @click="clearSelection"
+          class="text-lg font-bold px-2 py-0.5 rounded transition-colors"
+          :class="selectedType ? 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer' : 'invisible'"
+          title="Clear selection"
+        >
+          ×
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
         <label
           v-for="type in bracketTypes"
           :key="type.value"
-          class="flex items-center p-3 rounded-lg cursor-pointer transition-colors"
+          class="flex flex-col items-center justify-center p-3 rounded-lg cursor-pointer transition-colors border"
           :class="[
             selectedType === type.value
-              ? 'bg-blue-50 ring-2 ring-blue-500'
-              : 'hover:bg-gray-50 border border-gray-200'
+              ? 'bg-blue-50 ring-2 ring-blue-500 border-blue-500'
+              : 'hover:bg-gray-50 border-gray-200'
           ]"
         >
           <input
@@ -25,11 +35,9 @@
             v-model="selectedType"
             class="sr-only"
           />
-          <span class="text-2xl mr-3 w-8 text-center">{{ type.icon }}</span>
-          <div>
-            <span class="text-sm font-medium text-gray-700">{{ type.label }}</span>
-            <p class="text-xs text-gray-500">{{ type.description }}</p>
-          </div>
+          <span class="text-3xl mb-2">{{ type.icon }}</span>
+          <span class="text-sm font-medium text-gray-700 text-center">{{ type.label }}</span>
+          <p v-if="type.hasXOffset" class="text-xs text-blue-600 mt-1">Supports X-offset</p>
         </label>
       </div>
     </div>
@@ -37,12 +45,14 @@
     <!-- Instructions -->
     <div class="bg-blue-50 rounded-lg p-4 mb-4">
       <p class="text-sm font-medium text-blue-800 mb-2">How to add a bracket:</p>
-      <ol class="list-decimal list-inside space-y-1 text-sm text-blue-700">
-        <li>Select a bracket type above</li>
+      <ol v-if="selectedType" class="list-decimal list-inside space-y-1 text-sm text-blue-700">
         <li>Click on the first staff</li>
         <li>Click on the last staff</li>
         <li>Drag handles to adjust</li>
       </ol>
+      <p v-else class="text-sm text-blue-700">
+        Select a bracket type above to start adding brackets.
+      </p>
     </div>
 
     <!-- Status -->
@@ -55,32 +65,49 @@
     <!-- Existing Groups List -->
     <div v-if="groups.length > 0" class="border-t border-gray-200 pt-4">
       <h3 class="text-sm font-medium text-gray-700 mb-3">Existing Groups ({{ groups.length }})</h3>
-      <div class="space-y-2">
+      <div class="space-y-3">
         <div
           v-for="group in groups"
           :key="group.id"
-          class="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
+          class="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors cursor-pointer"
+          @mouseenter="$emit('hover-group', group.id)"
+          @mouseleave="$emit('hover-group', null)"
         >
-          <div class="flex items-center gap-2">
-            <span class="text-lg">{{ getIconForType(group.connectorType) }}</span>
-            <div>
-              <p class="text-sm font-medium text-gray-700">
-                {{ group.name || 'Unnamed group' }}
-              </p>
-              <p class="text-xs text-gray-500">
-                Staves {{ group.startStaffIndex + 1 }} – {{ group.endStaffIndex + 1 }}
-              </p>
-            </div>
+          <!-- Top row: Icon, Name input, Delete button -->
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl flex-shrink-0">{{ getIconForType(group.connectorType) }}</span>
+            <input
+              type="text"
+              :value="group.name"
+              @input="updateGroupName(group, $event.target.value)"
+              placeholder="Group name..."
+              class="flex-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+            <button
+              @click.stop="$emit('delete-group', group.id)"
+              class="text-red-500 hover:text-red-700 p-1 flex-shrink-0"
+              aria-label="Delete group"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
           </div>
-          <button
-            @click="$emit('delete-group', group.id)"
-            class="text-red-500 hover:text-red-700 p-1"
-            aria-label="Delete group"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </button>
+          <!-- Bottom row: Stave info and Display checkbox -->
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-gray-500">
+              Staves {{ group.startStaffIndex + 1 }} – {{ group.endStaffIndex + 1 }}
+            </p>
+            <label class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+              <input
+                type="checkbox"
+                :checked="group.showGroupName"
+                @change="updateGroupShowName(group, $event.target.checked)"
+                class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              Display name
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -106,38 +133,49 @@ const props = defineProps({
     default: false
   },
   currentBracketType: {
-    type: String,
-    default: 'BRACKET'
+    type: [String, null],
+    default: null
   }
 })
 
-const emit = defineEmits(['delete-group', 'update:currentBracketType'])
+const emit = defineEmits(['delete-group', 'update:currentBracketType', 'hover-group', 'update-group'])
 
-// Bracket type options
+// Helper functions for group updates
+const updateGroupName = (group, newName) => {
+  group.name = newName
+  emit('update-group', group)
+}
+
+const updateGroupShowName = (group, showName) => {
+  group.showGroupName = showName
+  emit('update-group', group)
+}
+
+// Bracket type options (4 essential bracket/connector types)
 const bracketTypes = [
   {
     value: 'BRACKET',
     label: 'Bracket',
     icon: '[',
-    description: 'For orchestral sections'
+    hasXOffset: false
   },
   {
     value: 'BRACE',
     label: 'Brace',
     icon: '{',
-    description: 'For piano/keyboard'
+    hasXOffset: true
   },
   {
     value: 'SINGLE',
-    label: 'Single Line',
+    label: 'Single line (left)',
     icon: '│',
-    description: 'Simple vertical line'
+    hasXOffset: false
   },
   {
     value: 'DOUBLE',
-    label: 'Double Line',
+    label: 'Double vertical line',
     icon: '‖',
-    description: 'Double vertical line'
+    hasXOffset: false
   }
 ]
 
@@ -150,7 +188,12 @@ watch(selectedType, (newType) => {
 
 watch(() => props.currentBracketType, (newType) => {
   selectedType.value = newType
-})
+}, { immediate: true })
+
+// Clear the bracket type selection
+const clearSelection = () => {
+  selectedType.value = null
+}
 
 // Helper to get icon for a connector type
 const getIconForType = (type) => {

@@ -6,7 +6,7 @@
 
 ## 🔄 Working Status
 
-**Last Updated:** 2025-12-24
+**Last Updated:** 2025-12-25
 
 ### Current Branch
 
@@ -14,20 +14,21 @@
 
 ### Last Completed Task
 
-**Phase 0.2: Mode-Based Sidebar with Button Ribbon**
+**Multi-System Layout Support - Complete**
 
-- Created `src/components/BaseSidebar.vue` (button ribbon at top)
-- Created `src/components/BracketsSidebar.vue` with header
-- Integrated mode switching via ribbon
-- 44 tests passing
+- Systems per page control (1-10)
+- System spacing control
+- Per-system bracket groups (architecture ready for future independent editing)
+- Future-proof data model for note editing (measureRange field)
+- Fixed all staffPositions references for multi-system rendering
 
 ### Next Task
 
-**Phase 0.3: Hit Detection System**
+**Phase 3: Sidebar System Selector**
 
-- Register staves during canvas render
-- Implement `findElementAt()` for click detection
-- Create element registry for interactive objects
+- Add system selector dropdown to BracketsSidebar
+- Allow editing brackets on different systems
+- Filter groups list by selected system
 
 ### Implementation Plan Reference
 
