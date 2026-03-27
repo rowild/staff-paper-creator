@@ -5,6 +5,9 @@
 html,
 body,
 #app {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
   font-family: 'Rajdhani', sans-serif;
 }
 
@@ -166,23 +169,28 @@ textarea {
   }
 }
 
-/* Custom scrollbar styling for horizontal scroll */
+/* Minimal internal canvas viewport scrollbars */
+#staff-container {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 114, 128, 0.6) transparent;
+}
+
 #staff-container::-webkit-scrollbar {
-  height: 12px;
+  width: 1px;
+  height: 1px;
 }
 
 #staff-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 6px;
+  background: transparent;
 }
 
 #staff-container::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 6px;
+  background: rgba(107, 114, 128, 0.55);
+  border-radius: 9999px;
 }
 
 #staff-container::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a1;
+  background: rgba(75, 85, 99, 0.7);
 }
 
 /* Smooth transitions for interactive elements */

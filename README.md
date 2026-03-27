@@ -14,6 +14,8 @@ This app renders configurable blank staff paper for print. The current codebase 
 - Bracket and brace grouping workflows
 - Browser print output
 - Icon-first action controls with JS tooltips
+- Viewport-constrained canvas area with internal drag-to-pan for oversized pages
+- Two-line format summary showing paper, orientation, dimensions, and stave count
 
 ## Stack
 
@@ -76,6 +78,8 @@ Vitest specs live alongside the source under `src/`.
 - The application is JavaScript-only; there is no TypeScript setup
 - IndexedDB preset storage uses the project key `paper-formats-vexflow`
 - The main UI font is Rajdhani, with controls and tooltips using the same typeface
+- The page itself does not scroll during editing; canvas overflow is contained inside `#staff-container`
+- Oversized canvas layouts can be panned by dragging inside the staff viewport
 
 ## Related Docs
 

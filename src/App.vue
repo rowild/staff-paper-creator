@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 flex">
+  <div class="flex h-screen max-h-screen overflow-hidden bg-gray-50">
     <!-- Side Drawer with Button Ribbon -->
     <BaseSidebar
       :is-open="drawerOpen"
@@ -1389,7 +1389,7 @@
     </BaseSidebar>
 
     <!-- Main Content Area -->
-    <main class="flex min-h-screen min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300" :style="{ paddingRight: drawerOpen ? '400px' : '0' }">
+    <main class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300" :style="{ paddingRight: drawerOpen ? '400px' : '0' }">
       <!-- Toggle Buttons (Top Right) - positioned relative to drawer -->
       <div
         class="fixed top-3 z-30 flex items-center gap-1.5 print-hidden transition-all duration-300"
@@ -1462,9 +1462,9 @@
 
       <!-- Canvas Section -->
       <section class="flex min-h-0 min-w-0 flex-1 flex-col px-3 pr-4">
-      <div class="mb-3 -mt-1 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600 print-hidden">
-        <div class="flex flex-wrap items-center gap-3">
-          <span>Paper: {{ selectedPaperSize }} ({{ displayPaperSize }})</span>
+      <div class="mb-3 -mt-1 flex flex-wrap items-start justify-between gap-3 text-sm text-gray-600 print-hidden">
+        <div class="flex flex-col gap-0.5 leading-tight">
+          <span>Format: {{ selectedPaperSize }} {{ selectedOrientation }} ({{ displayPaperSize }})</span>
           <span>Staves: {{ staffCountText }}</span>
         </div>
         <div class="ml-auto flex items-center gap-1.5">
@@ -1499,23 +1499,39 @@
         </div>
       </div>
       <div
+        ref="staffContainerRef"
         id="staff-container"
-        class="flex min-h-0 flex-1 min-w-0 w-full items-start justify-center overflow-x-auto overflow-y-hidden"
+        :class="[
+          'flex min-h-0 flex-1 min-w-0 w-full items-stretch justify-center overflow-auto',
+          isViewportPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
+        ]"
         @wheel.prevent="handleCanvasWheel"
+        @pointerdown="handleViewportPointerDown"
+        @pointermove="handleViewportPointerMove"
+        @pointerup="handleViewportPointerUp"
+        @pointercancel="handleViewportPointerUp"
+        @lostpointercapture="handleViewportPointerUp"
       >
-        <div class="min-h-0 min-w-0 w-full max-w-full">
+        <div class="flex min-h-0 min-w-0 w-full max-w-full flex-1 self-stretch">
             <div
               ref="containerRef"
               id="canvas-container"
-              class="h-full min-h-0 min-w-0 overflow-x-auto overflow-y-hidden p-4 box-border"
+              :class="[
+                'flex h-full min-h-0 min-w-0 flex-1 p-4 box-border',
+                isCanvasOverflowingHorizontally ? 'justify-start' : 'justify-center'
+              ]"
             :style="{
               width: canvasViewportWidth + 'px',
               maxWidth: '100%',
               height: '100%',
-              overflowY: 'hidden'
             }"
           >
-            <div class="flex min-w-fit justify-center gap-6 print:block">
+            <div
+              :class="[
+                'flex min-h-full min-w-fit gap-6 print:block',
+                isCanvasOverflowingHorizontally ? 'justify-start' : 'justify-center'
+              ]"
+            >
               <div
                 v-for="page in pageRenderPlans"
                 :key="page.pageIndex"
@@ -1686,7 +1702,9 @@ const createMarginaliaState = (input = {}) => ({
 })
 
 // Layout constants
-const HEADER_OFFSET = 180 // pixels for header + info bar + padding
+const CANVAS_CONTAINER_HORIZONTAL_PADDING = 32
+const CANVAS_CONTAINER_VERTICAL_PADDING = 32
+const CANVAS_PAGE_GAP = 24
 const BRACKET_STAFF_GAP_SPATIUM = 0.5
 const BRACKET_EXTRA_LEFT_PX = 1
 const NAME_TO_CONNECTOR_SPATIUM = 2
@@ -1921,12 +1939,101 @@ const marginLeft = ref(80)
 
 const canvasRefs = ref([])
 const containerRef = ref(null)
+const staffContainerRef = ref(null)
 
 // Container sizing state
 const canvasDisplayWidth = ref(0)
 const canvasDisplayHeight = ref(0)
 const canvasViewportWidth = ref(0)
 const canvasRef = computed(() => canvasRefs.value[0] ?? null)
+let staffContainerResizeObserver = null
+const isViewportPanning = ref(false)
+const viewportPanState = ref({
+  pointerId: null,
+  startX: 0,
+  startY: 0,
+  startScrollLeft: 0,
+  startScrollTop: 0,
+})
+
+const toCanvasCoords = (event, canvas) => {
+  const rect = canvas.getBoundingClientRect()
+  const scaleX = canvas.width / rect.width
+  const scaleY = canvas.height / rect.height
+
+  return {
+    x: (event.clientX - rect.left) * scaleX,
+    y: (event.clientY - rect.top) * scaleY,
+  }
+}
+
+const canPanViewport = (element) => {
+  if (!element) return false
+  return element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight
+}
+
+const isInteractiveCanvasTarget = (event) => {
+  if (!isBracketsMode.value) return false
+
+  const activeCanvas = canvasRef.value
+  if (!activeCanvas || event.target !== activeCanvas) return false
+
+  const coords = toCanvasCoords(event, activeCanvas)
+  return Boolean(findElementAt(coords.x, coords.y))
+}
+
+const handleViewportPointerDown = (event) => {
+  const viewport = staffContainerRef.value
+  if (!viewport || event.button !== 0 || !canPanViewport(viewport) || isInteractiveCanvasTarget(event)) {
+    return
+  }
+
+  viewportPanState.value = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startScrollLeft: viewport.scrollLeft,
+    startScrollTop: viewport.scrollTop,
+  }
+
+  isViewportPanning.value = true
+  viewport.setPointerCapture?.(event.pointerId)
+  event.preventDefault()
+}
+
+const handleViewportPointerMove = (event) => {
+  const viewport = staffContainerRef.value
+  const panState = viewportPanState.value
+
+  if (!viewport || !isViewportPanning.value || panState.pointerId !== event.pointerId) {
+    return
+  }
+
+  const deltaX = event.clientX - panState.startX
+  const deltaY = event.clientY - panState.startY
+  viewport.scrollLeft = panState.startScrollLeft - deltaX
+  viewport.scrollTop = panState.startScrollTop - deltaY
+  event.preventDefault()
+}
+
+const handleViewportPointerUp = (event) => {
+  const viewport = staffContainerRef.value
+  const panState = viewportPanState.value
+
+  if (!isViewportPanning.value || panState.pointerId !== event.pointerId) {
+    return
+  }
+
+  viewport?.releasePointerCapture?.(event.pointerId)
+  isViewportPanning.value = false
+  viewportPanState.value = {
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startScrollLeft: 0,
+    startScrollTop: 0,
+  }
+}
 
 // ============================================================================
 // INSTRUMENT NAMES FEATURE
@@ -2495,6 +2602,16 @@ const buildPageRenderPlans = () => {
 }
 
 const pageRenderPlans = computed(() => buildPageRenderPlans())
+const canvasContentWidth = computed(() => {
+  const pageCount = pageRenderPlans.value.length
+  if (pageCount <= 0) return 0
+
+  return (pageCount * canvasDisplayWidth.value) + (Math.max(0, pageCount - 1) * CANVAS_PAGE_GAP)
+})
+const isCanvasOverflowingHorizontally = computed(() => {
+  const availableContentWidth = Math.max(0, canvasViewportWidth.value - CANVAS_CONTAINER_HORIZONTAL_PADDING)
+  return canvasContentWidth.value > availableContentWidth
+})
 
 const getStaffGapOverride = (staffIndex) => {
   if (!hasFollowingStaff(staffIndex)) return 0
@@ -2760,7 +2877,7 @@ const displayPaperSize = computed(() => {
 
 const staffCountText = computed(() => {
   if (!hasValidStaffCount.value) return '—'
-  return `${staffCount.value} staves`
+  return `${staffCount.value}`
 })
 
 const isSavePresetDialogOpen = ref(false)
@@ -3350,13 +3467,14 @@ const resetCanvasState = () => {
  */
 const calculateContainerSize = (caller = 'unknown') => {
   const dimensions = paperDimensions.value
-
-  // Calculate available viewport space
+  const viewportElement = staffContainerRef.value
   const drawerWidth = drawerOpen.value ? 400 : 0
-  const horizontalPadding = 120 // padding on sides + container padding/border (increased)
-  const verticalPadding = 60 // additional vertical padding for container border/padding (increased)
-  const availableWidth = Math.max(200, window.innerWidth - drawerWidth - horizontalPadding)
-  const availableHeight = Math.max(200, window.innerHeight - HEADER_OFFSET - verticalPadding)
+  const fallbackViewportWidth = Math.max(200, window.innerWidth - drawerWidth - 24)
+  const fallbackViewportHeight = Math.max(200, window.innerHeight - 220)
+  const viewportWidth = viewportElement?.clientWidth || fallbackViewportWidth
+  const viewportHeight = viewportElement?.clientHeight || fallbackViewportHeight
+  const availableWidth = Math.max(200, viewportWidth - CANVAS_CONTAINER_HORIZONTAL_PADDING)
+  const availableHeight = Math.max(200, viewportHeight - CANVAS_CONTAINER_VERTICAL_PADDING)
 
   // Calculate scale factors to fit within available space
   const scaleByWidth = availableWidth / dimensions.width
@@ -3384,7 +3502,7 @@ const calculateContainerSize = (caller = 'unknown') => {
   
   canvasDisplayWidth.value = newDisplayWidth
   canvasDisplayHeight.value = newDisplayHeight
-  canvasViewportWidth.value = availableWidth
+  canvasViewportWidth.value = viewportWidth
   
   // Check if canvas element exists and log its current state
   const canvas = canvasRef.value
@@ -4300,6 +4418,13 @@ onMounted(async () => {
   
   console.log('  Adding resize listener')
   window.addEventListener('resize', handleWindowResize)
+
+  if (typeof ResizeObserver !== 'undefined' && staffContainerRef.value) {
+    staffContainerResizeObserver = new ResizeObserver(() => {
+      calculateContainerSize('staffContainer-resize-observer')
+    })
+    staffContainerResizeObserver.observe(staffContainerRef.value)
+  }
   console.log('%c[onMounted] END', 'color: purple; font-weight: bold')
 })
 
@@ -4308,6 +4433,10 @@ onUnmounted(() => {
     printStyleElement.parentNode.removeChild(printStyleElement)
   }
   window.removeEventListener('resize', handleWindowResize)
+  if (staffContainerResizeObserver) {
+    staffContainerResizeObserver.disconnect()
+    staffContainerResizeObserver = null
+  }
   stopHoldIncrement()
 })
 </script>

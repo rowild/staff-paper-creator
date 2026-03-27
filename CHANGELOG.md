@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-03-27
+
+### Added
+- Drag-to-pan support for oversized canvas viewports, including vertical and horizontal panning inside the staff display region.
+- Overflow-aware canvas alignment that keeps the left edge of oversized staff pages reachable.
+
+### Changed
+- The canvas viewport now measures the actual `#staff-container` size instead of relying on a hard-coded window/header offset.
+- The app shell is now locked to the viewport height so page-level scrolling is disabled and overflow stays inside the canvas viewport.
+- Internal `#staff-container` scrollbars are now minimal: `thin` in Firefox and `1px` in Chrome/WebKit.
+- The format summary under the app title now uses two lines:
+  - `Format: <paper> <orientation> (<dimensions>)`
+  - `Staves: <count>`
+
+### Fixed
+- Canvas wrappers now stretch with the available viewport height so the staff paper display uses the maximum available screen space while preserving the bottom gap inside the viewport.
+- Oversized canvases no longer become unreachable on the left side when centered content overflows horizontally.
+
 ## [0.1.1] - 2026-03-27
 
 ### Added

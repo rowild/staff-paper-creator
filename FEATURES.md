@@ -2,6 +2,14 @@
 
 ## Completed Features ✅
 
+### v0.1.2
+- [x] Viewport-locked editing shell with no page-level scrolling
+- [x] Actual viewport-based canvas sizing using the `#staff-container` region
+- [x] Drag-to-pan support for oversized canvas layouts
+- [x] Left-edge-safe horizontal overflow handling for oversized pages
+- [x] Minimal internal canvas viewport scrollbars
+- [x] Two-line format / stave summary below the app title
+
 ### v0.0.1
 - [x] Staff paper generator with VexFlow 5.0
 - [x] Paper size selection (A4, A3, A5, Letter, Legal, Tabloid)
@@ -89,4 +97,4 @@
 - Align-top mode: fixed spacing from top margin
 
 ---
-Last Updated: 2025-10-15
+Last Updated: 2026-03-27
