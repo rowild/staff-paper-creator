@@ -1,7 +1,7 @@
 <template>
-  <div class="p-6">
+  <div :class="embedded ? 'p-0' : 'p-6'">
     <!-- Header -->
-    <div class="flex items-center justify-between gap-2 mb-6">
+    <div v-if="!embedded" class="flex items-center justify-between gap-2 mb-6">
       <h2 class="text-xl font-bold text-gray-800">Add Brackets | Braces</h2>
     </div>
 
@@ -108,6 +108,44 @@
               Display name
             </label>
           </div>
+          <div class="mt-3 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs text-gray-600">Space after group</p>
+              <p class="text-xs text-gray-400">
+                {{ hasFollowingStaff(group) ? `After staff ${group.endStaffIndex + 1}` : 'No following staff in this system' }}
+              </p>
+              <p v-if="spacingLocked" class="text-xs text-amber-600">
+                Disabled while staves are spread evenly
+              </p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                @mousedown="startHoldAdjust(() => adjustGroupSpaceAfter(group, -5))"
+                @mouseup="stopHoldAdjust"
+                @mouseleave="stopHoldAdjust"
+                class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="spacingLocked || !hasFollowingStaff(group) || getGroupSpaceAfter(group) <= 0"
+                :class="{ 'opacity-50 cursor-not-allowed': spacingLocked || !hasFollowingStaff(group) || getGroupSpaceAfter(group) <= 0 }"
+              >
+                −
+              </button>
+              <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                {{ hasFollowingStaff(group) ? `${getGroupSpaceAfter(group)}px` : 'n/a' }}
+              </div>
+              <button
+                type="button"
+                @mousedown="startHoldAdjust(() => adjustGroupSpaceAfter(group, 5))"
+                @mouseup="stopHoldAdjust"
+                @mouseleave="stopHoldAdjust"
+                class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                :disabled="spacingLocked || !hasFollowingStaff(group) || getGroupSpaceAfter(group) >= 200"
+                :class="{ 'opacity-50 cursor-not-allowed': spacingLocked || !hasFollowingStaff(group) || getGroupSpaceAfter(group) >= 200 }"
+              >
+                +
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -121,12 +159,24 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 
 const props = defineProps({
   groups: {
     type: Array,
     default: () => []
+  },
+  staffCount: {
+    type: Number,
+    default: 0
+  },
+  staffGapOverrides: {
+    type: Array,
+    default: () => []
+  },
+  spacingLocked: {
+    type: Boolean,
+    default: false
   },
   isSelectingEnd: {
     type: Boolean,
@@ -135,10 +185,14 @@ const props = defineProps({
   currentBracketType: {
     type: [String, null],
     default: null
+  },
+  embedded: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['delete-group', 'update:currentBracketType', 'hover-group', 'update-group'])
+const emit = defineEmits(['delete-group', 'update:currentBracketType', 'hover-group', 'update-group', 'update-group-space-after'])
 
 // Helper functions for group updates
 const updateGroupName = (group, newName) => {
@@ -149,6 +203,28 @@ const updateGroupName = (group, newName) => {
 const updateGroupShowName = (group, showName) => {
   group.showGroupName = showName
   emit('update-group', group)
+}
+
+const hasFollowingStaff = (group) => group.endStaffIndex < props.staffCount - 1
+
+const getGroupSpaceAfter = (group) => {
+  if (!hasFollowingStaff(group)) return 0
+
+  const value = Number(props.staffGapOverrides[group.endStaffIndex] ?? 0)
+  return Number.isFinite(value) ? Math.max(0, value) : 0
+}
+
+const updateGroupSpaceAfter = (group, nextValue) => {
+  if (props.spacingLocked || !hasFollowingStaff(group)) return
+
+  emit('update-group-space-after', {
+    staffIndex: group.endStaffIndex,
+    value: Math.max(0, Math.min(200, nextValue))
+  })
+}
+
+const adjustGroupSpaceAfter = (group, delta) => {
+  updateGroupSpaceAfter(group, getGroupSpaceAfter(group) + delta)
 }
 
 // Bracket type options (4 essential bracket/connector types)
@@ -200,4 +276,31 @@ const getIconForType = (type) => {
   const found = bracketTypes.find(t => t.value === type)
   return found ? found.icon : '['
 }
+
+let holdIntervalId = null
+let holdTimeoutId = null
+
+const stopHoldAdjust = () => {
+  if (holdTimeoutId) {
+    clearTimeout(holdTimeoutId)
+    holdTimeoutId = null
+  }
+
+  if (holdIntervalId) {
+    clearInterval(holdIntervalId)
+    holdIntervalId = null
+  }
+}
+
+const startHoldAdjust = (callback, initialDelay = 500, repeatInterval = 100) => {
+  callback()
+
+  holdTimeoutId = setTimeout(() => {
+    holdIntervalId = setInterval(callback, repeatInterval)
+  }, initialDelay)
+}
+
+onBeforeUnmount(() => {
+  stopHoldAdjust()
+})
 </script>

@@ -7,25 +7,7 @@
       :modes="sidebarModes"
       @mode-change="handleSidebarModeChange"
     >
-      <!-- BRACKETS MODE SIDEBAR -->
-      <BracketsSidebar
-        v-if="isBracketsMode"
-        :groups="groups"
-        :is-selecting-end="isSelectingEnd"
-        :current-bracket-type="currentBracketType"
-
-        @delete-group="deleteGroup"
-        @update:current-bracket-type="handleBracketTypeChange"
-        @hover-group="handleHoverGroupFromSidebar"
-        @update-group="handleUpdateGroup"
-      />
-
-      <!-- CONFIG MODE SIDEBAR -->
-      <div v-else class="p-6">
-        <div class="flex items-center justify-between gap-2 mb-6">
-          <h2 class="text-xl font-bold text-gray-800">Configuration</h2>
-        </div>
-
+      <div v-if="sidebarMode === 'config'" class="p-6">
         <!-- Configuration content -->
         <div id="configuration-panel" class="flex flex-col gap-4">
 
@@ -493,12 +475,13 @@
               <div>
                 <span class="text-xs text-gray-600">Spread staves evenly</span>
                 <p class="text-xs text-gray-400 italic leading-tight">This will set 'Space between staves' to 'auto'!</p>
+                <p class="text-xs text-amber-600 italic leading-tight">When enabled, all “Space after staff/group” values are temporarily set to 0 and locked. Turning it off restores the previous values.</p>
               </div>
               <button
                 type="button"
-                @click="() => { if (verticalAlignment === 'spread') { verticalAlignment = 'top' } else { verticalAlignment = 'spread'; interStaveSpacing = -1 } }"
+                @click="setSpreadSpacingEnabled(verticalAlignment !== 'spread')"
                 :class="[
-                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                  'relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors',
                   verticalAlignment === 'spread' ? 'bg-blue-600' : 'bg-gray-300'
                 ]"
               >
@@ -510,26 +493,101 @@
                 ></span>
               </button>
             </div>
-
-            <!-- Barlines -->
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-gray-600">Barlines</span>
+            <div class="flex justify-end">
               <button
                 type="button"
-                @click="showBarlines = !showBarlines"
-                :class="[
-                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
-                  showBarlines ? 'bg-blue-600' : 'bg-gray-300'
-                ]"
+                @click="resetAllCustomSpacing"
+                class="text-xs text-blue-600 hover:text-blue-800 hover:underline"
               >
-                <span
-                  :class="[
-                    'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
-                    showBarlines ? 'translate-x-5' : 'translate-x-1'
-                  ]"
-                ></span>
+                Reset all “Space after staff/group” values to 0
               </button>
             </div>
+
+            <!-- Barlines -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-600">Left barline</span>
+                <button
+                  type="button"
+                  @click="showLeftBarline = !showLeftBarline"
+                  :class="[
+                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                    showLeftBarline ? 'bg-blue-600' : 'bg-gray-300'
+                  ]"
+                >
+                  <span
+                    :class="[
+                      'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                      showLeftBarline ? 'translate-x-5' : 'translate-x-1'
+                    ]"
+                  ></span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-600">Right barline</span>
+                <button
+                  type="button"
+                  @click="showRightBarline = !showRightBarline"
+                  :class="[
+                    'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                    showRightBarline ? 'bg-blue-600' : 'bg-gray-300'
+                  ]"
+                >
+                  <span
+                    :class="[
+                      'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                      showRightBarline ? 'translate-x-5' : 'translate-x-1'
+                    ]"
+                  ></span>
+                </button>
+              </div>
+              <div v-if="showRightBarline" class="flex items-center gap-2">
+                <span class="text-xs text-gray-600 w-1/3">Right barline span</span>
+                <select
+                  v-model="rightBarlineSpanMode"
+                  class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                  <option :value="RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY">Groups only</option>
+                  <option :value="RIGHT_BARLINE_SPAN_MODES.FULL_SCORE">Full score</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BRACKETS Accordion -->
+        <div>
+          <button
+            type="button"
+            @click="bracketsAccordionOpen = !bracketsAccordionOpen"
+            class="w-full flex items-center justify-between text-left py-2 px-3 bg-gray-100 rounded"
+          >
+            <span class="text-sm font-medium text-gray-700">Brackets</span>
+            <svg
+              :class="['w-4 h-4 transition-transform', bracketsAccordionOpen ? 'rotate-180' : '']"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div v-show="bracketsAccordionOpen" class="mt-3 px-1">
+            <BracketsSidebar
+              :groups="groups"
+              :staff-count="staffCount || 0"
+              :staff-gap-overrides="customStaffGaps"
+              :spacing-locked="verticalAlignment === 'spread'"
+              :is-selecting-end="isSelectingEnd"
+              :current-bracket-type="currentBracketType"
+              :embedded="true"
+              @delete-group="deleteGroup"
+              @update:current-bracket-type="handleBracketTypeChange"
+              @hover-group="handleHoverGroupFromSidebar"
+              @update-group="handleUpdateGroup"
+              @update-group-space-after="handleUpdateGroupSpaceAfter"
+            />
           </div>
         </div>
 
@@ -611,6 +669,9 @@
                       <option value="abbreviated">Abbreviated</option>
                     </select>
                   </div>
+                  <p class="text-xs text-gray-400 leading-tight">
+                    Only the first system may use full names. All following systems use abbreviations automatically.
+                  </p>
 
                   <!-- Auto-indent (1/3 - 2/3) -->
                   <div class="flex items-center gap-2">
@@ -634,13 +695,25 @@
                     </div>
                   </div>
 
-                  <!-- Distance (1/3 - 2/3) -->
+                  <!-- Name distances (1/3 - 2/3) -->
                   <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-600 w-1/3">Distance (sp)</span>
+                    <span class="text-xs text-gray-600 w-1/3">1st system (sp)</span>
                     <input
                       type="number"
                       v-model.number="nameDistanceSpatium"
                       min="1"
+                      max="10"
+                      step="0.5"
+                      class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 w-1/3">Other systems (sp)</span>
+                    <input
+                      type="number"
+                      v-model.number="repeatedNameDistanceSpatium"
+                      min="0.5"
                       max="10"
                       step="0.5"
                       class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -789,23 +862,70 @@
                   >
                     <!-- Staff label - left aligned with "Staff" word -->
                     <div class="text-xs text-gray-500 mb-1 font-medium">Staff {{ index + 1 }}</div>
-                    
-                    <!-- Preset dropdown -->
-                    <select
-                      @change="(e) => { applyPresetToStaff(index, e.target.value); e.target.value = ''; }"
-                      class="w-full rounded border border-gray-300 px-1 py-0.5 text-xs text-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500 mb-1"
-                    >
-                      <option value="" disabled selected>Choose preset...</option>
-                      <option v-for="preset in INSTRUMENT_PRESETS.slice(1)" :key="preset.fullName" :value="preset.fullName">
-                        {{ preset.fullName }}
+
+                    <div class="relative mb-1">
+                      <div class="flex items-center justify-between gap-3">
+                        <label :for="`preset-search-${staff.id}`" class="text-[11px] font-medium text-gray-500">
+                          Preset
+                        </label>
+                        <span
+                          v-if="activePresetSearchStaffId === staff.id"
+                          class="text-[11px] text-gray-400"
+                        >
+                          {{ getFilteredInstrumentPresets(staff.id).length }} match{{ getFilteredInstrumentPresets(staff.id).length === 1 ? '' : 'es' }}
+                        </span>
+                      </div>
+                      <input
+                        :id="`preset-search-${staff.id}`"
+                        v-model="instrumentPresetQueries[staff.id]"
+                        type="text"
+                        placeholder="Choose preset..."
+                        class="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        @focus="openPresetSearch(staff.id)"
+                        @input="openPresetSearch(staff.id)"
+                        @blur="closePresetSearchSoon(staff.id)"
+                      />
+
+                      <div
+                        v-if="activePresetSearchStaffId === staff.id"
+                        class="absolute left-0 right-0 top-full z-20 mt-1 max-h-40 overflow-y-auto rounded border border-gray-200 bg-white shadow-lg"
+                      >
+                        <button
+                          v-for="preset in getFilteredInstrumentPresets(staff.id)"
+                          :key="preset.fullName"
+                          type="button"
+                          class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-xs text-gray-700 hover:bg-blue-50"
+                          @mousedown.prevent="selectPresetForStaff(index, staff.id, preset)"
+                        >
+                          <span>{{ preset.fullName }}</span>
+                          <span class="text-gray-400">{{ preset.abbreviation }}</span>
+                        </button>
+                        <p
+                          v-if="getFilteredInstrumentPresets(staff.id).length === 0"
+                          class="px-3 py-2 text-[11px] text-gray-500"
+                        >
+                          No preset matches. Use the Full name field below for a custom instrument.
+                        </p>
+                      </div>
+                    </div>
+
+                    <datalist :id="getInstrumentAutocompleteId(staff.id)">
+                      <option
+                        v-for="preset in getFilteredInstrumentPresets(staff.id)"
+                        :key="preset.fullName"
+                        :value="preset.fullName"
+                      >
+                        {{ preset.abbreviation }}
                       </option>
-                    </select>
+                    </datalist>
                     
                     <!-- Line 1: Full name (2/3) + Abbreviation (1/3) side by side -->
                     <div class="flex gap-1 mb-1">
                       <input
                         type="text"
                         v-model="staff.fullName"
+                        :list="getInstrumentAutocompleteId(staff.id)"
+                        @input="handleFullNameInput(index)"
                         @blur="updateAbbreviationFromFullName(index)"
                         placeholder="Full name"
                         class="w-2/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -833,6 +953,87 @@
                         class="w-1/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                     </div>
+
+                    <div class="mt-2 rounded border border-gray-200 bg-white p-2">
+                      <div class="mb-2 text-[11px] font-medium uppercase tracking-wide text-gray-500">Staff Symbols</div>
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class="text-xs text-gray-600 w-1/3">Clef</span>
+                        <select
+                          v-model="staff.clef"
+                          class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        >
+                          <option v-for="opt in CLEF_OPTIONS" :key="opt.value || 'none'" :value="opt.value">
+                            {{ opt.label }}
+                          </option>
+                        </select>
+                      </div>
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class="text-xs text-gray-600 w-1/3">Clef mark</span>
+                        <select
+                          v-model="staff.clefAnnotation"
+                          :disabled="!staff.clef || staff.clef === 'percussion'"
+                          :class="[
+                            'w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500',
+                            (!staff.clef || staff.clef === 'percussion') ? 'bg-gray-100 text-gray-400' : ''
+                          ]"
+                        >
+                          <option v-for="opt in CLEF_ANNOTATION_OPTIONS" :key="opt.value || 'none'" :value="opt.value">
+                            {{ opt.label }}
+                          </option>
+                        </select>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-600 w-1/3">Time signature</span>
+                        <input
+                          type="text"
+                          v-model="staff.timeSignature"
+                          placeholder="4/4, 6/8, C, C|"
+                          class="w-2/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+                      <p class="mt-2 text-[11px] leading-tight text-gray-400">
+                        Clefs and time signatures are drawn at the start of every system for this staff. Leave a field empty to hide it.
+                      </p>
+                    </div>
+
+                    <div class="mt-2 flex items-center justify-between gap-3">
+                      <div>
+                        <p class="text-xs text-gray-600">Space after staff</p>
+                        <p class="text-xs text-gray-400">
+                          {{ hasFollowingStaff(index) ? `Between staff ${index + 1} and ${index + 2}` : 'No following staff in this system' }}
+                        </p>
+                        <p v-if="verticalAlignment === 'spread'" class="text-xs text-amber-600">
+                          Disabled while staves are spread evenly
+                        </p>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button
+                          type="button"
+                          @mousedown="startHoldIncrement(() => adjustStaffGapOverride(index, -5))"
+                          @mouseup="stopHoldIncrement"
+                          @mouseleave="stopHoldIncrement"
+                          class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                          :disabled="verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) <= 0"
+                          :class="{ 'opacity-50 cursor-not-allowed': verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) <= 0 }"
+                        >
+                          −
+                        </button>
+                        <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                          {{ hasFollowingStaff(index) ? `${getStaffGapOverride(index)}px` : 'n/a' }}
+                        </div>
+                        <button
+                          type="button"
+                          @mousedown="startHoldIncrement(() => adjustStaffGapOverride(index, 5))"
+                          @mouseup="stopHoldIncrement"
+                          @mouseleave="stopHoldIncrement"
+                          class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                          :disabled="verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) >= 200"
+                          :class="{ 'opacity-50 cursor-not-allowed': verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) >= 200 }"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -842,114 +1043,811 @@
 
         </div>
       </div>
+      <div v-else-if="sidebarMode === 'marginalia'" class="p-6">
+        <div class="flex flex-col gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-gray-800">Marginalia</h2>
+            <p class="mt-1 text-xs text-gray-500">
+              Empty fields stay hidden. Marginalia is rendered only on the first page and pushes the first systems down.
+            </p>
+          </div>
+
+          <div
+            v-for="field in marginaliaFieldOptions"
+            :key="field.key"
+            class="rounded border border-gray-200 bg-white p-3"
+          >
+            <div class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">{{ field.label }}</div>
+            <input
+              v-model="marginalia[field.key].content"
+              type="text"
+              :placeholder="field.placeholder"
+              class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+            >
+            <div class="mt-3 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-600 w-1/3">Font family</span>
+                <select
+                  v-model="marginalia[field.key].fontFamily"
+                  class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                  <option v-for="opt in fontFamilyOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+              <div v-if="MARGINALIA_FIELD_SPECS[field.key].prefix" class="rounded border border-dashed border-gray-200 p-2">
+                <div class="mb-2 text-[11px] font-medium uppercase tracking-wide text-gray-500">Prefix</div>
+                <input
+                  v-model="marginalia[field.key].prefixText"
+                  type="text"
+                  :placeholder="`${MARGINALIA_FIELD_SPECS[field.key].prefix}:`"
+                  class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                <div class="mt-2 flex flex-col gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 w-1/3">Font family</span>
+                    <select
+                      v-model="marginalia[field.key].prefixFontFamily"
+                      class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option v-for="opt in fontFamilyOptions" :key="opt.value" :value="opt.value">
+                        {{ opt.label }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-gray-600">Text size</span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => adjustMarginaliaPrefixFontSize(field.key, -1))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                        :disabled="marginalia[field.key].prefixFontSize <= 10"
+                        :class="{ 'opacity-50 cursor-not-allowed': marginalia[field.key].prefixFontSize <= 10 }"
+                      >
+                        −
+                      </button>
+                      <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                        {{ marginalia[field.key].prefixFontSize }}px
+                      </div>
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => adjustMarginaliaPrefixFontSize(field.key, 1))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                        :disabled="marginalia[field.key].prefixFontSize >= 72"
+                        :class="{ 'opacity-50 cursor-not-allowed': marginalia[field.key].prefixFontSize >= 72 }"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-gray-600">Move left/right</span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'prefixX', -5))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      >
+                        −
+                      </button>
+                      <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                        {{ formatMarginaliaOffset(marginalia[field.key].prefixX) }}
+                      </div>
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'prefixX', 5))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-gray-600">Move up/down</span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'prefixY', -5))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      >
+                        −
+                      </button>
+                      <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                        {{ formatMarginaliaOffset(marginalia[field.key].prefixY) }}
+                      </div>
+                      <button
+                        type="button"
+                        @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'prefixY', 5))"
+                        @mouseup="stopHoldIncrement"
+                        @mouseleave="stopHoldIncrement"
+                        class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-gray-600">Text size</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => adjustMarginaliaFontSize(field.key, -1))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="marginalia[field.key].fontSize <= 10"
+                    :class="{ 'opacity-50 cursor-not-allowed': marginalia[field.key].fontSize <= 10 }"
+                  >
+                    −
+                  </button>
+                  <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                    {{ marginalia[field.key].fontSize }}px
+                  </div>
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => adjustMarginaliaFontSize(field.key, 1))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="marginalia[field.key].fontSize >= 72"
+                    :class="{ 'opacity-50 cursor-not-allowed': marginalia[field.key].fontSize >= 72 }"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div v-if="field.key === 'title' || field.key === 'subtitle'" class="flex items-center gap-2">
+                <span class="text-xs text-gray-600 w-1/3">Alignment</span>
+                <select
+                  v-model="marginalia[field.key].align"
+                  class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                  <option
+                    v-for="option in MARGINALIA_ALIGNMENT_OPTIONS"
+                    :key="option.value"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-gray-600">Move left/right</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'x', -5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  >
+                    −
+                  </button>
+                  <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                    {{ formatMarginaliaOffset(marginalia[field.key].x) }}
+                  </div>
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'x', 5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-gray-600">Move up/down</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'y', -5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  >
+                    −
+                  </button>
+                  <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
+                    {{ formatMarginaliaOffset(marginalia[field.key].y) }}
+                  </div>
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => adjustMarginaliaOffset(field.key, 'y', 5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded border border-gray-200 bg-white p-3 flex flex-col gap-2">
+            <button
+              type="button"
+              @click="showMarginaliaFrameBorder = !showMarginaliaFrameBorder"
+              class="flex items-center justify-between"
+            >
+              <span class="text-xs text-gray-600">Show marginalia frame border</span>
+              <span
+                :class="[
+                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                  showMarginaliaFrameBorder ? 'bg-blue-600' : 'bg-gray-300'
+                ]"
+              >
+                <span
+                  :class="[
+                    'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                    showMarginaliaFrameBorder ? 'translate-x-5' : 'translate-x-1'
+                  ]"
+                ></span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              @click="showSystemFrameBorders = !showSystemFrameBorders"
+              class="flex items-center justify-between"
+            >
+              <span class="text-xs text-gray-600">Show system borders</span>
+              <span
+                :class="[
+                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                  showSystemFrameBorders ? 'bg-blue-600' : 'bg-gray-300'
+                ]"
+              >
+                <span
+                  :class="[
+                    'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                    showSystemFrameBorders ? 'translate-x-5' : 'translate-x-1'
+                  ]"
+                ></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div v-else-if="sidebarMode === 'presets'" class="p-6">
+        <div class="flex flex-col gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-gray-800">Presets</h2>
+            <p class="mt-1 text-xs text-gray-500">Built-in templates and your saved presets.</p>
+          </div>
+
+          <p v-if="presetsError" class="text-xs text-red-600">{{ presetsError }}</p>
+          <div class="flex flex-col gap-4">
+            <div>
+              <div class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Examples</div>
+              <div class="flex flex-col gap-2">
+                <button
+                  v-for="preset in builtInPresets"
+                  :key="preset.id"
+                  type="button"
+                  @click="activatePreset(preset)"
+                  :class="[
+                    'rounded border px-3 py-2 text-left transition-colors',
+                    activePresetId === preset.id
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40'
+                  ]"
+                >
+                  <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
+                  <div class="mt-1 text-xs text-gray-500">
+                    Built-in example
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Saved</div>
+              <p v-if="presetsLoading" class="text-xs text-gray-500">Loading presets…</p>
+              <p v-else-if="savedPresets.length === 0" class="text-xs text-gray-500">
+                No saved presets yet.
+              </p>
+              <div v-else class="flex flex-col gap-2">
+                <button
+                  v-for="preset in savedPresets"
+                  :key="preset.id"
+                  type="button"
+                  @click="activatePreset(preset)"
+                  :class="[
+                    'rounded border px-3 py-2 text-left transition-colors',
+                    activePresetId === preset.id
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40'
+                  ]"
+                >
+                  <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
+                  <div class="mt-1 text-xs text-gray-500">
+                    Saved {{ formatPresetTimestamp(preset.updatedAt) }}
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </BaseSidebar>
 
     <!-- Main Content Area -->
-    <main class="flex-1 transition-all duration-300" :style="{ marginRight: drawerOpen ? '400px' : '0' }">
+    <main class="flex min-h-screen min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300" :style="{ paddingRight: drawerOpen ? '400px' : '0' }">
       <!-- Toggle Buttons (Top Right) - positioned relative to drawer -->
       <div
-        class="fixed top-4 z-30 flex items-center gap-2 print-hidden transition-all duration-300"
-        :style="{ right: drawerOpen ? '416px' : '16px' }"
+        class="fixed top-3 z-30 flex items-center gap-1.5 print-hidden transition-all duration-300"
+        :style="{ right: drawerOpen ? '412px' : '12px' }"
       >
         <!-- Debug Toggle -->
         <button
           type="button"
           @click="showDebugOverlay = !showDebugOverlay"
           :class="[
-            'flex h-10 w-10 items-center justify-center rounded-md shadow-lg transition-colors focus:outline-none focus:ring-2',
+            'flex h-9 w-9 items-center justify-center rounded-md shadow-lg transition-colors focus:outline-none focus:ring-2',
             showDebugOverlay ? 'bg-orange-500 text-white focus:ring-orange-400' : 'bg-white text-gray-700 border border-gray-300 focus:ring-gray-400'
           ]"
           aria-label="Toggle debug overlay"
         >
           <!-- Bug Icon -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V5m0 14c-3.866 0-7-1.343-7-3V8c0-1.657 3.134-3 7-3s7 1.343 7 3v8c0 1.657-3.134 3-7 3zM5 8h14M5 12h14M5 16h14M9 5V3m6 2V3" />
           </svg>
+        </button>
+        <!-- Save Button -->
+        <button
+          type="button"
+          @click="openSavePresetDialog"
+          class="flex h-9 items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 shadow-lg transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Save</span>
         </button>
         <!-- Print Button -->
         <button
           @click="printPage"
-          class="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          class="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           aria-label="Print"
         >
           <!-- Printer Icon -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
         </button>
-        <!-- Drawer Toggle -->
         <button
           @click="drawerOpen = !drawerOpen"
-          class="flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="flex h-9 w-9 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'"
         >
-          <!-- Close Icon (X) -->
-          <svg v-if="drawerOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg v-if="drawerOpen" class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
-          <!-- Hamburger Icon -->
-          <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg v-else class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
       </div>
 
       <!-- Header -->
-      <header class="px-6 py-8 md:px-10 print-hidden">
-        <h1 class="text-3xl font-bold text-gray-800">
+      <header class="mb-1 pl-3 pr-6 pt-3 pb-4 print-hidden">
+        <h1 class="text-[1.55rem] font-bold leading-none text-gray-800">
           Staff paper creator
-          <span class="ml-2 text-sm font-normal text-gray-500">v{{ version }}</span>
+          <span class="ml-2 text-xs font-normal leading-none text-gray-500">v{{ version }}</span>
         </h1>
-        <p class="mt-2 text-gray-600">Configure printable staff paper tailored to your needs.</p>
       </header>
 
       <!-- Canvas Section -->
-      <section class="px-6 md:px-10">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600 print-hidden">
-        <span>Paper: {{ selectedPaperSize }} ({{ displayPaperSize }})</span>
-        <span>Staves: {{ staffCountText }}</span>
+      <section class="flex min-h-0 min-w-0 flex-1 flex-col px-3 pr-4">
+      <div class="mb-3 -mt-1 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600 print-hidden">
+        <div class="flex flex-wrap items-center gap-3">
+          <span>Paper: {{ selectedPaperSize }} ({{ displayPaperSize }})</span>
+          <span>Staves: {{ staffCountText }}</span>
+        </div>
+        <div class="ml-auto flex items-center gap-1.5">
+          <div class="flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 shadow-sm">
+            <input
+              v-model.number="zoomPercent"
+              type="range"
+              min="10"
+              max="1000"
+              step="10"
+              aria-label="Canvas zoom"
+              class="h-2 w-28 cursor-pointer accent-blue-600"
+            />
+            <span class="w-11 text-right text-[11px] font-semibold text-gray-700">{{ zoomPercent }}%</span>
+          </div>
+          <button
+            v-for="option in zoomOptions"
+            :key="option"
+            type="button"
+            @click="setCanvasZoom(option)"
+            :aria-label="`Set zoom to ${option}%`"
+            :class="[
+              'flex h-7 items-center justify-center rounded-md border px-2 text-[10px] font-semibold shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500',
+              zoomPercent === option
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+            ]"
+          >
+            {{ option }}%
+          </button>
+        </div>
       </div>
-      <div id="staff-container" class="flex justify-center overflow-x-auto">
-        <div
-          ref="containerRef"
-          id="canvas-container"
-          class="inline-block border-2 border-gray-200 bg-white p-4"
-          :style="{
-            maxHeight: `calc(100vh - ${HEADER_OFFSET}px)`,
-            overflowY: 'hidden'
-          }"
-        >
-          <canvas
-            id="staff-canvas"
-            ref="canvasRef"
+      <div
+        id="staff-container"
+        class="flex min-h-0 flex-1 min-w-0 w-full items-start justify-center overflow-x-auto overflow-y-hidden"
+        @wheel.prevent="handleCanvasWheel"
+      >
+        <div class="min-h-0 min-w-0 w-full max-w-full">
+            <div
+              ref="containerRef"
+              id="canvas-container"
+              class="h-full min-h-0 min-w-0 overflow-x-auto overflow-y-hidden p-4 box-border"
             :style="{
-              width: canvasDisplayWidth + 'px',
-              height: canvasDisplayHeight + 'px'
+              width: canvasViewportWidth + 'px',
+              maxWidth: '100%',
+              height: '100%',
+              overflowY: 'hidden'
             }"
-          ></canvas>
+          >
+            <div class="flex min-w-fit justify-center gap-6 print:block">
+              <div
+                v-for="page in pageRenderPlans"
+                :key="page.pageIndex"
+                class="staff-page-wrapper flex flex-col items-center gap-2"
+              >
+                <div
+                  v-if="pageRenderPlans.length > 1"
+                  class="print-hidden text-xs font-medium uppercase tracking-wide text-gray-500"
+                >
+                  Page {{ page.pageIndex + 1 }}
+                </div>
+                <canvas
+                  :ref="(element) => setCanvasRef(element, page.pageIndex)"
+                  class="staff-page-canvas border-2 border-gray-200 shadow-lg"
+                  :style="{
+                    backgroundColor: '#ffffff',
+                    width: canvasDisplayWidth + 'px',
+                    height: canvasDisplayHeight + 'px'
+                  }"
+                ></canvas>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
     </main>
+
+    <SavePresetDialog
+      :is-open="isSavePresetDialogOpen"
+      :is-saving="isSavingPreset"
+      :default-name="defaultPresetName"
+      :error-message="savePresetError"
+      @close="closeSavePresetDialog"
+      @save="saveCurrentPreset"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
-import { Renderer, Stave, Barline, StaveModifier, StaveConnector } from 'vexflow'
+import { computed, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from 'vue'
+import { Renderer, Stave, Barline, StaveConnector } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
 import { useAppMode } from './composables/useAppMode.js'
 import { useHitDetection, ELEMENT_TYPES, clearRegistry, registerElement } from './composables/useHitDetection.js'
 import { useCanvasEvents } from './composables/useCanvasEvents.js'
+import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
+import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
+import { listStaffPaperPresets, saveStaffPaperPreset } from './utils/presetStorage.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import BracketsSidebar from './components/BracketsSidebar.vue'
+import SavePresetDialog from './components/SavePresetDialog.vue'
 import packageJson from '../package.json'
 
 const version = packageJson.version
 const DPI = 150
+const MARGINALIA_FRAME_GAP = 24
+const MARGINALIA_BORDER_COLOR = '#666666'
+const MARGINALIA_FIELD_SPECS = Object.freeze({
+  title: {
+    label: 'Title',
+    placeholder: 'Title',
+    defaultAlign: 'left',
+    defaultFontFamily: 'Georgia, serif',
+    defaultFontSize: 28,
+    fontWeight: '700',
+    fontStyle: 'normal',
+    gapAfter: 4,
+  },
+  subtitle: {
+    label: 'Subtitle',
+    placeholder: 'Subtitle',
+    defaultAlign: 'left',
+    defaultFontFamily: 'Georgia, serif',
+    defaultFontSize: 16,
+    fontWeight: 'normal',
+    fontStyle: 'italic',
+    gapAfter: 18,
+  },
+  lyricist: {
+    label: 'Lyricist',
+    placeholder: 'lyricist: name',
+    defaultAlign: 'left',
+    defaultFontFamily: 'Georgia, serif',
+    defaultFontSize: 14,
+    fontWeight: 'normal',
+    fontStyle: 'normal',
+    gapAfter: 0,
+    prefix: 'lyricist',
+  },
+  composer: {
+    label: 'Composer',
+    placeholder: 'composer: name',
+    defaultAlign: 'right',
+    defaultFontFamily: 'Georgia, serif',
+    defaultFontSize: 14,
+    fontWeight: 'normal',
+    fontStyle: 'normal',
+    gapAfter: 8,
+    prefix: 'composer',
+  },
+  arranger: {
+    label: 'Arranger',
+    placeholder: 'arranger: name',
+    defaultAlign: 'right',
+    defaultFontFamily: 'Georgia, serif',
+    defaultFontSize: 14,
+    fontWeight: 'normal',
+    fontStyle: 'normal',
+    gapAfter: 0,
+    prefix: 'arranger',
+  },
+})
+const MARGINALIA_RIGHT_ORDER = Object.freeze(['composer', 'arranger'])
+const marginaliaFieldOptions = Object.freeze(
+  Object.entries(MARGINALIA_FIELD_SPECS).map(([key, spec]) => ({
+    key,
+    label: spec.label,
+    placeholder: spec.placeholder,
+  }))
+)
+
+const MARGINALIA_ALIGNMENT_OPTIONS = Object.freeze([
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Center' },
+  { value: 'right', label: 'Right' },
+])
+
+const createMarginaliaField = (fieldKey, content = '') => {
+  const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+
+  return {
+    content,
+    x: 0,
+    y: 0,
+    fontFamily: spec.defaultFontFamily,
+    fontSize: spec.defaultFontSize,
+    align: spec.defaultAlign,
+    prefixText: spec.prefix || '',
+    prefixX: 0,
+    prefixY: 0,
+    prefixFontFamily: spec.defaultFontFamily,
+    prefixFontSize: spec.defaultFontSize,
+  }
+}
+
+const createMarginaliaState = (input = {}) => ({
+  title: {
+    ...createMarginaliaField('title'),
+    ...(input.title || {}),
+  },
+  subtitle: {
+    ...createMarginaliaField('subtitle'),
+    ...(input.subtitle || {}),
+  },
+  lyricist: {
+    ...createMarginaliaField('lyricist'),
+    ...(input.lyricist || {}),
+  },
+  composer: {
+    ...createMarginaliaField('composer'),
+    ...(input.composer || {}),
+  },
+  arranger: {
+    ...createMarginaliaField('arranger'),
+    ...(input.arranger || {}),
+  },
+})
 
 // Layout constants
 const HEADER_OFFSET = 180 // pixels for header + info bar + padding
+const BRACKET_STAFF_GAP_SPATIUM = 0.5
+const BRACKET_EXTRA_LEFT_PX = 1
+const NAME_TO_CONNECTOR_SPATIUM = 2
+const HANDLE_RADIUS = 8
+
+const drawAlignedBracket = (ctx, x, topY, bottomY, options = {}) => {
+  const {
+    color = '#000000',
+    lineWidth = 4,
+    hookWidth = 10,
+    hookDepth = 8,
+    hookVerticalOffset = 3,
+    dashed = false
+  } = options
+
+  const topHookY = topY - hookVerticalOffset
+  const bottomHookY = bottomY + hookVerticalOffset
+
+  ctx.save()
+  ctx.strokeStyle = color
+  ctx.lineWidth = lineWidth
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  if (dashed) {
+    ctx.setLineDash([8, 4])
+  }
+
+  ctx.beginPath()
+  ctx.moveTo(x, topY)
+  ctx.lineTo(x, bottomY)
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.moveTo(x, topHookY)
+  ctx.quadraticCurveTo(x + hookWidth * 0.35, topHookY, x + hookWidth, topHookY - hookDepth)
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.moveTo(x, bottomHookY)
+  ctx.quadraticCurveTo(x + hookWidth * 0.35, bottomHookY, x + hookWidth, bottomHookY + hookDepth)
+  ctx.stroke()
+
+  ctx.restore()
+}
+
+const ACCOLADE_CONNECTOR_TYPES = new Set(['BRACKET', 'BRACE'])
+
+const drawContinuousGroupBarlines = (ctx, x, intervals) => {
+  if (intervals.length === 0) return
+
+  const sorted = [...intervals].sort((a, b) => a.top - b.top)
+  const merged = []
+
+  for (const interval of sorted) {
+    const last = merged[merged.length - 1]
+    if (!last || interval.top > last.bottom) {
+      merged.push({ ...interval })
+      continue
+    }
+
+    last.bottom = Math.max(last.bottom, interval.bottom)
+  }
+
+  ctx.save()
+  ctx.strokeStyle = '#000000'
+  ctx.lineWidth = 1.5
+  ctx.lineCap = 'butt'
+
+  for (const interval of merged) {
+    ctx.beginPath()
+    ctx.moveTo(x, interval.top)
+    ctx.lineTo(x, interval.bottom)
+    ctx.stroke()
+  }
+
+  ctx.restore()
+}
+
+const getFullScoreInterval = (staffPositions = []) => {
+  const topPos = staffPositions[0]
+  const bottomPos = staffPositions[staffPositions.length - 1]
+
+  if (!topPos || !bottomPos) return null
+
+  return {
+    top: topPos.staveTop,
+    bottom: bottomPos.staveBottom,
+  }
+}
+
+const getAccoladeIntervals = (systemGroups = [], staffPositions = []) =>
+  systemGroups
+    .filter(group => ACCOLADE_CONNECTOR_TYPES.has(group.connectorType))
+    .map(group => {
+      const topPos = staffPositions[group.startStaffIndex]
+      const bottomPos = staffPositions[group.endStaffIndex]
+
+      if (!topPos || !bottomPos) return null
+
+      return {
+        top: topPos.staveTop,
+        bottom: bottomPos.staveBottom,
+      }
+    })
+    .filter(Boolean)
+
+const getConnectorGapPx = () => spatiumValue.value * BRACKET_STAFF_GAP_SPATIUM
+
+const getPrimaryNameGapPx = () => Math.max(1, nameDistanceSpatium.value) * spatiumValue.value
+
+const getRepeatedSystemDisplayMode = () => 'abbreviated'
+
+const getSystemNameDisplayMode = (systemIndex, primaryDisplayMode = nameDisplayMode.value) => {
+  if (systemIndex > 0) return getRepeatedSystemDisplayMode()
+  return primaryDisplayMode
+}
+
+const getStaffDisplayName = (staff, displayMode) => {
+  if (!staff) return ''
+  if (displayMode === 'abbreviated') {
+    return staff.abbreviation || generateAbbreviation(staff.fullName)
+  }
+
+  return staff.fullName
+}
+
+const getSystemNameGapPx = (systemIndex, displayMode) => {
+  if (systemIndex > 0 && displayMode === 'abbreviated') {
+    return Math.max(0.5, repeatedNameDistanceSpatium.value) * spatiumValue.value
+  }
+
+  return getPrimaryNameGapPx()
+}
+
+const getConnectorLineX = (staffLeftX, xOffset = 0) => {
+  return staffLeftX - getConnectorGapPx() - BRACKET_EXTRA_LEFT_PX - xOffset
+}
+
+const getContinuousLeftBarlineX = staffLeftX => {
+  return staffLeftX
+}
+
+const getLeftmostConnectorOffsetPx = (systemGroups = systems.value.flatMap(system => system.groups || [])) => {
+  let maxOffset = 0
+
+  for (const group of systemGroups) {
+    if (group.connectorType === 'NONE') continue
+    maxOffset = Math.max(maxOffset, getConnectorGapPx() + (group.xOffset || 0))
+  }
+
+  return maxOffset
+}
+
+const getSystemLabelAnchorX = (staffLeftX, systemGroups) => {
+  if (!systemGroups || systemGroups.length === 0) {
+    return staffLeftX
+  }
+
+  let leftmostX = staffLeftX
+
+  for (const group of systemGroups) {
+    if (group.connectorType === 'NONE') continue
+    leftmostX = Math.min(leftmostX, getConnectorLineX(staffLeftX, group.xOffset || 0))
+  }
+
+  return leftmostX
+}
 
 // VexFlow renderer instance for proper cleanup
 let vexflowRenderer = null
@@ -994,87 +1892,38 @@ const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
 const selectedStaffOption = ref(String(staffPresetOptions[0]))
 const customStaffCountInput = ref('')
-const showBarlines = ref(false)
+const RIGHT_BARLINE_SPAN_MODES = Object.freeze({
+  GROUPS_ONLY: 'groups-only',
+  FULL_SCORE: 'full-score',
+})
+const showLeftBarline = ref(false)
+const showRightBarline = ref(false)
+const rightBarlineSpanMode = ref(RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY)
 const verticalAlignment = ref('top') // 'spread' or 'top'
 const interStaveSpacing = ref(0) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
+const customStaffGaps = ref([])
+const savedCustomStaffGapsBeforeSpread = ref([])
 const showDebugOverlay = ref(false) // Debug visualization toggle
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
 const spaceAboveStaffLn = ref(4) // VexFlow default: 4 line-units of "headroom" above the top staff line (for ledger lines, stems, etc.)
 const spaceBelowStaffLn = ref(4) // VexFlow default: 4 line-units of space below the bottom staff line (for ledger lines, lyrics, etc.)
-const marginTop = ref(50)
-const marginRight = ref(50)
-const marginBottom = ref(50)
-const marginLeft = ref(50)
+const marginTop = ref(80)
+const marginRight = ref(80)
+const marginBottom = ref(80)
+const marginLeft = ref(80)
 
-const canvasRef = ref(null)
+const canvasRefs = ref([])
 const containerRef = ref(null)
 
 // Container sizing state
 const canvasDisplayWidth = ref(0)
 const canvasDisplayHeight = ref(0)
+const canvasViewportWidth = ref(0)
+const canvasRef = computed(() => canvasRefs.value[0] ?? null)
 
 // ============================================================================
 // INSTRUMENT NAMES FEATURE
 // ============================================================================
-
-// Common instrument presets with full names and abbreviations
-const INSTRUMENT_PRESETS = Object.freeze([
-  { fullName: '', abbreviation: '' }, // Empty option
-  // Strings
-  { fullName: 'Violin I', abbreviation: 'Vl. I' },
-  { fullName: 'Violin II', abbreviation: 'Vl. II' },
-  { fullName: 'Viola', abbreviation: 'Vla.' },
-  { fullName: 'Violoncello', abbreviation: 'Vc.' },
-  { fullName: 'Contrabass', abbreviation: 'Cb.' },
-  { fullName: 'Double Bass', abbreviation: 'D.B.' },
-  // Woodwinds
-  { fullName: 'Flute', abbreviation: 'Fl.' },
-  { fullName: 'Piccolo', abbreviation: 'Picc.' },
-  { fullName: 'Oboe', abbreviation: 'Ob.' },
-  { fullName: 'English Horn', abbreviation: 'E.H.' },
-  { fullName: 'Clarinet in Bb', abbreviation: 'Cl.' },
-  { fullName: 'Clarinet in A', abbreviation: 'Cl. (A)' },
-  { fullName: 'Bass Clarinet', abbreviation: 'B. Cl.' },
-  { fullName: 'Bassoon', abbreviation: 'Bsn.' },
-  { fullName: 'Contrabassoon', abbreviation: 'C. Bsn.' },
-  // Brass
-  { fullName: 'Horn in F', abbreviation: 'Hn.' },
-  { fullName: 'Trumpet in Bb', abbreviation: 'Tpt.' },
-  { fullName: 'Trumpet in C', abbreviation: 'Tpt. (C)' },
-  { fullName: 'Trombone', abbreviation: 'Tbn.' },
-  { fullName: 'Bass Trombone', abbreviation: 'B. Tbn.' },
-  { fullName: 'Tuba', abbreviation: 'Tba.' },
-  // Percussion
-  { fullName: 'Timpani', abbreviation: 'Timp.' },
-  { fullName: 'Percussion', abbreviation: 'Perc.' },
-  { fullName: 'Snare Drum', abbreviation: 'S.D.' },
-  { fullName: 'Bass Drum', abbreviation: 'B.D.' },
-  { fullName: 'Cymbals', abbreviation: 'Cym.' },
-  { fullName: 'Triangle', abbreviation: 'Tri.' },
-  { fullName: 'Glockenspiel', abbreviation: 'Glock.' },
-  { fullName: 'Xylophone', abbreviation: 'Xyl.' },
-  { fullName: 'Vibraphone', abbreviation: 'Vib.' },
-  { fullName: 'Marimba', abbreviation: 'Mar.' },
-  // Keyboard
-  { fullName: 'Piano', abbreviation: 'Pno.' },
-  { fullName: 'Celesta', abbreviation: 'Cel.' },
-  { fullName: 'Harpsichord', abbreviation: 'Hpsd.' },
-  { fullName: 'Organ', abbreviation: 'Org.' },
-  { fullName: 'Harp', abbreviation: 'Hp.' },
-  // Voice
-  { fullName: 'Soprano', abbreviation: 'S.' },
-  { fullName: 'Alto', abbreviation: 'A.' },
-  { fullName: 'Tenor', abbreviation: 'T.' },
-  { fullName: 'Baritone', abbreviation: 'Bar.' },
-  { fullName: 'Bass', abbreviation: 'B.' },
-  { fullName: 'Choir', abbreviation: 'Ch.' },
-  // Guitar/Other
-  { fullName: 'Guitar', abbreviation: 'Gtr.' },
-  { fullName: 'Electric Guitar', abbreviation: 'E. Gtr.' },
-  { fullName: 'Bass Guitar', abbreviation: 'B. Gtr.' },
-  { fullName: 'Accordion', abbreviation: 'Acc.' },
-  { fullName: 'Recorder', abbreviation: 'Rec.' },
-])
 
 /**
  * Auto-generate abbreviation from full instrument name
@@ -1084,9 +1933,7 @@ const generateAbbreviation = (fullName) => {
   if (!fullName || fullName.trim() === '') return ''
   
   // Check if there's a preset match first
-  const preset = INSTRUMENT_PRESETS.find(p => 
-    p.fullName.toLowerCase() === fullName.toLowerCase()
-  )
+  const preset = findInstrumentPresetByName(fullName)
   if (preset) return preset.abbreviation
   
   // Otherwise, generate abbreviation using common patterns
@@ -1127,12 +1974,21 @@ const staves = ref([])
 const showInstrumentNames = ref(false)
 const nameDisplayMode = ref('full') // 'full' | 'abbreviated' | 'auto'
 const autoIndentForNames = ref(true)
+const instrumentPresetQueries = ref({})
 const instrumentNamesAccordionOpen = ref(false) // Accordion state
 const formattingAccordionOpen = ref(false) // Nested accordion: Formatting
 const assignInstrumentsAccordionOpen = ref(false) // Nested accordion: Assign instruments to staves
 const pageSettingsAccordionOpen = ref(false) // Page Settings accordion - closed by default
 const stavesAccordionOpen = ref(false) // Staves accordion - closed by default
+const bracketsAccordionOpen = ref(false)
 const nameDistanceSpatium = ref(1.5) // Distance between name and staff in spatium units (min 1)
+const repeatedNameDistanceSpatium = ref(1)
+const abbreviateAfterFirstSystem = ref(false)
+const zoomPercent = ref(100)
+const zoomOptions = Object.freeze([50, 100, 200, 400])
+const marginalia = ref(createMarginaliaState())
+const showMarginaliaFrameBorder = ref(false)
+const showSystemFrameBorders = ref(false)
 
 // ============================================================================
 // STAFF GROUPING FEATURE
@@ -1183,13 +2039,19 @@ const handleDragEnd = (handle, position) => {
     spaceBelowStaffLn.value,
     interStaveSpacing.value
   )
+  const gapSequence = createStaffGapSequence(
+    staffCount,
+    config.staffGap,
+    customStaffGaps.value
+  )
   
   // Find nearest stave to the drag Y position
   let nearestIndex = 0
   let minDistance = Infinity
+  let currentY = config.marginTop + config.topSpacing
   
   for (let i = 0; i < staffCount; i++) {
-    const staveY = config.marginTop + config.topSpacing + i * (config.fullStaffHeight + config.staffGap)
+    const staveY = currentY
     const staveCenter = staveY + config.spaceAbovePx + config.staffHeight / 2
     const distance = Math.abs(position.y - staveCenter)
     
@@ -1197,6 +2059,8 @@ const handleDragEnd = (handle, position) => {
       minDistance = distance
       nearestIndex = i
     }
+
+    currentY += config.fullStaffHeight + (gapSequence[i] ?? 0)
   }
   
   // Update bracket based on which handle was dragged
@@ -1270,7 +2134,7 @@ watch(systemsPerPage, (newCount, oldCount) => {
       systems.value.push({
         id: `system-${Date.now()}-${i}`,
         measureRange: null,
-        groups: structuredClone(systems.value[0]?.groups || [])
+        groups: cloneValue(toRaw(systems.value[0]?.groups || []))
       })
     }
   } else if (newCount < oldCount) {
@@ -1292,6 +2156,13 @@ const currentBracketType = ref(null)
 // Handle bracket type changes from sidebar
 const handleBracketTypeChange = (type) => {
   currentBracketType.value = type
+
+  if (type && !isBracketsMode.value) {
+    enterBracketsMode()
+  } else if (!type && isBracketsMode.value) {
+    exitToConfigMode()
+  }
+
   setBracketType(type)
 }
 
@@ -1326,6 +2197,10 @@ const handleUpdateGroup = (updatedGroup) => {
   }
 }
 
+const handleUpdateGroupSpaceAfter = ({ staffIndex, value }) => {
+  setStaffGapOverride(staffIndex, value)
+}
+
 // Create a new bracket group from the preview data for the currently selected system
 const createBracketGroup = (startIndex, endIndex, connectorType) => {
   const group = {
@@ -1335,7 +2210,8 @@ const createBracketGroup = (startIndex, endIndex, connectorType) => {
     connectorType: connectorType || currentBracketType.value,
     name: '',
     showGroupName: false,
-    xOffset: 0  // Horizontal offset in pixels (0 = default position)
+    xOffset: 0,  // Horizontal offset in pixels (0 = default position)
+    spaceAfter: 0,
   }
   const currentGroups = systems.value[selectedSystemIndex.value]?.groups
   if (currentGroups) {
@@ -1363,24 +2239,15 @@ watch(snapshot, (newSnapshot) => {
   previouslySelectingEnd = currentlySelectingEnd
 })
 
-// Sidebar mode switching (for BaseSidebar ribbon)
-const sidebarModes = [
+const sidebarModes = Object.freeze([
   { id: 'config', label: 'Configuration' },
-  { id: 'brackets', label: 'Brackets' }
-]
-
-// Map internal mode to sidebar mode ID
-const sidebarMode = computed(() => {
-  return isBracketsMode.value ? 'brackets' : 'config'
-})
-
-// Handle mode change from ribbon
+  { id: 'marginalia', label: 'Marginalia' },
+  { id: 'presets', label: 'Presets' },
+])
+const sidebarMode = ref('config')
 const handleSidebarModeChange = (modeId) => {
-  if (modeId === 'brackets') {
-    enterBracketsMode()
-  } else {
-    exitToConfigMode()
-  }
+  if (!sidebarModes.some(mode => mode.id === modeId)) return
+  sidebarMode.value = modeId
 }
 
 // Global font settings for instrument names - FIRST LINE
@@ -1396,6 +2263,13 @@ const secondLineFontWeight = ref('normal') // 'normal' | 'bold'
 const secondLineFontStyle = ref('italic') // 'normal' | 'italic' - often italic for "in Bb"
 const useSecondLineInAbbr = ref(false) // Global: show second line in abbreviated mode
 const moveSecondLineToFirst = ref(false) // Global: append second line to first line in abbreviated mode
+const builtInPresets = BUILT_IN_PRESETS
+const savedPresets = ref([])
+const presetsLoading = ref(false)
+const presetsError = ref('')
+const activePresetId = ref(null)
+const activePresetSearchStaffId = ref(null)
+let presetSearchCloseTimeoutId = null
 
 // Font family options
 const fontFamilyOptions = Object.freeze([
@@ -1405,6 +2279,27 @@ const fontFamilyOptions = Object.freeze([
   { value: 'Georgia, serif', label: 'Georgia' },
   { value: 'Arial, sans-serif', label: 'Arial' },
   { value: 'Helvetica, sans-serif', label: 'Helvetica' },
+])
+
+const CLEF_OPTIONS = Object.freeze([
+  { value: '', label: 'None' },
+  { value: 'treble', label: 'Treble' },
+  { value: 'bass', label: 'Bass' },
+  { value: 'alto', label: 'Alto' },
+  { value: 'tenor', label: 'Tenor' },
+  { value: 'percussion', label: 'Percussion' },
+  { value: 'soprano', label: 'Soprano' },
+  { value: 'mezzo-soprano', label: 'Mezzo-soprano' },
+  { value: 'baritone-c', label: 'Baritone C' },
+  { value: 'baritone-f', label: 'Baritone F' },
+  { value: 'subbass', label: 'Subbass' },
+  { value: 'french', label: 'French violin' },
+])
+
+const CLEF_ANNOTATION_OPTIONS = Object.freeze([
+  { value: '', label: 'None' },
+  { value: '8va', label: '8va' },
+  { value: '8vb', label: '8vb' },
 ])
 
 /**
@@ -1418,17 +2313,328 @@ const createStaffDefinition = (index) => ({
   secondLine: '', // For long names like "Bassclarinet\nin Bb" - this holds "in Bb"
   abbreviation: '',
   secondLineAbbr: '', // Abbreviated version of second line (e.g., "Bb")
+  clef: '',
+  clefAnnotation: '',
+  timeSignature: '',
   showName: true,
 })
+
+const normalizeClef = (value = '') =>
+  CLEF_OPTIONS.some(option => option.value === value) ? value : ''
+
+const normalizeClefAnnotation = (value = '') =>
+  CLEF_ANNOTATION_OPTIONS.some(option => option.value === value) ? value : ''
+
+const normalizeTimeSignatureSpec = (value = '') => {
+  const raw = typeof value === 'string' ? value.trim() : ''
+  if (!raw) return ''
+
+  if (/^\d+\s*\/\s*\d+$/.test(raw)) {
+    return raw.replace(/\s+/g, '')
+  }
+
+  if (/^c$/i.test(raw) || /^common$/i.test(raw)) {
+    return 'C'
+  }
+
+  if (/^c\|$/i.test(raw) || /^cut$/i.test(raw) || /^cuttime$/i.test(raw) || /^allabreve$/i.test(raw)) {
+    return 'C|'
+  }
+
+  return ''
+}
+
+const normalizeStaffDefinition = (staff = {}, index = 0) => {
+  const base = createStaffDefinition(index)
+
+  return {
+    ...base,
+    ...staff,
+    clef: normalizeClef(staff?.clef),
+    clefAnnotation: normalizeClefAnnotation(staff?.clefAnnotation),
+    timeSignature: typeof staff?.timeSignature === 'string' ? staff.timeSignature : '',
+  }
+}
+
+const getFilteredInstrumentPresets = (staffId) => {
+  const query = instrumentPresetQueries.value[staffId] || ''
+  return INSTRUMENT_PRESETS.filter((preset) => matchesInstrumentQuery(preset, query))
+}
+
+const getInstrumentAutocompleteId = (staffId) => `instrument-preset-options-${staffId}`
+
+const setCanvasRef = (element, index) => {
+  if (element) {
+    canvasRefs.value[index] = element
+    return
+  }
+
+  if (index >= 0 && index < canvasRefs.value.length) {
+    canvasRefs.value[index] = null
+  }
+}
+
+const createStaffGapSequence = (count, baseGap, overrides = []) => {
+  const gaps = []
+
+  for (let index = 0; index < Math.max(0, count - 1); index += 1) {
+    const override = Number(overrides[index] ?? 0)
+    const resolvedGap = Number.isFinite(override) && override > 0
+      ? override
+      : baseGap
+
+    gaps.push(Math.max(0, resolvedGap))
+  }
+
+  return gaps
+}
+
+const buildZeroGapOverrides = (count) => Array(Math.max(0, count - 1)).fill(0)
+
+const normalizeGapOverrides = (count, overrides = []) =>
+  Array.from({ length: Math.max(0, count - 1) }, (_, index) => {
+    const value = Number(overrides[index] ?? 0)
+    return Number.isFinite(value) ? Math.max(0, value) : 0
+  })
+
+const hasFollowingStaff = (staffIndex) => staffIndex < (staffCount.value ?? 0) - 1
+
+const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight = 0) => {
+  const margins = getCurrentMargins()
+  const totalSystemSpacing = Math.max(0, systemsOnPage - 1) * systemSpacing.value
+  const slotUsableHeight = Math.max(
+    0,
+    dimensions.height - margins.top - margins.bottom - totalSystemSpacing - reservedTopHeight
+  )
+  const perSystemUsableHeight = systemsOnPage > 0 ? slotUsableHeight / systemsOnPage : 0
+  const virtualDimensions = {
+    width: dimensions.width,
+    height: perSystemUsableHeight + margins.top + margins.bottom,
+  }
+  const config = calculateStaffConfig(
+    virtualDimensions,
+    staffCount.value,
+    spatiumValue.value,
+    margins,
+    verticalAlignment.value,
+    spaceAboveStaffLn.value,
+    spaceBelowStaffLn.value,
+    interStaveSpacing.value
+  )
+  const gapSequence = createStaffGapSequence(
+    config.staffCount,
+    config.staffGap,
+    customStaffGaps.value
+  )
+  const systemHeight = config.fullStaffHeight * config.staffCount + gapSequence.reduce((sum, gap) => sum + gap, 0)
+
+  return {
+    config,
+    gapSequence,
+    systemHeight,
+    availableHeight: perSystemUsableHeight,
+    reservedTopHeight,
+    fits: systemHeight <= perSystemUsableHeight + 0.5,
+  }
+}
+
+const buildPageRenderPlans = () => {
+  const dimensions = paperDimensions.value
+  const requestedSystems = Math.max(1, Number(systemsPerPage.value) || 1)
+  const count = staffCount.value
+  const margins = getCurrentMargins()
+
+  if (!count || !dimensions?.width || !dimensions?.height) {
+    return []
+  }
+
+  const plans = []
+  let remainingSystems = requestedSystems
+  let nextSystemIndex = 0
+
+  while (remainingSystems > 0) {
+    let systemsOnPage = remainingSystems
+    const marginaliaLayout = plans.length === 0
+      ? calculateMarginaliaLayout(dimensions, margins)
+      : createEmptyMarginaliaLayout(dimensions, margins)
+    let pageLayout = calculateSystemRenderPlan(
+      dimensions,
+      systemsOnPage,
+      marginaliaLayout.reservedTopHeight
+    )
+
+    while (systemsOnPage > 1 && !pageLayout.fits) {
+      systemsOnPage -= 1
+      pageLayout = calculateSystemRenderPlan(
+        dimensions,
+        systemsOnPage,
+        marginaliaLayout.reservedTopHeight
+      )
+    }
+
+    plans.push({
+      pageIndex: plans.length,
+      startSystemIndex: nextSystemIndex,
+      systemCount: systemsOnPage,
+      layout: pageLayout,
+      marginaliaLayout,
+    })
+
+    remainingSystems -= systemsOnPage
+    nextSystemIndex += systemsOnPage
+  }
+
+  return plans
+}
+
+const pageRenderPlans = computed(() => buildPageRenderPlans())
+
+const getStaffGapOverride = (staffIndex) => {
+  if (!hasFollowingStaff(staffIndex)) return 0
+
+  const value = Number(customStaffGaps.value[staffIndex] ?? 0)
+  return Number.isFinite(value) ? Math.max(0, value) : 0
+}
+
+const syncGroupSpaceAfterFromStaffGap = (staffIndex, value) => {
+  const nextValue = Math.max(0, value)
+
+  systems.value = systems.value.map(system => ({
+    ...system,
+    groups: (system.groups || []).map(group =>
+      group.endStaffIndex === staffIndex
+        ? { ...group, spaceAfter: nextValue }
+        : group
+    ),
+  }))
+}
+
+const setStaffGapOverride = (staffIndex, nextValue) => {
+  if (!hasFollowingStaff(staffIndex)) return
+
+  const clampedValue = Math.max(0, Math.min(200, nextValue))
+  const nextOverrides = [...customStaffGaps.value]
+  nextOverrides[staffIndex] = clampedValue
+  customStaffGaps.value = nextOverrides
+
+  if (verticalAlignment.value !== 'spread') {
+    savedCustomStaffGapsBeforeSpread.value = [...normalizeGapOverrides(staffCount.value ?? 0, nextOverrides)]
+  }
+
+  syncGroupSpaceAfterFromStaffGap(staffIndex, clampedValue)
+}
+
+const adjustStaffGapOverride = (staffIndex, delta) => {
+  setStaffGapOverride(staffIndex, getStaffGapOverride(staffIndex) + delta)
+}
+
+const applyLegacyGroupGapOverrides = (overrides = [], systemDefinitions = [], count = 0) => {
+  const nextOverrides = normalizeGapOverrides(count, overrides)
+
+  for (const system of systemDefinitions) {
+    for (const group of system.groups || []) {
+      const gapIndex = Number(group?.endStaffIndex)
+      const legacyValue = Number(group?.spaceAfter ?? 0)
+
+      if (gapIndex >= 0 && gapIndex < nextOverrides.length && Number.isFinite(legacyValue)) {
+        nextOverrides[gapIndex] = Math.max(nextOverrides[gapIndex], Math.max(0, legacyValue))
+      }
+    }
+  }
+
+  return nextOverrides
+}
+
+const applyCustomSpacingOverrides = (overrides = [], { rememberForSpread = true } = {}) => {
+  const normalized = normalizeGapOverrides(staffCount.value ?? 0, overrides)
+  customStaffGaps.value = normalized
+
+  if (rememberForSpread) {
+    savedCustomStaffGapsBeforeSpread.value = [...normalized]
+  }
+
+  syncAllGroupSpaceAfterFromCustomStaffGaps()
+}
+
+const resetAllCustomSpacing = () => {
+  applyCustomSpacingOverrides(buildZeroGapOverrides(staffCount.value ?? 0))
+}
+
+const setSpreadSpacingEnabled = (enabled) => {
+  if (enabled) {
+    savedCustomStaffGapsBeforeSpread.value = normalizeGapOverrides(
+      staffCount.value ?? 0,
+      customStaffGaps.value
+    )
+    verticalAlignment.value = 'spread'
+    interStaveSpacing.value = -1
+    applyCustomSpacingOverrides(buildZeroGapOverrides(staffCount.value ?? 0), { rememberForSpread: false })
+    return
+  }
+
+  verticalAlignment.value = 'top'
+  applyCustomSpacingOverrides(savedCustomStaffGapsBeforeSpread.value, { rememberForSpread: false })
+}
+
+const syncAllGroupSpaceAfterFromCustomStaffGaps = () => {
+  systems.value = systems.value.map(system => ({
+    ...system,
+    groups: (system.groups || []).map(group => ({
+      ...group,
+      spaceAfter: getStaffGapOverride(group.endStaffIndex),
+    })),
+  }))
+}
+
+const openPresetSearch = (staffId) => {
+  if (presetSearchCloseTimeoutId) {
+    clearTimeout(presetSearchCloseTimeoutId)
+    presetSearchCloseTimeoutId = null
+  }
+  activePresetSearchStaffId.value = staffId
+}
+
+const closePresetSearchSoon = (staffId) => {
+  presetSearchCloseTimeoutId = setTimeout(() => {
+    if (activePresetSearchStaffId.value === staffId) {
+      activePresetSearchStaffId.value = null
+    }
+  }, 120)
+}
 
 /**
  * Apply a preset instrument to a staff
  */
 const applyPresetToStaff = (staffIndex, presetFullName) => {
-  const preset = INSTRUMENT_PRESETS.find(p => p.fullName === presetFullName)
+  const preset = findInstrumentPresetByName(presetFullName)
   if (preset && staves.value[staffIndex]) {
     staves.value[staffIndex].fullName = preset.fullName
     staves.value[staffIndex].abbreviation = preset.abbreviation
+    staves.value[staffIndex].clef = getDefaultClefForInstrument(preset.fullName)
+    staves.value[staffIndex].clefAnnotation = ''
+  }
+}
+
+const selectPresetForStaff = (staffIndex, staffId, preset) => {
+  applyPresetToStaff(staffIndex, preset.fullName)
+  instrumentPresetQueries.value[staffId] = preset.fullName
+  activePresetSearchStaffId.value = null
+}
+
+/**
+ * Sync abbreviation live when an autocomplete match is selected.
+ */
+const handleFullNameInput = (staffIndex) => {
+  const staff = staves.value[staffIndex]
+  if (!staff) return
+
+  const preset = findInstrumentPresetByName(staff.fullName)
+  if (preset) {
+    staff.abbreviation = preset.abbreviation
+    if (!staff.clef) {
+      staff.clef = getDefaultClefForInstrument(preset.fullName)
+      staff.clefAnnotation = ''
+    }
   }
 }
 
@@ -1438,7 +2644,12 @@ const applyPresetToStaff = (staffIndex, presetFullName) => {
 const updateAbbreviationFromFullName = (staffIndex) => {
   const staff = staves.value[staffIndex]
   if (staff) {
-    staff.abbreviation = generateAbbreviation(staff.fullName)
+    const preset = findInstrumentPresetByName(staff.fullName)
+    staff.abbreviation = preset ? preset.abbreviation : generateAbbreviation(staff.fullName)
+    if (!staff.clef && staff.fullName.trim() !== '') {
+      staff.clef = getDefaultClefForInstrument(staff.fullName)
+      staff.clefAnnotation = ''
+    }
   }
 }
 
@@ -1446,7 +2657,7 @@ const updateAbbreviationFromFullName = (staffIndex) => {
  * Calculate the width needed for the longest instrument name
  * Returns pixels needed for left margin when auto-indent is enabled
  */
-const calculateNameIndent = (ctx, displayMode) => {
+const calculateNameIndent = (ctx, displayMode, systemIndex = 0, systemGroups = []) => {
   if (!showInstrumentNames.value || !autoIndentForNames.value) return 0
   if (!ctx) return 0
   
@@ -1456,17 +2667,17 @@ const calculateNameIndent = (ctx, displayMode) => {
   
   let maxWidth = 0
   for (const staff of staves.value) {
-    const displayName = displayMode === 'abbreviated' 
-      ? staff.abbreviation 
-      : staff.fullName
+    const displayName = getStaffDisplayName(staff, displayMode)
     if (displayName) {
       const width = ctx.measureText(displayName).width
       maxWidth = Math.max(maxWidth, width)
     }
   }
   
-  // Add padding (10px between text and staff)
-  return maxWidth > 0 ? maxWidth + 15 : 0
+  const systemGap = getSystemNameGapPx(systemIndex, displayMode)
+  const leftOffset = Math.max(systemGap, getLeftmostConnectorOffsetPx(systemGroups) + systemGap)
+
+  return maxWidth > 0 ? maxWidth + leftOffset + 6 : 0
 }
 
 // Hold-to-increment functionality
@@ -1545,30 +2756,584 @@ const staffCountText = computed(() => {
   return `${staffCount.value} staves`
 })
 
+const isSavePresetDialogOpen = ref(false)
+const isSavingPreset = ref(false)
+const savePresetError = ref('')
+
+const defaultPresetName = computed(() => {
+  return `${selectedPaperSize.value} ${selectedOrientation.value} - ${staffCount.value ?? 'custom'} staves`
+})
+
+const openSavePresetDialog = () => {
+  savePresetError.value = ''
+  isSavePresetDialogOpen.value = true
+}
+
+const closeSavePresetDialog = () => {
+  if (isSavingPreset.value) return
+  isSavePresetDialogOpen.value = false
+  savePresetError.value = ''
+}
+
+const cloneValue = (value) => {
+  if (typeof structuredClone === 'function') {
+    return structuredClone(value)
+  }
+
+  return JSON.parse(JSON.stringify(value))
+}
+
+const normalizeMarginaliaData = (input = {}) => {
+  const source = input?.fields || input
+  const normalized = createMarginaliaState(source)
+
+  for (const fieldKey of Object.keys(normalized)) {
+    const field = normalized[fieldKey]
+    const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+    field.content = typeof field.content === 'string' ? field.content : ''
+    field.x = Number.isFinite(Number(field.x)) ? Number(field.x) : 0
+    field.y = Number.isFinite(Number(field.y)) ? Number(field.y) : 0
+    field.fontSize = Number.isFinite(Number(field.fontSize))
+      ? Math.max(10, Math.min(72, Number(field.fontSize)))
+      : spec.defaultFontSize
+    field.fontFamily = typeof field.fontFamily === 'string' && field.fontFamily.trim() !== ''
+      ? field.fontFamily
+      : spec.defaultFontFamily
+    field.align = MARGINALIA_ALIGNMENT_OPTIONS.some(option => option.value === field.align)
+      ? field.align
+      : spec.defaultAlign
+    field.prefixText = typeof field.prefixText === 'string' ? field.prefixText : (spec.prefix || '')
+    field.prefixX = Number.isFinite(Number(field.prefixX)) ? Number(field.prefixX) : 0
+    field.prefixY = Number.isFinite(Number(field.prefixY)) ? Number(field.prefixY) : 0
+    field.prefixFontSize = Number.isFinite(Number(field.prefixFontSize))
+      ? Math.max(10, Math.min(72, Number(field.prefixFontSize)))
+      : spec.defaultFontSize
+    field.prefixFontFamily = typeof field.prefixFontFamily === 'string' && field.prefixFontFamily.trim() !== ''
+      ? field.prefixFontFamily
+      : spec.defaultFontFamily
+  }
+
+  return normalized
+}
+
+const getMarginaliaContentText = (fieldState) => {
+  const rawContent = fieldState?.content
+  return typeof rawContent === 'string' ? rawContent.trim() : ''
+}
+
+const getMarginaliaPrefixText = (fieldState) => {
+  const rawPrefix = fieldState?.prefixText
+  return typeof rawPrefix === 'string' ? rawPrefix.trim() : ''
+}
+
+const formatMarginaliaOffset = (value) => {
+  const safeValue = Number.isFinite(Number(value)) ? Number(value) : 0
+  return `${safeValue > 0 ? '+' : ''}${safeValue}px`
+}
+
+const adjustMarginaliaOffset = (fieldKey, axis, delta) => {
+  const field = marginalia.value[fieldKey]
+  if (!field || !['x', 'y', 'prefixX', 'prefixY'].includes(axis)) return
+
+  const currentValue = Number.isFinite(Number(field[axis])) ? Number(field[axis]) : 0
+  field[axis] = Math.max(-300, Math.min(300, currentValue + delta))
+}
+
+const adjustMarginaliaFontSize = (fieldKey, delta) => {
+  const field = marginalia.value[fieldKey]
+  if (!field) return
+
+  const currentValue = Number.isFinite(Number(field.fontSize)) ? Number(field.fontSize) : MARGINALIA_FIELD_SPECS[fieldKey].defaultFontSize
+  field.fontSize = Math.max(10, Math.min(72, currentValue + delta))
+}
+
+const adjustMarginaliaPrefixFontSize = (fieldKey, delta) => {
+  const field = marginalia.value[fieldKey]
+  if (!field) return
+
+  const currentValue = Number.isFinite(Number(field.prefixFontSize))
+    ? Number(field.prefixFontSize)
+    : MARGINALIA_FIELD_SPECS[fieldKey].defaultFontSize
+  field.prefixFontSize = Math.max(10, Math.min(72, currentValue + delta))
+}
+
+const getMarginaliaFontString = (fieldKey, fieldState) => {
+  const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+  const fontSize = Number.isFinite(Number(fieldState?.fontSize))
+    ? Number(fieldState.fontSize)
+    : spec.defaultFontSize
+  const fontFamily = typeof fieldState?.fontFamily === 'string' && fieldState.fontFamily.trim() !== ''
+    ? fieldState.fontFamily
+    : spec.defaultFontFamily
+
+  return `${spec.fontStyle} ${spec.fontWeight} ${fontSize}px ${fontFamily}`
+}
+
+const getMarginaliaPrefixFontString = (fieldKey, fieldState) => {
+  const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+  const fontSize = Number.isFinite(Number(fieldState?.prefixFontSize))
+    ? Number(fieldState.prefixFontSize)
+    : spec.defaultFontSize
+  const fontFamily = typeof fieldState?.prefixFontFamily === 'string' && fieldState.prefixFontFamily.trim() !== ''
+    ? fieldState.prefixFontFamily
+    : spec.defaultFontFamily
+
+  return `${spec.fontStyle} ${spec.fontWeight} ${fontSize}px ${fontFamily}`
+}
+
+const getMarginaliaLineHeight = (fieldKey, fieldState) => {
+  const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+  const fontSize = Number.isFinite(Number(fieldState?.fontSize))
+    ? Number(fieldState.fontSize)
+    : spec.defaultFontSize
+
+  return Math.ceil(fontSize * 1.2)
+}
+
+const getMarginaliaPrefixLineHeight = (fieldKey, fieldState) => {
+  const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+  const fontSize = Number.isFinite(Number(fieldState?.prefixFontSize))
+    ? Number(fieldState.prefixFontSize)
+    : spec.defaultFontSize
+
+  return Math.ceil(fontSize * 1.2)
+}
+
+const getMarginaliaAnchorX = (dimensions, margins, fieldKey, fieldState) => {
+  const fallbackAlign = MARGINALIA_FIELD_SPECS[fieldKey].defaultAlign
+  const align = fieldKey === 'title' || fieldKey === 'subtitle'
+    ? (fieldState?.align || fallbackAlign)
+    : fallbackAlign
+
+  if (align === 'center') return dimensions.width / 2 + (fieldState?.x || 0)
+  if (align === 'right') return dimensions.width - margins.right + (fieldState?.x || 0)
+  return margins.left + (fieldState?.x || 0)
+}
+
+const measureMarginaliaTextWidth = (font, text) => {
+  if (!text) return 0
+
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      ctx.font = font
+      return ctx.measureText(text).width
+    }
+  }
+
+  return text.length * 8
+}
+
+const getCurrentMargins = () => ({
+  top: marginTop.value,
+  right: marginRight.value,
+  bottom: marginBottom.value,
+  left: marginLeft.value,
+})
+
+const createEmptyMarginaliaLayout = (dimensions, margins) => ({
+  hasVisibleContent: false,
+  items: [],
+  reservedTopHeight: 0,
+  frameRect: {
+    x: margins.left,
+    y: margins.top,
+    width: Math.max(0, dimensions.width - margins.left - margins.right),
+    height: 0,
+  },
+})
+
+const calculateMarginaliaLayout = (dimensions, margins) => {
+  const titleItems = []
+  let titleBlockY = margins.top
+
+  for (const fieldKey of ['title', 'subtitle']) {
+    const fieldState = marginalia.value[fieldKey]
+    const text = getMarginaliaContentText(fieldState)
+    if (!text) continue
+
+    const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+    const lineHeight = getMarginaliaLineHeight(fieldKey, fieldState)
+    titleItems.push({
+      key: fieldKey,
+      text,
+      x: getMarginaliaAnchorX(dimensions, margins, fieldKey, fieldState),
+      y: titleBlockY + fieldState.y,
+      align: fieldState.align || spec.defaultAlign,
+      font: getMarginaliaFontString(fieldKey, fieldState),
+      lineHeight,
+    })
+    titleBlockY += lineHeight + spec.gapAfter
+  }
+
+  const hasCredits = ['lyricist', 'composer', 'arranger'].some((fieldKey) => {
+    const fieldState = marginalia.value[fieldKey]
+    return Boolean(getMarginaliaContentText(fieldState))
+  })
+
+  const titleBlockBottom = titleItems.reduce(
+    (maxBottom, item) => Math.max(maxBottom, item.y + item.lineHeight),
+    margins.top
+  )
+  const creditStartY = hasCredits
+    ? titleBlockBottom + (titleItems.length > 0 ? 18 : 0)
+    : titleBlockBottom
+
+  const leftItems = []
+  const lyricistState = marginalia.value.lyricist
+  const lyricistText = getMarginaliaContentText(lyricistState)
+  if (lyricistText) {
+    const prefixText = getMarginaliaPrefixText(lyricistState)
+    const prefixFont = getMarginaliaPrefixFontString('lyricist', lyricistState)
+    const contentFont = getMarginaliaFontString('lyricist', lyricistState)
+    const prefixWidth = prefixText ? measureMarginaliaTextWidth(prefixFont, `${prefixText}:`) : 0
+    const spacing = prefixText ? 6 : 0
+    const baseX = margins.left
+    const prefixY = creditStartY + lyricistState.prefixY
+    const contentY = creditStartY + lyricistState.y
+
+    if (prefixText) {
+      leftItems.push({
+        key: 'lyricist-prefix',
+        text: `${prefixText}:`,
+        x: baseX + lyricistState.prefixX,
+        y: prefixY,
+        align: 'left',
+        font: prefixFont,
+        lineHeight: getMarginaliaPrefixLineHeight('lyricist', lyricistState),
+      })
+    }
+    leftItems.push({
+      key: 'lyricist-content',
+      text: lyricistText,
+      x: baseX + prefixWidth + spacing + lyricistState.x,
+      y: contentY,
+      align: 'left',
+      font: contentFont,
+      lineHeight: getMarginaliaLineHeight('lyricist', lyricistState),
+    })
+  }
+
+  const rightItems = []
+  let rightY = creditStartY
+  for (const fieldKey of MARGINALIA_RIGHT_ORDER) {
+    const fieldState = marginalia.value[fieldKey]
+    const text = getMarginaliaContentText(fieldState)
+    if (!text) continue
+
+    const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+    const lineHeight = getMarginaliaLineHeight(fieldKey, fieldState)
+    const prefixText = getMarginaliaPrefixText(fieldState)
+    const prefixFont = getMarginaliaPrefixFontString(fieldKey, fieldState)
+    const contentFont = getMarginaliaFontString(fieldKey, fieldState)
+    const contentWidth = measureMarginaliaTextWidth(contentFont, text)
+    const prefixLabel = prefixText ? `${prefixText}:` : ''
+    const prefixWidth = prefixLabel ? measureMarginaliaTextWidth(prefixFont, prefixLabel) : 0
+    const spacing = prefixLabel ? 6 : 0
+    const contentAnchorX = dimensions.width - margins.right + fieldState.x
+    const contentY = rightY + fieldState.y
+    const prefixAnchorX = contentAnchorX - contentWidth - spacing + fieldState.prefixX
+    const prefixY = rightY + fieldState.prefixY
+
+    rightItems.push({
+      key: `${fieldKey}-content`,
+      text,
+      x: contentAnchorX,
+      y: contentY,
+      align: 'right',
+      font: contentFont,
+      lineHeight,
+    })
+
+    if (prefixLabel) {
+      rightItems.push({
+        key: `${fieldKey}-prefix`,
+        text: prefixLabel,
+        x: prefixAnchorX,
+        y: prefixY,
+        align: 'right',
+        font: prefixFont,
+        lineHeight: getMarginaliaPrefixLineHeight(fieldKey, fieldState),
+      })
+    }
+    rightY += Math.max(lineHeight, getMarginaliaPrefixLineHeight(fieldKey, fieldState)) + spec.gapAfter
+  }
+
+  const items = [...titleItems, ...leftItems, ...rightItems]
+  if (items.length === 0) {
+    return createEmptyMarginaliaLayout(dimensions, margins)
+  }
+
+  const frameBottom = items.reduce(
+    (maxBottom, item) => Math.max(maxBottom, item.y + item.lineHeight),
+    margins.top
+  )
+
+  return {
+    hasVisibleContent: true,
+    items,
+    reservedTopHeight: Math.max(0, frameBottom - margins.top + MARGINALIA_FRAME_GAP),
+    frameRect: {
+      x: margins.left,
+      y: margins.top,
+      width: Math.max(0, dimensions.width - margins.left - margins.right),
+      height: Math.max(0, frameBottom - margins.top),
+    },
+  }
+}
+
+const normalizeGroupDefinition = (group = {}) => {
+  const startStaffIndex = Number.isFinite(Number(group.startStaffIndex))
+    ? Number(group.startStaffIndex)
+    : 0
+  const endStaffIndex = Number.isFinite(Number(group.endStaffIndex))
+    ? Number(group.endStaffIndex)
+    : startStaffIndex
+  const xOffset = Number.isFinite(Number(group.xOffset))
+    ? Number(group.xOffset)
+    : 0
+  const spaceAfter = Number.isFinite(Number(group.spaceAfter))
+    ? Math.max(0, Number(group.spaceAfter))
+    : 0
+
+  return {
+    ...group,
+    startStaffIndex: Math.min(startStaffIndex, endStaffIndex),
+    endStaffIndex: Math.max(startStaffIndex, endStaffIndex),
+    connectorType: group.connectorType || 'BRACKET',
+    name: group.name || '',
+    showGroupName: group.showGroupName ?? false,
+    xOffset,
+    spaceAfter,
+  }
+}
+
+const createDefaultSystemDefinition = (index = 0, groups = []) => ({
+  id: `system-${index}`,
+  measureRange: null,
+  groups: cloneValue(groups).map(normalizeGroupDefinition),
+})
+
+const normalizeSystemsForCount = (inputSystems = [], targetCount = 1) => {
+  const safeTargetCount = Math.max(1, targetCount || 1)
+  const normalized = cloneValue(Array.isArray(inputSystems) ? inputSystems : []).map((system, index) => ({
+    id: system?.id || `system-${index}`,
+    measureRange: system?.measureRange ?? null,
+    groups: Array.isArray(system?.groups) ? system.groups.map(normalizeGroupDefinition) : [],
+  }))
+
+  if (normalized.length === 0) {
+    normalized.push(createDefaultSystemDefinition(0))
+  }
+
+  const fallbackGroups = normalized[0]?.groups || []
+
+  while (normalized.length < safeTargetCount) {
+    normalized.push(
+      createDefaultSystemDefinition(normalized.length, fallbackGroups)
+    )
+  }
+
+  return normalized.slice(0, safeTargetCount)
+}
+
+const createPresetSnapshot = () => ({
+  paper: {
+    size: selectedPaperSize.value,
+    orientation: selectedOrientation.value,
+    margins: {
+      top: marginTop.value,
+      right: marginRight.value,
+      bottom: marginBottom.value,
+      left: marginLeft.value,
+    },
+  },
+  layout: {
+    systemsPerPage: systemsPerPage.value,
+    systemSpacing: systemSpacing.value,
+    verticalAlignment: verticalAlignment.value,
+    interStaveSpacing: interStaveSpacing.value,
+    customStaffGaps: customStaffGaps.value,
+    showLeftBarline: showLeftBarline.value,
+    showRightBarline: showRightBarline.value,
+    rightBarlineSpanMode: rightBarlineSpanMode.value,
+    spatiumValue: spatiumValue.value,
+    spaceAboveStaffLn: spaceAboveStaffLn.value,
+    spaceBelowStaffLn: spaceBelowStaffLn.value,
+    selectedStaffOption: selectedStaffOption.value,
+    customStaffCountInput: customStaffCountInput.value,
+  },
+  instrumentNames: {
+    showInstrumentNames: showInstrumentNames.value,
+    nameDisplayMode: nameDisplayMode.value,
+    autoIndentForNames: autoIndentForNames.value,
+    nameDistanceSpatium: nameDistanceSpatium.value,
+    repeatedNameDistanceSpatium: repeatedNameDistanceSpatium.value,
+    abbreviateAfterFirstSystem: abbreviateAfterFirstSystem.value,
+    nameFontFamily: nameFontFamily.value,
+    nameFontSize: nameFontSize.value,
+    nameFontWeight: nameFontWeight.value,
+    nameFontStyle: nameFontStyle.value,
+    secondLineFontFamily: secondLineFontFamily.value,
+    secondLineFontSize: secondLineFontSize.value,
+    secondLineFontWeight: secondLineFontWeight.value,
+    secondLineFontStyle: secondLineFontStyle.value,
+    useSecondLineInAbbr: useSecondLineInAbbr.value,
+    moveSecondLineToFirst: moveSecondLineToFirst.value,
+  },
+  marginalia: {
+    fields: cloneValue(toRaw(marginalia.value)),
+    showFrameBorder: showMarginaliaFrameBorder.value,
+    showSystemBorders: showSystemFrameBorders.value,
+  },
+  staves: staves.value,
+  systems: systems.value,
+})
+
+const formatPresetTimestamp = (timestamp) => {
+  if (!timestamp) return 'unknown time'
+
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return 'unknown time'
+
+  return date.toLocaleString()
+}
+
+const loadSavedPresets = async () => {
+  presetsLoading.value = true
+  presetsError.value = ''
+
+  try {
+    savedPresets.value = await listStaffPaperPresets()
+  } catch (error) {
+    presetsError.value = error instanceof Error ? error.message : 'Failed to load presets.'
+  } finally {
+    presetsLoading.value = false
+  }
+}
+
+const applyPresetData = (presetData) => {
+  if (!presetData) return
+
+  const paper = presetData.paper || {}
+  const layout = presetData.layout || {}
+  const instrumentNames = presetData.instrumentNames || {}
+  const marginaliaData = presetData.marginalia || {}
+  const nextStaves = Array.isArray(presetData.staves)
+    ? cloneValue(presetData.staves).map((staff, index) => normalizeStaffDefinition(staff, index))
+    : []
+  const nextSystems = Array.isArray(presetData.systems) ? cloneValue(presetData.systems) : []
+
+  selectedPaperSize.value = paper.size || selectedPaperSize.value
+  selectedOrientation.value = paper.orientation || selectedOrientation.value
+  marginTop.value = paper.margins?.top ?? marginTop.value
+  marginRight.value = paper.margins?.right ?? marginRight.value
+  marginBottom.value = paper.margins?.bottom ?? marginBottom.value
+  marginLeft.value = paper.margins?.left ?? marginLeft.value
+
+  selectedStaffOption.value = layout.selectedStaffOption || 'custom'
+  customStaffCountInput.value = layout.customStaffCountInput ?? (nextStaves.length ? String(nextStaves.length) : '')
+  const legacyBarlines = layout.showBarlines
+  showLeftBarline.value = layout.showLeftBarline ?? legacyBarlines ?? showLeftBarline.value
+  showRightBarline.value = layout.showRightBarline ?? legacyBarlines ?? showRightBarline.value
+  rightBarlineSpanMode.value = Object.values(RIGHT_BARLINE_SPAN_MODES).includes(layout.rightBarlineSpanMode)
+    ? layout.rightBarlineSpanMode
+    : rightBarlineSpanMode.value
+  verticalAlignment.value = layout.verticalAlignment || verticalAlignment.value
+  interStaveSpacing.value = layout.interStaveSpacing ?? interStaveSpacing.value
+  spatiumValue.value = layout.spatiumValue ?? spatiumValue.value
+  spaceAboveStaffLn.value = layout.spaceAboveStaffLn ?? spaceAboveStaffLn.value
+  spaceBelowStaffLn.value = layout.spaceBelowStaffLn ?? spaceBelowStaffLn.value
+  const nextSystemsPerPage = layout.systemsPerPage ?? (nextSystems.length || systemsPerPage.value)
+  const resolvedStaffCount = nextStaves.length
+    ? nextStaves.length
+    : (selectedStaffOption.value === 'custom'
+        ? parseInt(customStaffCountInput.value, 10) || staves.value.length
+        : parseInt(selectedStaffOption.value, 10) || staves.value.length)
+  customStaffGaps.value = applyLegacyGroupGapOverrides(
+    Array.isArray(layout.customStaffGaps) ? cloneValue(layout.customStaffGaps) : [],
+    nextSystems.length ? nextSystems : systems.value,
+    resolvedStaffCount
+  )
+  systemsPerPage.value = nextSystemsPerPage
+  systemSpacing.value = layout.systemSpacing ?? systemSpacing.value
+
+  showInstrumentNames.value = instrumentNames.showInstrumentNames ?? showInstrumentNames.value
+  nameDisplayMode.value = instrumentNames.nameDisplayMode || nameDisplayMode.value
+  autoIndentForNames.value = instrumentNames.autoIndentForNames ?? autoIndentForNames.value
+  nameDistanceSpatium.value = instrumentNames.nameDistanceSpatium ?? nameDistanceSpatium.value
+  repeatedNameDistanceSpatium.value = instrumentNames.repeatedNameDistanceSpatium ?? repeatedNameDistanceSpatium.value
+  abbreviateAfterFirstSystem.value = instrumentNames.abbreviateAfterFirstSystem ?? abbreviateAfterFirstSystem.value
+  nameFontFamily.value = instrumentNames.nameFontFamily || nameFontFamily.value
+  nameFontSize.value = instrumentNames.nameFontSize ?? nameFontSize.value
+  nameFontWeight.value = instrumentNames.nameFontWeight || nameFontWeight.value
+  nameFontStyle.value = instrumentNames.nameFontStyle || nameFontStyle.value
+  secondLineFontFamily.value = instrumentNames.secondLineFontFamily || secondLineFontFamily.value
+  secondLineFontSize.value = instrumentNames.secondLineFontSize ?? secondLineFontSize.value
+  secondLineFontWeight.value = instrumentNames.secondLineFontWeight || secondLineFontWeight.value
+  secondLineFontStyle.value = instrumentNames.secondLineFontStyle || secondLineFontStyle.value
+  useSecondLineInAbbr.value = instrumentNames.useSecondLineInAbbr ?? useSecondLineInAbbr.value
+  moveSecondLineToFirst.value = instrumentNames.moveSecondLineToFirst ?? moveSecondLineToFirst.value
+  marginalia.value = normalizeMarginaliaData(marginaliaData)
+  showMarginaliaFrameBorder.value = marginaliaData.showFrameBorder ?? false
+  showSystemFrameBorders.value = marginaliaData.showSystemBorders ?? false
+
+  staves.value = nextStaves.length ? nextStaves : staves.value.map((staff, index) => normalizeStaffDefinition(staff, index))
+  systems.value = normalizeSystemsForCount(
+    nextSystems.length ? nextSystems : [createDefaultSystemDefinition(0)],
+    nextSystemsPerPage
+  )
+  syncAllGroupSpaceAfterFromCustomStaffGaps()
+  selectedSystemIndex.value = 0
+}
+
+const activatePreset = (preset) => {
+  if (!preset?.data) return
+  activePresetId.value = preset.id
+  applyPresetData(preset.data)
+}
+
+const saveCurrentPreset = async (presetName) => {
+  if (!presetName || !presetName.trim()) {
+    savePresetError.value = 'Please enter a preset name.'
+    return
+  }
+
+  isSavingPreset.value = true
+  savePresetError.value = ''
+
+  try {
+    await saveStaffPaperPreset(presetName, createPresetSnapshot())
+    isSavePresetDialogOpen.value = false
+    await loadSavedPresets()
+  } catch (error) {
+    savePresetError.value = error instanceof Error ? error.message : 'Failed to save preset.'
+  } finally {
+    isSavingPreset.value = false
+  }
+}
+
 /**
  * Completely reset canvas and VexFlow state
  * Destroys existing renderer and clears all canvas state
  */
 const resetCanvasState = () => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
   // Destroy existing VexFlow renderer reference
   vexflowRenderer = null
 
-  // Get canvas 2D context
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    // Reset any transformations
-    ctx.setTransform(1, 0, 0, 1, 0, 0)
-    // Clear the entire canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-  }
+  for (const canvas of canvasRefs.value) {
+    if (!canvas) continue
 
-  // Reset canvas dimensions to force browser to reallocate
-  // This ensures no stale buffer data persists
-  canvas.width = 0
-  canvas.height = 0
+    const ctx = canvas.getContext('2d')
+    if (ctx) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+    }
+
+    canvas.width = 0
+    canvas.height = 0
+  }
 }
 
 /**
@@ -1591,8 +3356,7 @@ const calculateContainerSize = (caller = 'unknown') => {
   const scaleByHeight = availableHeight / dimensions.height
 
   // Use the smaller scale to ensure canvas fits in both dimensions
-  // Always scale to fit - remove the cap at 1 so it always fits viewport
-  const scale = Math.min(scaleByWidth, scaleByHeight)
+  const scale = Math.min(scaleByWidth, scaleByHeight) * (zoomPercent.value / 100)
 
   const targetWidth = dimensions.width * scale
   const targetHeight = dimensions.height * scale
@@ -1613,6 +3377,7 @@ const calculateContainerSize = (caller = 'unknown') => {
   
   canvasDisplayWidth.value = newDisplayWidth
   canvasDisplayHeight.value = newDisplayHeight
+  canvasViewportWidth.value = availableWidth
   
   // Check if canvas element exists and log its current state
   const canvas = canvasRef.value
@@ -1628,10 +3393,38 @@ const calculateContainerSize = (caller = 'unknown') => {
   // }
 }
 
-const drawStaves = () => {
-  const canvas = canvasRef.value
-  if (!canvas) return
+const setCanvasZoom = (percent) => {
+  zoomPercent.value = percent
+}
 
+const handleCanvasWheel = (event) => {
+  const delta = event.deltaY < 0 ? 10 : -10
+  zoomPercent.value = Math.min(1000, Math.max(10, zoomPercent.value + delta))
+}
+
+const drawMarginaliaItems = (ctx, marginaliaLayout) => {
+  for (const item of marginaliaLayout.items || []) {
+    ctx.save()
+    ctx.font = item.font
+    ctx.textAlign = item.align
+    ctx.textBaseline = 'top'
+    ctx.fillStyle = '#000000'
+    ctx.fillText(item.text, item.x, item.y)
+    ctx.restore()
+  }
+}
+
+const drawFrameBorder = (ctx, rect) => {
+  if (!rect || rect.width <= 0 || rect.height <= 0) return
+
+  ctx.save()
+  ctx.strokeStyle = MARGINALIA_BORDER_COLOR
+  ctx.lineWidth = 1
+  ctx.strokeRect(rect.x, rect.y, rect.width, rect.height)
+  ctx.restore()
+}
+
+const drawStaves = () => {
   const count = staffCount.value
   if (!count) {
     resetCanvasState()
@@ -1640,203 +3433,234 @@ const drawStaves = () => {
 
   // STEP 1: Complete reset of previous state
   resetCanvasState()
-  
-  // Clear hit detection registry (will be rebuilt during render)
   clearRegistry()
-
-  // STEP 2: Set new canvas dimensions from paper size
   const dimensions = paperDimensions.value
-  canvas.width = dimensions.width
-  canvas.height = dimensions.height
+  const pagePlans = pageRenderPlans.value
+  canvasRefs.value = canvasRefs.value.slice(0, pagePlans.length)
 
-  // STEP 3: Fresh 2D context operations
-  const twoDContext = canvas.getContext('2d')
+  if (pagePlans.length === 0) return
 
-  // Fill white background
-  twoDContext.fillStyle = '#ffffff'
-  twoDContext.fillRect(0, 0, dimensions.width, dimensions.height)
+  const primaryDisplayMode = nameDisplayMode.value
+  for (const pagePlan of pagePlans) {
+    const canvas = canvasRefs.value[pagePlan.pageIndex]
+    if (!canvas) continue
 
-  // Draw page border
-  twoDContext.strokeStyle = '#e5e7eb'
-  twoDContext.lineWidth = 2
-  twoDContext.strokeRect(0, 0, dimensions.width, dimensions.height)
+    const { config, gapSequence, systemHeight, reservedTopHeight } = pagePlan.layout
 
-  // STEP 4: Calculate staff configuration fresh
-  const config = calculateStaffConfig(
-    dimensions,
-    count,
-    spatiumValue.value,
-    {
-      top: marginTop.value,
-      right: marginRight.value,
-      bottom: marginBottom.value,
-      left: marginLeft.value
-    },
-    verticalAlignment.value,
-    spaceAboveStaffLn.value,  // VexFlow's spaceAboveStaffLn
-    spaceBelowStaffLn.value,  // VexFlow's spaceBelowStaffLn
-    interStaveSpacing.value   // Manual inter-stave gap (0 = auto)
-  )
+    canvas.width = dimensions.width
+    canvas.height = dimensions.height
 
-  // STEP 5: Create fresh VexFlow renderer and draw staves
-  vexflowRenderer = new Renderer(canvas, Renderer.Backends.CANVAS)
-  vexflowRenderer.resize(dimensions.width, dimensions.height)
-  const context = vexflowRenderer.getContext()
+    const twoDContext = canvas.getContext('2d')
+    twoDContext.fillStyle = '#ffffff'
+    twoDContext.fillRect(0, 0, dimensions.width, dimensions.height)
+    twoDContext.strokeStyle = '#e5e7eb'
+    twoDContext.lineWidth = 2
+    twoDContext.strokeRect(0, 0, dimensions.width, dimensions.height)
 
-  // Store staff Y positions and stave instances PER SYSTEM (2D arrays)
-  const allStaffPositions = []  // allStaffPositions[systemIndex][staveIndex]
-  const allStaveInstances = []  // allStaveInstances[systemIndex][staveIndex]
-  
-  // Calculate name indent if instrument names are enabled
-  const displayMode = nameDisplayMode.value
-  const nameIndent = calculateNameIndent(twoDContext, displayMode)
-  const effectiveMarginLeft = config.marginLeft + nameIndent
-  const effectiveStaffWidth = config.staffWidth - nameIndent
-  
-  // Calculate height of one complete system (all staves + gaps, but not the top spacing)
-  const singleSystemHeight = config.fullStaffHeight * config.staffCount + 
-                             config.staffGap * (config.staffCount - 1)
-  
-  // Render each system
-  for (let systemIndex = 0; systemIndex < systemsPerPage.value; systemIndex++) {
-    const systemYOffset = systemIndex * (singleSystemHeight + systemSpacing.value)
-    
-    // Initialize arrays for this system
-    const staffPositions = []
-    const staveInstances = []
+    vexflowRenderer = new Renderer(canvas, Renderer.Backends.CANVAS)
+    vexflowRenderer.resize(dimensions.width, dimensions.height)
+    const context = vexflowRenderer.getContext()
 
-  for (let index = 0; index < config.staffCount; index += 1) {
-    // Position staves using the FULL bounding box height (includes above/below padding)
-    const y = config.marginTop + config.topSpacing + systemYOffset + index * (config.fullStaffHeight + config.staffGap)
-    staffPositions.push({ y, staveTop: y + config.spaceAbovePx, staveBottom: y + config.spaceAbovePx + config.staffHeight })
-
-    const stave = new Stave(effectiveMarginLeft, y, effectiveStaffWidth, {
-      spacingBetweenLinesPx: spatiumValue.value,
-      spaceAboveStaffLn: config.spaceAboveLn,  // Pass VexFlow padding option
-      spaceBelowStaffLn: config.spaceBelowLn   // Pass VexFlow padding option
-    })
-
-    // Set barline visibility based on toggle
-    if (!showBarlines.value) {
-      stave.setBegBarType(Barline.type.NONE)
-      stave.setEndBarType(Barline.type.NONE)
+    if (pagePlan.marginaliaLayout?.hasVisibleContent) {
+      drawMarginaliaItems(twoDContext, pagePlan.marginaliaLayout)
     }
 
-    stave.setContext(context).draw()
-    staveInstances.push(stave)
-    
-    // Register stave for hit detection
-    // Calculate the actual staff line area for hit detection
-    const staveTop = y + config.spaceAbovePx
-    const staveBottom = staveTop + config.staffHeight
-    const staveCenterY = (staveTop + staveBottom) / 2
-    
-    registerElement({
-      type: ELEMENT_TYPES.STAVE,
-      index,
-      bounds: {
-        x: effectiveMarginLeft,
-        y: staveTop,
-        width: effectiveStaffWidth,
-        height: config.staffHeight
-      },
-      centerY: staveCenterY
-    })
-    
-    // Draw instrument name to the left of the staff
-    if (showInstrumentNames.value && staves.value[index]) {
-      const staffDef = staves.value[index]
-      const displayName = displayMode === 'abbreviated' 
-        ? staffDef.abbreviation 
-        : staffDef.fullName
-      const hasSecondLine = staffDef.secondLine && staffDef.secondLine.trim() !== ''
-      
-      if (displayName && displayName.trim() !== '') {
-        // Calculate staff center Y (center of the 5 lines)
-        const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
-        
-        // Calculate distance in pixels from spatium setting (min 1 spatium)
-        const distancePx = Math.max(1, nameDistanceSpatium.value) * spatiumValue.value
-        
-        // Position text to the left of the staff with spatium-based distance
-        const textX = effectiveMarginLeft - distancePx
-        
-        // Set font strings for both lines
-        const mainFontString = `${nameFontStyle.value} ${nameFontWeight.value} ${nameFontSize.value}px ${nameFontFamily.value}`
-        const secondFontString = `${secondLineFontStyle.value} ${secondLineFontWeight.value} ${secondLineFontSize.value}px ${secondLineFontFamily.value}`
-        twoDContext.fillStyle = '#000000'
-        twoDContext.textAlign = 'right'
-        
-        if (hasSecondLine && displayMode === 'full') {
-          // Two lines in full mode: center both around the staff center
-          const mainLineHeight = nameFontSize.value * 1.2
-          const secLineHeight = secondLineFontSize.value * 1.2
-          const totalHeight = mainLineHeight + secLineHeight
-          const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
-          const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
-          
-          // Draw first line with main font
-          twoDContext.font = mainFontString
-          twoDContext.textBaseline = 'middle'
-          twoDContext.fillText(displayName, textX, topLineY)
-          
-          // Draw second line with global second line font settings
-          twoDContext.font = secondFontString
-          twoDContext.fillText(staffDef.secondLine, textX, bottomLineY)
-        } else if (displayMode === 'abbreviated' && hasSecondLine && useSecondLineInAbbr.value) {
-          // Abbreviated mode with second line visible
-          const secondLineText = staffDef.secondLineAbbr || staffDef.secondLine
-          
-          if (moveSecondLineToFirst.value) {
-            // Append second line text to first line (e.g., "Bcl. Bb")
-            const combinedName = `${displayName} ${secondLineText}`
-            twoDContext.font = mainFontString
-            twoDContext.textBaseline = 'middle'
-            twoDContext.fillText(combinedName, textX, staffCenterY)
-          } else {
-            // Show on separate lines
-            const mainLineHeight = nameFontSize.value * 1.2
-            const secLineHeight = secondLineFontSize.value * 1.2
-            const totalHeight = mainLineHeight + secLineHeight
-            const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
-            const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
-            
-            // Draw first line (abbreviation)
-            twoDContext.font = mainFontString
-            twoDContext.textBaseline = 'middle'
-            twoDContext.fillText(displayName, textX, topLineY)
-            
-            // Draw second line with global second line font settings
-            twoDContext.font = secondFontString
-            twoDContext.fillText(secondLineText, textX, bottomLineY)
+    const allStaffPositions = []
+    const allStaveInstances = []
+    const systemLayouts = []
+    let accumulatedSystemYOffset = 0
+
+    for (let localSystemIndex = 0; localSystemIndex < pagePlan.systemCount; localSystemIndex += 1) {
+      const systemIndex = pagePlan.startSystemIndex + localSystemIndex
+      const systemGroups = systems.value[systemIndex]?.groups || systems.value[0]?.groups || []
+      const displayMode = getSystemNameDisplayMode(systemIndex, primaryDisplayMode)
+      const nameIndent = calculateNameIndent(twoDContext, displayMode, systemIndex, systemGroups)
+      const effectiveMarginLeft = config.marginLeft + nameIndent
+      const effectiveStaffWidth = config.staffWidth - nameIndent
+
+      systemLayouts.push({
+        effectiveMarginLeft,
+        effectiveStaffWidth,
+        displayMode,
+        gapSequence,
+        systemIndex,
+      })
+
+      const staffPositions = []
+      const staveInstances = []
+      let currentY = config.marginTop + reservedTopHeight + config.topSpacing + accumulatedSystemYOffset
+
+      for (let index = 0; index < config.staffCount; index += 1) {
+        const y = currentY
+        staffPositions.push({
+          y,
+          staveTop: y + config.spaceAbovePx,
+          staveBottom: y + config.spaceAbovePx + config.staffHeight
+        })
+
+        const stave = new Stave(effectiveMarginLeft, y, effectiveStaffWidth, {
+          spacingBetweenLinesPx: spatiumValue.value,
+          spaceAboveStaffLn: config.spaceAboveLn,
+          spaceBelowStaffLn: config.spaceBelowLn
+        })
+        const staffDef = normalizeStaffDefinition(staves.value[index], index)
+
+        const timeSignatureSpec = normalizeTimeSignatureSpec(staffDef.timeSignature)
+        if (timeSignatureSpec) {
+          try {
+            stave.addTimeSignature(timeSignatureSpec)
+          } catch (error) {
+            console.warn(`Skipped invalid time signature "${staffDef.timeSignature}" on staff ${index + 1}.`, error)
           }
-        } else {
-          // Single line: center on staff
-          twoDContext.font = mainFontString
-          twoDContext.textBaseline = 'middle'
-          twoDContext.fillText(displayName, textX, staffCenterY)
+        }
+
+        stave.setBegBarType(Barline.type.NONE)
+        if (!showRightBarline.value) {
+          stave.setEndBarType(Barline.type.NONE)
+        }
+
+        staveInstances.push(stave)
+
+        currentY += config.fullStaffHeight + (gapSequence[index] ?? 0)
+      }
+
+      for (let index = 0; index < staveInstances.length; index += 1) {
+        const stave = staveInstances[index]
+        const y = staffPositions[index]?.y ?? 0
+        const staffDef = normalizeStaffDefinition(staves.value[index], index)
+
+        stave.setContext(context).draw()
+
+        const staveTop = y + config.spaceAbovePx
+        const staveBottom = staveTop + config.staffHeight
+        const staveCenterY = (staveTop + staveBottom) / 2
+
+        if (pagePlan.pageIndex === 0) {
+          registerElement({
+            type: ELEMENT_TYPES.STAVE,
+            index,
+            bounds: {
+              x: effectiveMarginLeft,
+              y: staveTop,
+              width: effectiveStaffWidth,
+              height: config.staffHeight
+            },
+            centerY: staveCenterY
+          })
+        }
+
+        if (showInstrumentNames.value && staves.value[index]) {
+          const displayName = getStaffDisplayName(staffDef, displayMode)
+          const hasSecondLine = staffDef.secondLine && staffDef.secondLine.trim() !== ''
+
+          if (displayName && displayName.trim() !== '') {
+            const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
+            const labelAnchorX = getSystemLabelAnchorX(effectiveMarginLeft, systemGroups)
+            const textX = labelAnchorX - getSystemNameGapPx(systemIndex, displayMode)
+            const mainFontString = `${nameFontStyle.value} ${nameFontWeight.value} ${nameFontSize.value}px ${nameFontFamily.value}`
+            const secondFontString = `${secondLineFontStyle.value} ${secondLineFontWeight.value} ${secondLineFontSize.value}px ${secondLineFontFamily.value}`
+            twoDContext.fillStyle = '#000000'
+            twoDContext.textAlign = 'right'
+
+            if (hasSecondLine && displayMode === 'full') {
+              const mainLineHeight = nameFontSize.value * 1.2
+              const secLineHeight = secondLineFontSize.value * 1.2
+              const totalHeight = mainLineHeight + secLineHeight
+              const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
+              const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
+
+              twoDContext.font = mainFontString
+              twoDContext.textBaseline = 'middle'
+              twoDContext.fillText(displayName, textX, topLineY)
+
+              twoDContext.font = secondFontString
+              twoDContext.fillText(staffDef.secondLine, textX, bottomLineY)
+            } else if (displayMode === 'abbreviated' && hasSecondLine && useSecondLineInAbbr.value) {
+              const secondLineText = staffDef.secondLineAbbr || staffDef.secondLine
+
+              if (moveSecondLineToFirst.value) {
+                const combinedName = `${displayName} ${secondLineText}`
+                twoDContext.font = mainFontString
+                twoDContext.textBaseline = 'middle'
+                twoDContext.fillText(combinedName, textX, staffCenterY)
+              } else {
+                const mainLineHeight = nameFontSize.value * 1.2
+                const secLineHeight = secondLineFontSize.value * 1.2
+                const totalHeight = mainLineHeight + secLineHeight
+                const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
+                const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
+
+                twoDContext.font = mainFontString
+                twoDContext.textBaseline = 'middle'
+                twoDContext.fillText(displayName, textX, topLineY)
+
+                twoDContext.font = secondFontString
+                twoDContext.fillText(secondLineText, textX, bottomLineY)
+              }
+            } else {
+              twoDContext.font = mainFontString
+              twoDContext.textBaseline = 'middle'
+              twoDContext.fillText(displayName, textX, staffCenterY)
+            }
+          }
+        }
+      }
+
+      allStaffPositions.push(staffPositions)
+      allStaveInstances.push(staveInstances)
+      accumulatedSystemYOffset += systemHeight + systemSpacing.value
+    }
+
+    if (showLeftBarline.value || showRightBarline.value) {
+      for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
+        const systemIndex = pagePlan.startSystemIndex + sysIdx
+        const systemGroups = systems.value[systemIndex]?.groups || systems.value[0]?.groups || []
+        const staffPositions = allStaffPositions[sysIdx] || []
+        const systemLayout = systemLayouts[sysIdx]
+
+        if (staffPositions.length === 0 || !systemLayout) continue
+
+        const accoladeIntervals = getAccoladeIntervals(systemGroups, staffPositions)
+        const fullScoreInterval = getFullScoreInterval(staffPositions)
+        const leftBarlineIntervals =
+          fullScoreInterval
+            ? [fullScoreInterval]
+            : accoladeIntervals
+        const rightBarlineIntervals =
+          rightBarlineSpanMode.value === RIGHT_BARLINE_SPAN_MODES.FULL_SCORE && fullScoreInterval
+            ? [fullScoreInterval]
+            : accoladeIntervals.length === 0 && fullScoreInterval
+              ? [fullScoreInterval]
+            : accoladeIntervals
+
+        if (showLeftBarline.value) {
+          drawContinuousGroupBarlines(
+            twoDContext,
+            getContinuousLeftBarlineX(systemLayout.effectiveMarginLeft),
+            leftBarlineIntervals
+          )
+        }
+        if (showRightBarline.value) {
+          drawContinuousGroupBarlines(
+            twoDContext,
+            systemLayout.effectiveMarginLeft + systemLayout.effectiveStaffWidth,
+            rightBarlineIntervals
+          )
         }
       }
     }
-  }
-    
-    // Store this system's stave data to the aggregate arrays
-    allStaffPositions.push(staffPositions)
-    allStaveInstances.push(staveInstances)
-  } // End of outer system loop for stave rendering
 
-  // STEP 5.5: Draw hover highlight (brackets mode only)
-  if (isBracketsMode.value && hoveredElement.value) {
-    const hovered = hoveredElement.value
-    if (hovered.bounds) {
-      twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)' // blue-500 with 15% opacity
+    const selectedLocalSystemIndex = selectedSystemIndex.value - pagePlan.startSystemIndex
+
+    if (pagePlan.pageIndex === 0 && isBracketsMode.value && hoveredElement.value?.bounds) {
+      const hovered = hoveredElement.value
+      twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)'
       twoDContext.fillRect(
         hovered.bounds.x,
         hovered.bounds.y,
         hovered.bounds.width,
         hovered.bounds.height
       )
-      // Draw border for emphasis
       twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.5)'
       twoDContext.lineWidth = 2
       twoDContext.strokeRect(
@@ -1846,69 +3670,47 @@ const drawStaves = () => {
         hovered.bounds.height
       )
     }
-  }
 
-  // STEP 5.6: Draw bracket preview (while selecting end stave)
-  const previewStaffPositions = allStaffPositions[selectedSystemIndex.value] || []
-  if (isSelectingEnd.value && bracketPreview.value && previewStaffPositions.length > 0) {
-    const preview = bracketPreview.value
-    const startPos = previewStaffPositions[preview.startIndex]
-    const endPos = previewStaffPositions[preview.endIndex] || startPos
-    
-    if (startPos && endPos) {
-      const previewX = effectiveMarginLeft - 20
-      const topY = Math.min(startPos.staveTop, endPos.staveTop)
-      const bottomY = Math.max(startPos.staveBottom, endPos.staveBottom)
-      
-      // Draw dashed preview line
-      twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.7)'
-      twoDContext.lineWidth = 3
-      twoDContext.setLineDash([8, 4])
-      
-      // Vertical line
-      twoDContext.beginPath()
-      twoDContext.moveTo(previewX, topY)
-      twoDContext.lineTo(previewX, bottomY)
-      twoDContext.stroke()
-      
-      // Top bracket hook
-      twoDContext.beginPath()
-      twoDContext.moveTo(previewX, topY)
-      twoDContext.lineTo(previewX + 10, topY)
-      twoDContext.stroke()
-      
-      // Bottom bracket hook
-      twoDContext.beginPath()
-      twoDContext.moveTo(previewX, bottomY)
-      twoDContext.lineTo(previewX + 10, bottomY)
-      twoDContext.stroke()
-      
-      twoDContext.setLineDash([]) // Reset
+    const previewStaffPositions =
+      selectedLocalSystemIndex >= 0 ? (allStaffPositions[selectedLocalSystemIndex] || []) : []
+    const previewSystemLayout =
+      selectedLocalSystemIndex >= 0 ? systemLayouts[selectedLocalSystemIndex] : null
+    if (pagePlan.pageIndex === 0 && isSelectingEnd.value && bracketPreview.value && previewStaffPositions.length > 0) {
+      const preview = bracketPreview.value
+      const startPos = previewStaffPositions[preview.startIndex]
+      const endPos = previewStaffPositions[preview.endIndex] || startPos
+
+      if (startPos && endPos && previewSystemLayout) {
+        const previewX = getConnectorLineX(previewSystemLayout.effectiveMarginLeft)
+        const topY = Math.min(startPos.staveTop, endPos.staveTop)
+        const bottomY = Math.max(startPos.staveBottom, endPos.staveBottom)
+
+        drawAlignedBracket(twoDContext, previewX, topY, bottomY, {
+          color: 'rgba(59, 130, 246, 0.7)',
+          lineWidth: 3,
+          dashed: true
+        })
+      }
     }
-  }
 
-  // STEP 5.7: Draw existing bracket groups using VexFlow StaveConnector
-  // Iterate over all systems and render each system's bracket groups
-  const BRACKET_X_OFFSET = 15 // How far left of the stave the bracket is drawn
-  const HANDLE_RADIUS = 8
-  
-  for (let sysIdx = 0; sysIdx < systems.value.length; sysIdx++) {
-    const systemGroups = systems.value[sysIdx]?.groups || []
-    const staveInstances = allStaveInstances[sysIdx] || []
-    const staffPositions = allStaffPositions[sysIdx] || []
-    
-    if (systemGroups.length === 0 || staveInstances.length === 0) continue
-    
-    systemGroups.forEach(group => {
-      const { startStaffIndex, endStaffIndex, connectorType, id } = group
-      
-      if (startStaffIndex < staveInstances.length && endStaffIndex < staveInstances.length) {
+    for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
+      const systemIndex = pagePlan.startSystemIndex + sysIdx
+      const systemGroups = systems.value[systemIndex]?.groups || systems.value[0]?.groups || []
+      const staveInstances = allStaveInstances[sysIdx] || []
+      const staffPositions = allStaffPositions[sysIdx] || []
+      const systemLayout = systemLayouts[sysIdx]
+
+      if (systemGroups.length === 0 || staveInstances.length === 0 || !systemLayout) continue
+
+      systemGroups.forEach(group => {
+        const { startStaffIndex, endStaffIndex, connectorType, id } = group
+
+        if (startStaffIndex >= staveInstances.length || endStaffIndex >= staveInstances.length) return
+
         const topStave = staveInstances[startStaffIndex]
         const bottomStave = staveInstances[endStaffIndex]
         const topPos = staffPositions[startStaffIndex]
         const bottomPos = staffPositions[endStaffIndex]
-        
-        // Map our connector types to VexFlow types (ALL available types)
         const connectorTypeMap = {
           'BRACKET': StaveConnector.type.BRACKET,
           'BRACE': StaveConnector.type.BRACE,
@@ -1920,40 +3722,41 @@ const drawStaves = () => {
           'THIN_DOUBLE': StaveConnector.type.THIN_DOUBLE,
           'NONE': StaveConnector.type.NONE
         }
-        
-        // Use VexFlow's connector - xShift only works for BRACE type
+
         const xOffset = group.xOffset || 0
-        const connector = new StaveConnector(topStave, bottomStave)
-        connector.setType(connectorTypeMap[connectorType] || StaveConnector.type.BRACKET)
-        
-        // Apply xShift only for BRACE (the only type that supports it)
-        if (connectorType === 'BRACE') {
-          connector.xShift = -xOffset
-        }
-        connector.setContext(context).draw()
-        
-        // Calculate bracket line position for hit detection (xOffset already defined above)
-        const bracketX = effectiveMarginLeft - BRACKET_X_OFFSET - xOffset
+        const bracketX = getConnectorLineX(systemLayout.effectiveMarginLeft, xOffset)
         const topY = topPos.staveTop
         const bottomY = bottomPos.staveBottom
-        
-        // Register bracket for hit detection
-        registerElement({
-          type: ELEMENT_TYPES.BRACKET,
-          id,
-          group,
-          bounds: {
-            lineX: bracketX,
-            lineTop: topY,
-            lineBottom: bottomY
+
+        if (connectorType === 'BRACKET') {
+          drawAlignedBracket(twoDContext, bracketX, topY, bottomY)
+        } else {
+          const connector = new StaveConnector(topStave, bottomStave)
+          connector.setType(connectorTypeMap[connectorType] || StaveConnector.type.BRACKET)
+
+          if (connectorType === 'BRACE') {
+            connector.xShift = -xOffset
           }
-        })
-        
-        // Draw hit-area border if this bracket is hovered
+          connector.setContext(context).draw()
+        }
+
+        if (pagePlan.pageIndex === 0) {
+          registerElement({
+            type: ELEMENT_TYPES.BRACKET,
+            id,
+            group,
+            bounds: {
+              lineX: bracketX,
+              lineTop: topY,
+              lineBottom: bottomY
+            }
+          })
+        }
+
         const isHovered = hoveredBracket.value && hoveredBracket.value.id === id
         if (isHovered) {
           const HIT_AREA_PADDING = 15
-          twoDContext.strokeStyle = 'rgba(80, 80, 80, 0.8)'  // Darker gray
+          twoDContext.strokeStyle = 'rgba(80, 80, 80, 0.8)'
           twoDContext.lineWidth = 2
           twoDContext.setLineDash([4, 4])
           twoDContext.beginPath()
@@ -1966,78 +3769,75 @@ const drawStaves = () => {
           twoDContext.stroke()
           twoDContext.setLineDash([])
         }
-        
-        // Draw selection handles if this bracket is selected
-        const isSelected = isBracketSelected.value && 
-                          selectedElement.value && 
-                          selectedElement.value.id === id
-        
+
+        const isSelected = isBracketSelected.value &&
+          selectedElement.value &&
+          selectedElement.value.id === id
+
         if (isSelected) {
-          // Top handle
-          twoDContext.fillStyle = '#3b82f6' // blue-500
+          twoDContext.fillStyle = '#3b82f6'
           twoDContext.beginPath()
           twoDContext.arc(bracketX, topY, HANDLE_RADIUS, 0, Math.PI * 2)
           twoDContext.fill()
-          
-          // Register top handle for hit detection
-          registerElement({
-            type: ELEMENT_TYPES.HANDLE,
-            handleType: 'TOP',
-            bracketId: id,
-            center: { x: bracketX, y: topY },
-            radius: HANDLE_RADIUS
-          })
-          
-          // Bottom handle
+
+          if (pagePlan.pageIndex === 0) {
+            registerElement({
+              type: ELEMENT_TYPES.HANDLE,
+              handleType: 'TOP',
+              bracketId: id,
+              center: { x: bracketX, y: topY },
+              radius: HANDLE_RADIUS
+            })
+          }
+
           twoDContext.beginPath()
           twoDContext.arc(bracketX, bottomY, HANDLE_RADIUS, 0, Math.PI * 2)
           twoDContext.fill()
-          
-          // Register bottom handle for hit detection
-          registerElement({
-            type: ELEMENT_TYPES.HANDLE,
-            handleType: 'BOTTOM',
-            bracketId: id,
-            center: { x: bracketX, y: bottomY },
-            radius: HANDLE_RADIUS
-          })
-          
-          // Draw selection highlight on bracket line
+
+          if (pagePlan.pageIndex === 0) {
+            registerElement({
+              type: ELEMENT_TYPES.HANDLE,
+              handleType: 'BOTTOM',
+              bracketId: id,
+              center: { x: bracketX, y: bottomY },
+              radius: HANDLE_RADIUS
+            })
+          }
+
           twoDContext.strokeStyle = '#3b82f6'
           twoDContext.lineWidth = 3
           twoDContext.beginPath()
           twoDContext.moveTo(bracketX, topY)
           twoDContext.lineTo(bracketX, bottomY)
           twoDContext.stroke()
-          
-          // Orange horizontal handle ONLY for BRACE type (VexFlow xShift only works for BRACE)
+
           if (connectorType === 'BRACE') {
             const centerY = (topY + bottomY) / 2
-            const HORIZ_HANDLE_SIZE = 14  // Size of square handle (larger than blue circles)
-            twoDContext.fillStyle = '#f97316'  // orange-500
+            const HORIZ_HANDLE_SIZE = 14
+            twoDContext.fillStyle = '#f97316'
             twoDContext.fillRect(
               bracketX - HORIZ_HANDLE_SIZE / 2,
               centerY - HORIZ_HANDLE_SIZE / 2,
               HORIZ_HANDLE_SIZE,
               HORIZ_HANDLE_SIZE
             )
-            
-            // Register horizontal handle for hit detection (larger hit area)
-            registerElement({
-              type: ELEMENT_TYPES.HANDLE,
-              handleType: 'HORIZONTAL',
-              bracketId: id,
-              center: { x: bracketX, y: centerY },
-              radius: HORIZ_HANDLE_SIZE  // Full size for easy clicking
-            })
+
+            if (pagePlan.pageIndex === 0) {
+              registerElement({
+                type: ELEMENT_TYPES.HANDLE,
+                handleType: 'HORIZONTAL',
+                bracketId: id,
+                center: { x: bracketX, y: centerY },
+                radius: HORIZ_HANDLE_SIZE
+              })
+            }
           }
         }
-        
-        // Draw sidebar hover highlight (when hovering group in sidebar list)
+
         const isHoveredFromSidebar = hoveredGroupFromSidebar.value === id
         if (isHoveredFromSidebar) {
           const HIT_AREA_PADDING = 18
-          twoDContext.strokeStyle = 'rgba(34, 197, 94, 0.9)'  // green-500
+          twoDContext.strokeStyle = 'rgba(34, 197, 94, 0.9)'
           twoDContext.lineWidth = 3
           twoDContext.setLineDash([6, 3])
           twoDContext.beginPath()
@@ -2050,236 +3850,217 @@ const drawStaves = () => {
           twoDContext.stroke()
           twoDContext.setLineDash([])
         }
-        
-        // Draw group name if showGroupName is true and name exists
+
         if (group.showGroupName && group.name && group.name.trim()) {
           const centerY = (topY + bottomY) / 2
-          const textX = bracketX - 12  // Position to the left of the bracket
-          
+          const textX = bracketX - 12
+
           twoDContext.font = '16px serif'
           twoDContext.textAlign = 'right'
           twoDContext.textBaseline = 'middle'
           twoDContext.fillStyle = '#000000'
-          
-          // Draw text horizontally, vertically centered to the bracket
           twoDContext.fillText(group.name, textX, centerY)
         }
-      }
-    })
-  }
+      })
+    }
 
-  // STEP 5.8: Draw drag preview (while dragging handle to resize)
-  if (isDraggingHandle.value && dragCurrent.value && selectedElement.value && activeHandle.value) {
-    const selected = selectedElement.value
-    const group = groups.value.find(g => g.id === selected.id)
-    const handleType = activeHandle.value.handleType
-    const staffPositions = allStaffPositions[selectedSystemIndex.value] || []
-    
-    if (group && staffPositions.length > 0) {
-      // Handle HORIZONTAL (X-offset) drag differently from vertical (TOP/BOTTOM) drag
-      if (handleType === 'HORIZONTAL') {
-        // HORIZONTAL DRAG: Show preview of bracket at new X position
-        const startPos = staffPositions[group.startStaffIndex]
-        const endPos = staffPositions[group.endStaffIndex]
-        
-        if (startPos && endPos) {
-          const topY = startPos.staveTop
-          const bottomY = endPos.staveBottom
-          const dragX = dragCurrent.value.x
-          
-          // Draw dashed preview line at new X position
-          twoDContext.strokeStyle = 'rgba(249, 115, 22, 0.7)'  // orange
-          twoDContext.lineWidth = 3
-          twoDContext.setLineDash([6, 4])
-          
-          twoDContext.beginPath()
-          twoDContext.moveTo(dragX, topY)
-          twoDContext.lineTo(dragX, bottomY)
-          twoDContext.stroke()
-          
-          // Draw square at drag position (matching orange handle style)
-          twoDContext.fillStyle = 'rgba(249, 115, 22, 0.8)'
-          const centerY = (topY + bottomY) / 2
-          twoDContext.fillRect(dragX - 7, centerY - 7, 14, 14)
-          
-          twoDContext.setLineDash([])
-        }
-      } else {
-        // VERTICAL DRAG (TOP or BOTTOM): Show preview of stave snap
-        const anchorIndex = handleType === 'TOP' 
-          ? group.endStaffIndex 
-          : group.startStaffIndex
-        const anchorPos = staffPositions[anchorIndex]
-        
-        if (anchorPos) {
-          const bracketX = effectiveMarginLeft - 15 - (group.xOffset || 0)
-          const anchorY = handleType === 'TOP' ? anchorPos.staveBottom : anchorPos.staveTop
-          const dragY = dragCurrent.value.y
-          
-          // Find and highlight the nearest stave to drag position
-          let nearestIndex = 0
-          let minDistance = Infinity
-          for (let i = 0; i < staffPositions.length; i++) {
-            const pos = staffPositions[i]
-            const staveCenter = pos.staveTop + (pos.staveBottom - pos.staveTop) / 2
-            const distance = Math.abs(dragY - staveCenter)
-            if (distance < minDistance) {
-              minDistance = distance
-              nearestIndex = i
+    if (
+      pagePlan.pageIndex === 0 &&
+      isDraggingHandle.value &&
+      dragCurrent.value &&
+      selectedElement.value &&
+      activeHandle.value &&
+      selectedLocalSystemIndex >= 0
+    ) {
+      const selected = selectedElement.value
+      const group = groups.value.find(g => g.id === selected.id)
+      const handleType = activeHandle.value.handleType
+      const staffPositions = allStaffPositions[selectedLocalSystemIndex] || []
+      const selectedSystemLayout = systemLayouts[selectedLocalSystemIndex]
+
+      if (group && staffPositions.length > 0 && selectedSystemLayout) {
+        if (handleType === 'HORIZONTAL') {
+          const startPos = staffPositions[group.startStaffIndex]
+          const endPos = staffPositions[group.endStaffIndex]
+
+          if (startPos && endPos) {
+            const topY = startPos.staveTop
+            const bottomY = endPos.staveBottom
+            const dragX = dragCurrent.value.x
+
+            twoDContext.strokeStyle = 'rgba(249, 115, 22, 0.7)'
+            twoDContext.lineWidth = 3
+            twoDContext.setLineDash([6, 4])
+            twoDContext.beginPath()
+            twoDContext.moveTo(dragX, topY)
+            twoDContext.lineTo(dragX, bottomY)
+            twoDContext.stroke()
+
+            twoDContext.fillStyle = 'rgba(249, 115, 22, 0.8)'
+            const centerY = (topY + bottomY) / 2
+            twoDContext.fillRect(dragX - 7, centerY - 7, 14, 14)
+            twoDContext.setLineDash([])
+          }
+        } else {
+          const anchorIndex = handleType === 'TOP'
+            ? group.endStaffIndex
+            : group.startStaffIndex
+          const anchorPos = staffPositions[anchorIndex]
+
+          if (anchorPos) {
+            const bracketX = getConnectorLineX(selectedSystemLayout.effectiveMarginLeft, group.xOffset || 0)
+            const anchorY = handleType === 'TOP' ? anchorPos.staveBottom : anchorPos.staveTop
+            const dragY = dragCurrent.value.y
+
+            let nearestIndex = 0
+            let minDistance = Infinity
+            for (let i = 0; i < staffPositions.length; i += 1) {
+              const pos = staffPositions[i]
+              const staveCenter = pos.staveTop + (pos.staveBottom - pos.staveTop) / 2
+              const distance = Math.abs(dragY - staveCenter)
+              if (distance < minDistance) {
+                minDistance = distance
+                nearestIndex = i
+              }
             }
+
+            if (staffPositions[nearestIndex]) {
+              const hoverPos = staffPositions[nearestIndex]
+              twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)'
+              twoDContext.fillRect(
+                selectedSystemLayout.effectiveMarginLeft,
+                hoverPos.staveTop,
+                selectedSystemLayout.effectiveStaffWidth,
+                hoverPos.staveBottom - hoverPos.staveTop
+              )
+            }
+
+            twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.7)'
+            twoDContext.lineWidth = 3
+            twoDContext.setLineDash([6, 4])
+            twoDContext.beginPath()
+            twoDContext.moveTo(bracketX, anchorY)
+            twoDContext.lineTo(bracketX, dragY)
+            twoDContext.stroke()
+
+            twoDContext.fillStyle = 'rgba(59, 130, 246, 0.8)'
+            twoDContext.beginPath()
+            twoDContext.arc(bracketX, dragY, 10, 0, Math.PI * 2)
+            twoDContext.fill()
+            twoDContext.setLineDash([])
           }
-          
-          // Draw highlight on nearest stave
-          if (staffPositions[nearestIndex]) {
-            const hoverPos = staffPositions[nearestIndex]
-            twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)'
-            twoDContext.fillRect(
-              effectiveMarginLeft,
-              hoverPos.staveTop,
-              config.staffWidth,
-              hoverPos.staveBottom - hoverPos.staveTop
-            )
-          }
-          
-          // Draw dashed preview line from anchor to drag position
-          twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.7)'
-          twoDContext.lineWidth = 3
-          twoDContext.setLineDash([6, 4])
-          
-          twoDContext.beginPath()
-          twoDContext.moveTo(bracketX, anchorY)
-          twoDContext.lineTo(bracketX, dragY)
-          twoDContext.stroke()
-          
-          // Draw circle at drag position
-          twoDContext.fillStyle = 'rgba(59, 130, 246, 0.8)'
-          twoDContext.beginPath()
-          twoDContext.arc(bracketX, dragY, 10, 0, Math.PI * 2)
-          twoDContext.fill()
-          
-          twoDContext.setLineDash([])
         }
       }
     }
-  }
 
-  // STEP 6: Draw debug overlay AFTER VexFlow renders (so it appears on top)
-  if (showDebugOverlay.value) {
-    // Draw margin guide lines (red, 25% opaque dashed lines)
-    twoDContext.strokeStyle = 'rgba(255, 0, 0, 0.25)'
-    twoDContext.lineWidth = 2
-    twoDContext.setLineDash([10, 5])
-
-    // Top margin line (horizontal)
-    twoDContext.beginPath()
-    twoDContext.moveTo(0, config.marginTop)
-    twoDContext.lineTo(dimensions.width, config.marginTop)
-    twoDContext.stroke()
-
-    // Bottom margin line (horizontal)
-    twoDContext.beginPath()
-    twoDContext.moveTo(0, dimensions.height - config.marginBottom)
-    twoDContext.lineTo(dimensions.width, dimensions.height - config.marginBottom)
-    twoDContext.stroke()
-
-    // Left margin line (vertical)
-    twoDContext.beginPath()
-    twoDContext.moveTo(config.marginLeft, 0)
-    twoDContext.lineTo(config.marginLeft, dimensions.height)
-    twoDContext.stroke()
-
-    // Right margin line (vertical)
-    twoDContext.beginPath()
-    twoDContext.moveTo(dimensions.width - config.marginRight, 0)
-    twoDContext.lineTo(dimensions.width - config.marginRight, dimensions.height)
-    twoDContext.stroke()
-
-    twoDContext.setLineDash([]) // reset to solid line
-
-    // Draw staff bounding boxes and numbers for ALL systems
-    for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx++) {
-      const systemStaffPositions = allStaffPositions[sysIdx] || []
-      for (let index = 0; index < systemStaffPositions.length; index += 1) {
-        const y = systemStaffPositions[index].y
-
-      // VexFlow's FULL bounding box (orange, includes above/below padding areas)
-      // This shows the complete space VexFlow reserves for each staff
-      twoDContext.strokeStyle = 'rgba(255, 165, 0, 0.35)'
+    if (showDebugOverlay.value) {
+      twoDContext.strokeStyle = 'rgba(255, 0, 0, 0.25)'
       twoDContext.lineWidth = 2
-      twoDContext.setLineDash([4, 4])
-      twoDContext.strokeRect(
-        config.marginLeft,
-        y,
-        config.staffWidth,
-        config.fullStaffHeight
-      )
-      twoDContext.setLineDash([])
+      twoDContext.setLineDash([10, 5])
 
-      // The 5-line staff area ONLY (blue, solid)
-      // This is the actual visible staff lines area within VexFlow's bounding box
-      // Offset by spaceAbovePx from the top of the bounding box
-      twoDContext.strokeStyle = 'rgba(0, 100, 255, 0.5)'
-      twoDContext.lineWidth = 1
-      twoDContext.strokeRect(
-        config.marginLeft,
-        y + config.spaceAbovePx,  // Offset by the "headroom" space above
-        config.staffWidth,
-        config.staffHeight        // Just the 5 lines (4 spaces)
-      )
-
-      // Draw horizontal line showing where VexFlow's TOP LINE actually renders
-      // VexFlow draws the first line at y + spaceAbovePx
-      twoDContext.strokeStyle = 'rgba(0, 180, 0, 0.6)'
-      twoDContext.lineWidth = 1
       twoDContext.beginPath()
-      twoDContext.moveTo(config.marginLeft - 10, y + config.spaceAbovePx)
-      twoDContext.lineTo(config.marginLeft + 20, y + config.spaceAbovePx)
+      twoDContext.moveTo(0, config.marginTop)
+      twoDContext.lineTo(dimensions.width, config.marginTop)
       twoDContext.stroke()
 
-      // Staff number: sits on the actual TOP LINE of the 5-line staff
-      // Position 1.5rem (24px) to the left of the staff
-      const leftOffset = 24
-      twoDContext.fillStyle = 'rgba(255, 0, 0, 0.7)'
-      twoDContext.font = 'bold 16px sans-serif'
-      twoDContext.textAlign = 'right'
-      twoDContext.textBaseline = 'alphabetic'
-      // Show system number and staff number (e.g., "1.3" for system 1, staff 3)
-      const staffLabel = allStaffPositions.length > 1 
-        ? `${sysIdx + 1}.${index + 1}` 
-        : String(index + 1)
-      twoDContext.fillText(
-        staffLabel,
-        config.marginLeft - leftOffset,
-        y + config.spaceAbovePx  // Text sits on the actual top line, not the bounding box top
-      )
+      twoDContext.beginPath()
+      twoDContext.moveTo(0, dimensions.height - config.marginBottom)
+      twoDContext.lineTo(dimensions.width, dimensions.height - config.marginBottom)
+      twoDContext.stroke()
+
+      twoDContext.beginPath()
+      twoDContext.moveTo(config.marginLeft, 0)
+      twoDContext.lineTo(config.marginLeft, dimensions.height)
+      twoDContext.stroke()
+
+      twoDContext.beginPath()
+      twoDContext.moveTo(dimensions.width - config.marginRight, 0)
+      twoDContext.lineTo(dimensions.width - config.marginRight, dimensions.height)
+      twoDContext.stroke()
+
+      twoDContext.setLineDash([])
+
+      for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
+        const systemStaffPositions = allStaffPositions[sysIdx] || []
+        const systemLayout = systemLayouts[sysIdx]
+        for (let index = 0; index < systemStaffPositions.length; index += 1) {
+          const y = systemStaffPositions[index].y
+          twoDContext.strokeStyle = 'rgba(255, 165, 0, 0.35)'
+          twoDContext.lineWidth = 2
+          twoDContext.setLineDash([4, 4])
+          twoDContext.strokeRect(
+            systemLayout?.effectiveMarginLeft ?? config.marginLeft,
+            y,
+            systemLayout?.effectiveStaffWidth ?? config.staffWidth,
+            config.fullStaffHeight
+          )
+          twoDContext.setLineDash([])
+
+          twoDContext.strokeStyle = 'rgba(0, 100, 255, 0.5)'
+          twoDContext.lineWidth = 1
+          twoDContext.strokeRect(
+            systemLayout?.effectiveMarginLeft ?? config.marginLeft,
+            y + config.spaceAbovePx,
+            systemLayout?.effectiveStaffWidth ?? config.staffWidth,
+            config.staffHeight
+          )
+
+          twoDContext.strokeStyle = 'rgba(0, 180, 0, 0.6)'
+          twoDContext.lineWidth = 1
+          twoDContext.beginPath()
+          twoDContext.moveTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) - 10, y + config.spaceAbovePx)
+          twoDContext.lineTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) + 20, y + config.spaceAbovePx)
+          twoDContext.stroke()
+
+          const leftOffset = 24
+          twoDContext.fillStyle = 'rgba(255, 0, 0, 0.7)'
+          twoDContext.font = 'bold 16px sans-serif'
+          twoDContext.textAlign = 'right'
+          twoDContext.textBaseline = 'alphabetic'
+          const staffLabel = systemsPerPage.value > 1
+            ? `${pagePlan.startSystemIndex + sysIdx + 1}.${index + 1}`
+            : String(index + 1)
+          twoDContext.fillText(
+            staffLabel,
+            (systemLayout?.effectiveMarginLeft ?? config.marginLeft) - leftOffset,
+            y + config.spaceAbovePx
+          )
+        }
       }
+
+      console.log('Staff config:', {
+        page: pagePlan.pageIndex + 1,
+        usableHeight: dimensions.height - config.marginTop - config.marginBottom,
+        totalStavesHeight: config.staffCount * config.fullStaffHeight,
+        totalGapsHeight: (config.staffCount - 1) * config.staffGap,
+        totalContentHeight: config.staffCount * config.fullStaffHeight + (config.staffCount - 1) * config.staffGap,
+        lastStaffBottom: config.marginTop + (config.staffCount - 1) * (config.fullStaffHeight + config.staffGap) + config.fullStaffHeight,
+        bottomMarginLine: dimensions.height - config.marginBottom,
+        staffHeight: config.staffHeight,
+        fullStaffHeight: config.fullStaffHeight,
+        spaceAbovePx: config.spaceAbovePx,
+        spaceBelowPx: config.spaceBelowPx,
+        staffGap: config.staffGap
+      })
     }
 
-    // Log calculated values for debugging
-    console.log('Staff config:', {
-      usableHeight: dimensions.height - config.marginTop - config.marginBottom,
-      totalStavesHeight: config.staffCount * config.fullStaffHeight,
-      totalGapsHeight: (config.staffCount - 1) * config.staffGap,
-      totalContentHeight: config.staffCount * config.fullStaffHeight + (config.staffCount - 1) * config.staffGap,
-      lastStaffBottom: config.marginTop + (config.staffCount - 1) * (config.fullStaffHeight + config.staffGap) + config.fullStaffHeight,
-      bottomMarginLine: dimensions.height - config.marginBottom,
-      staffHeight: config.staffHeight,
-      fullStaffHeight: config.fullStaffHeight,
-      spaceAbovePx: config.spaceAbovePx,
-      spaceBelowPx: config.spaceBelowPx,
-      staffGap: config.staffGap
-    })
-  }
-  
-  // FIX: VexFlow's resize() overwrites the canvas style with full resolution values.
-  // We must manually re-apply the correct display dimensions after VexFlow is done.
-  if (canvas && canvasDisplayWidth.value > 0 && canvasDisplayHeight.value > 0) {
-    canvas.style.width = canvasDisplayWidth.value + 'px'
-    canvas.style.height = canvasDisplayHeight.value + 'px'
-    // console.log('%c[drawStaves] Applied display size fix:', 'color: red; font-weight: bold', {
-    //   width: canvasDisplayWidth.value,
-    //   height: canvasDisplayHeight.value
-    // })
+    if (showMarginaliaFrameBorder.value && pagePlan.marginaliaLayout?.hasVisibleContent) {
+      drawFrameBorder(twoDContext, pagePlan.marginaliaLayout.frameRect)
+    }
+
+    if (showSystemFrameBorders.value) {
+      drawFrameBorder(twoDContext, {
+        x: config.marginLeft,
+        y: config.marginTop + reservedTopHeight,
+        width: Math.max(0, dimensions.width - config.marginLeft - config.marginRight),
+        height: Math.max(0, dimensions.height - config.marginBottom - (config.marginTop + reservedTopHeight)),
+      })
+    }
+
+    if (canvasDisplayWidth.value > 0 && canvasDisplayHeight.value > 0) {
+      canvas.style.width = canvasDisplayWidth.value + 'px'
+      canvas.style.height = canvasDisplayHeight.value + 'px'
+    }
   }
 }
 
@@ -2340,9 +4121,14 @@ watch(
     selectedPaperSize,
     selectedOrientation,
     staffCount,
-    showBarlines,
+    systemsPerPage,
+    systemSpacing,
+    showLeftBarline,
+    showRightBarline,
+    rightBarlineSpanMode,
     verticalAlignment,
     interStaveSpacing,
+    customStaffGaps,
     spatiumValue,
     spaceAboveStaffLn,
     spaceBelowStaffLn,
@@ -2351,11 +4137,15 @@ watch(
     marginBottom,
     marginLeft,
     showDebugOverlay,
+    showMarginaliaFrameBorder,
+    showSystemFrameBorders,
     // Instrument names settings - first line
     showInstrumentNames,
     nameDisplayMode,
     autoIndentForNames,
     nameDistanceSpatium,
+    repeatedNameDistanceSpatium,
+    abbreviateAfterFirstSystem,
     nameFontFamily,
     nameFontSize,
     nameFontWeight,
@@ -2367,6 +4157,7 @@ watch(
     secondLineFontStyle,
     useSecondLineInAbbr,
     moveSecondLineToFirst,
+    marginalia,
     staves  // Deep watch on staves array for name changes
   ],
   async () => {
@@ -2438,11 +4229,16 @@ watch(drawerOpen, () => {
   calculateContainerSize('drawerOpen-watcher')
 })
 
+watch(zoomPercent, () => {
+  calculateContainerSize('zoomPercent-watcher')
+})
+
 // Sync staves array with staffCount changes
 watch(staffCount, (newCount, oldCount) => {
   if (newCount === null || newCount === undefined) return
   
   const currentLength = staves.value.length
+  const nextGapCount = Math.max(0, newCount - 1)
   
   if (newCount > currentLength) {
     // Add new staff definitions
@@ -2455,6 +4251,17 @@ watch(staffCount, (newCount, oldCount) => {
     staves.value = staves.value.slice(0, newCount)
     console.log(`[staves sync] Removed ${currentLength - newCount} staff definitions`)
   }
+
+  staves.value = staves.value.map((staff, index) => normalizeStaffDefinition(staff, index))
+
+  customStaffGaps.value = customStaffGaps.value.slice(0, nextGapCount)
+  while (customStaffGaps.value.length < nextGapCount) {
+    customStaffGaps.value.push(undefined)
+  }
+
+  savedCustomStaffGapsBeforeSpread.value = normalizeGapOverrides(newCount, savedCustomStaffGapsBeforeSpread.value)
+
+  syncAllGroupSpaceAfterFromCustomStaffGaps()
 }, { immediate: true })  // Run immediately to initialize staves array
 
 // Close nested accordions when parent Instrument Names accordion closes
@@ -2465,10 +4272,17 @@ watch(instrumentNamesAccordionOpen, (isOpen) => {
   }
 })
 
+watch(bracketsAccordionOpen, (isOpen) => {
+  if (!isOpen && currentBracketType.value) {
+    handleBracketTypeChange(null)
+  }
+})
+
 // Lifecycle hooks
 onMounted(async () => {
   console.log('%c[onMounted] START', 'color: purple; font-weight: bold')
   updatePrintStyles()
+  await loadSavedPresets()
   
   // Calculate container size and render after DOM is ready
   console.log('  Calling initial calculateContainerSize...')
@@ -2490,5 +4304,3 @@ onUnmounted(() => {
   stopHoldIncrement()
 })
 </script>
-
-

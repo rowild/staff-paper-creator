@@ -18,6 +18,9 @@
   main {
     margin-left: 0 !important;
     margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
   }
 
   /* Reset body for clean printing */
@@ -25,6 +28,12 @@
     margin: 0 !important;
     padding: 0 !important;
     background: white !important;
+  }
+
+  html, body, #app {
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
   }
 
   /* Main container adjustments */
@@ -45,47 +54,59 @@
     border: none !important;
   }
 
-  /* Canvas container fills the page */
+  /* Wrappers become neutral layout containers */
+  #staff-container,
   #canvas-container {
-    page-break-inside: avoid;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
     box-shadow: none !important;
-    width: 100% !important;
-    height: 100% !important;
     display: block !important;
-    background: white !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
   }
 
-  /* Canvas scales to fit the page exactly */
-  #staff-canvas {
+  .staff-page-wrapper {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .staff-page-wrapper:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  .staff-page-canvas {
     display: block !important;
     width: 100% !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-  }
-
-  /* Ensure staff container doesn't add extra spacing */
-  #staff-container {
-    margin: 0 !important;
-    padding: 0 !important;
-    min-height: auto !important;
-    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: white !important;
   }
 
   /* Canvas section should be visible and properly styled */
+  main,
   section {
     margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
   }
 
-  /* Ensure canvas container and canvas are visible */
-  #canvas-container,
-  #staff-canvas {
+  /* Ensure canvas is visible */
+  .staff-page-canvas {
     display: block !important;
     visibility: visible !important;
   }
@@ -114,22 +135,6 @@
   .flex.gap-2 {
     flex-direction: column;
   }
-}
-
-/* Canvas container styling */
-#canvas-container {
-  display: inline-block;
-  background: white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-#staff-container {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  min-height: 400px;
-  overflow-x: auto;
-  overflow-y: hidden;
 }
 
 /* Custom scrollbar styling for horizontal scroll */
@@ -165,9 +170,4 @@ select:focus, button:focus {
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-/* Paper information display improvement */
-.bg-gray-100 {
-  border-left: 4px solid #3b82f6;
 }
