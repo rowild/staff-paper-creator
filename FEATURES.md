@@ -2,6 +2,16 @@
 
 ## Completed Features ✅
 
+### v0.1.3
+- [x] Marginalia show / hide toggle that disables rendering without clearing content
+- [x] Shared icon-based text-style toolbar with tooltips
+- [x] Multi-select text styling for instrument names
+- [x] Multi-select text styling for marginalia content and prefix labels
+- [x] Multi-select text styling for bracket group names
+- [x] Canvas-rendered underline and strike-through decorations
+- [x] Corrected underline gap and strike-through vertical alignment
+- [x] Composer moved before lyricist in the marginalia sidebar
+
 ### v0.1.2
 - [x] Viewport-locked editing shell with no page-level scrolling
 - [x] Actual viewport-based canvas sizing using the `#staff-container` region

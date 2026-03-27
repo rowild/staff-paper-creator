@@ -748,20 +748,7 @@
                     <!-- Styles row -->
                     <div class="flex items-center gap-1">
                       <span class="text-xs text-gray-500 w-10">Style</span>
-                      <select
-                        v-model="nameFontWeight"
-                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="normal">Normal</option>
-                        <option value="bold">Bold</option>
-                      </select>
-                      <select
-                        v-model="nameFontStyle"
-                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="normal">Normal</option>
-                        <option value="italic">Italic</option>
-                      </select>
+                      <TextStyleToggleGroup v-model="nameTextStyleModel" />
                     </div>
                   </div>
 
@@ -793,20 +780,7 @@
                     <!-- Styles row -->
                     <div class="flex items-center gap-1 mb-2">
                       <span class="text-xs text-gray-500 w-10">Style</span>
-                      <select
-                        v-model="secondLineFontWeight"
-                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="normal">Normal</option>
-                        <option value="bold">Bold</option>
-                      </select>
-                      <select
-                        v-model="secondLineFontStyle"
-                        class="flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      >
-                        <option value="normal">Normal</option>
-                        <option value="italic">Italic</option>
-                      </select>
+                      <TextStyleToggleGroup v-model="secondLineTextStyleModel" />
                     </div>
 
                     <!-- Info text (italic) -->
@@ -1052,6 +1026,29 @@
             </p>
           </div>
 
+          <div class="rounded border border-gray-200 bg-white p-3">
+            <button
+              type="button"
+              @click="showMarginalia = !showMarginalia"
+              class="flex w-full items-center justify-between"
+            >
+              <span class="text-xs text-gray-600">Show / hide</span>
+              <span
+                :class="[
+                  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                  showMarginalia ? 'bg-blue-600' : 'bg-gray-300'
+                ]"
+              >
+                <span
+                  :class="[
+                    'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                    showMarginalia ? 'translate-x-5' : 'translate-x-1'
+                  ]"
+                ></span>
+              </span>
+            </button>
+          </div>
+
           <div
             v-for="field in marginaliaFieldOptions"
             :key="field.key"
@@ -1076,6 +1073,12 @@
                   </option>
                 </select>
               </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-600 w-1/3">Text style</span>
+                <div class="w-2/3">
+                  <TextStyleToggleGroup v-model="marginalia[field.key].textStyles" />
+                </div>
+              </div>
               <div v-if="MARGINALIA_FIELD_SPECS[field.key].prefix" class="rounded border border-dashed border-gray-200 p-2">
                 <div class="mb-2 text-[11px] font-medium uppercase tracking-wide text-gray-500">Prefix</div>
                 <input
@@ -1095,6 +1098,12 @@
                         {{ opt.label }}
                       </option>
                     </select>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-600 w-1/3">Text style</span>
+                    <div class="w-2/3">
+                      <TextStyleToggleGroup v-model="marginalia[field.key].prefixTextStyles" />
+                    </div>
                   </div>
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs text-gray-600">Text size</span>
@@ -1581,9 +1590,11 @@ import { useCanvasEvents } from './composables/useCanvasEvents.js'
 import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
 import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
 import { listStaffPaperPresets, saveStaffPaperPreset } from './utils/presetStorage.js'
+import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import BracketsSidebar from './components/BracketsSidebar.vue'
 import SavePresetDialog from './components/SavePresetDialog.vue'
+import TextStyleToggleGroup from './components/TextStyleToggleGroup.vue'
 import packageJson from '../package.json'
 
 const version = packageJson.version
@@ -1646,11 +1657,12 @@ const MARGINALIA_FIELD_SPECS = Object.freeze({
   },
 })
 const MARGINALIA_RIGHT_ORDER = Object.freeze(['composer', 'arranger'])
+const MARGINALIA_SIDEBAR_ORDER = Object.freeze(['title', 'subtitle', 'composer', 'lyricist', 'arranger'])
 const marginaliaFieldOptions = Object.freeze(
-  Object.entries(MARGINALIA_FIELD_SPECS).map(([key, spec]) => ({
+  MARGINALIA_SIDEBAR_ORDER.map((key) => ({
     key,
-    label: spec.label,
-    placeholder: spec.placeholder,
+    label: MARGINALIA_FIELD_SPECS[key].label,
+    placeholder: MARGINALIA_FIELD_SPECS[key].placeholder,
   }))
 )
 
@@ -1662,6 +1674,10 @@ const MARGINALIA_ALIGNMENT_OPTIONS = Object.freeze([
 
 const createMarginaliaField = (fieldKey, content = '') => {
   const spec = MARGINALIA_FIELD_SPECS[fieldKey]
+  const defaultTextStyles = resolveTextStyles({
+    fontWeight: spec.fontWeight,
+    fontStyle: spec.fontStyle,
+  })
 
   return {
     content,
@@ -1669,12 +1685,14 @@ const createMarginaliaField = (fieldKey, content = '') => {
     y: 0,
     fontFamily: spec.defaultFontFamily,
     fontSize: spec.defaultFontSize,
+    textStyles: [...defaultTextStyles],
     align: spec.defaultAlign,
     prefixText: spec.prefix || '',
     prefixX: 0,
     prefixY: 0,
     prefixFontFamily: spec.defaultFontFamily,
     prefixFontSize: spec.defaultFontSize,
+    prefixTextStyles: [...defaultTextStyles],
   }
 }
 
@@ -2101,6 +2119,7 @@ const abbreviateAfterFirstSystem = ref(false)
 const zoomPercent = ref(100)
 const zoomOptions = Object.freeze([50, 100, 200, 400])
 const marginalia = ref(createMarginaliaState())
+const showMarginalia = ref(true)
 const showMarginaliaFrameBorder = ref(false)
 const showSystemFrameBorders = ref(false)
 
@@ -2324,6 +2343,7 @@ const createBracketGroup = (startIndex, endIndex, connectorType) => {
     connectorType: connectorType || currentBracketType.value,
     name: '',
     showGroupName: false,
+    textStyles: [],
     xOffset: 0,  // Horizontal offset in pixels (0 = default position)
     spaceAfter: 0,
   }
@@ -2369,12 +2389,14 @@ const nameFontFamily = ref('serif') // Shared by both lines
 const nameFontSize = ref(16) // First line font size (px)
 const nameFontWeight = ref('normal') // 'normal' | 'bold'
 const nameFontStyle = ref('normal') // 'normal' | 'italic'
+const nameTextDecorations = ref([])
 
 // Global font settings for instrument names - SECOND LINE
 const secondLineFontFamily = ref('serif') // Second line font family
 const secondLineFontSize = ref(12) // Second line font size (px)
 const secondLineFontWeight = ref('normal') // 'normal' | 'bold'
 const secondLineFontStyle = ref('italic') // 'normal' | 'italic' - often italic for "in Bb"
+const secondLineTextDecorations = ref([])
 const useSecondLineInAbbr = ref(false) // Global: show second line in abbreviated mode
 const moveSecondLineToFirst = ref(false) // Global: append second line to first line in abbreviated mode
 const builtInPresets = BUILT_IN_PRESETS
@@ -2394,6 +2416,23 @@ const fontFamilyOptions = Object.freeze([
   { value: 'Arial, sans-serif', label: 'Arial' },
   { value: 'Helvetica, sans-serif', label: 'Helvetica' },
 ])
+
+const createTextStyleModel = (fontWeightRef, fontStyleRef, decorationRef) => computed({
+  get: () => resolveTextStyles({
+    fontWeight: fontWeightRef.value,
+    fontStyle: fontStyleRef.value,
+    decorations: decorationRef.value,
+  }),
+  set: (styles) => {
+    const normalized = normalizeTextStyles(styles)
+    fontWeightRef.value = normalized.includes('bold') ? 'bold' : 'normal'
+    fontStyleRef.value = normalized.includes('italic') ? 'italic' : 'normal'
+    decorationRef.value = getTextDecorations(normalized)
+  },
+})
+
+const nameTextStyleModel = createTextStyleModel(nameFontWeight, nameFontStyle, nameTextDecorations)
+const secondLineTextStyleModel = createTextStyleModel(secondLineFontWeight, secondLineFontStyle, secondLineTextDecorations)
 
 const CLEF_OPTIONS = Object.freeze([
   { value: '', label: 'None' },
@@ -2786,8 +2825,11 @@ const calculateNameIndent = (ctx, displayMode, systemIndex = 0, systemGroups = [
   if (!ctx) return 0
   
   // Set font for measurement
-  const fontString = `${nameFontStyle.value} ${nameFontWeight.value} ${nameFontSize.value}px ${nameFontFamily.value}`
-  ctx.font = fontString
+  ctx.font = buildCanvasFontString({
+    fontFamily: nameFontFamily.value,
+    fontSize: nameFontSize.value,
+    textStyles: nameTextStyleModel.value,
+  })
   
   let maxWidth = 0
   for (const staff of staves.value) {
@@ -2923,6 +2965,11 @@ const normalizeMarginaliaData = (input = {}) => {
     field.fontFamily = typeof field.fontFamily === 'string' && field.fontFamily.trim() !== ''
       ? field.fontFamily
       : spec.defaultFontFamily
+    field.textStyles = resolveTextStyles({
+      styles: field.textStyles,
+      fontWeight: spec.fontWeight,
+      fontStyle: spec.fontStyle,
+    })
     field.align = MARGINALIA_ALIGNMENT_OPTIONS.some(option => option.value === field.align)
       ? field.align
       : spec.defaultAlign
@@ -2935,6 +2982,11 @@ const normalizeMarginaliaData = (input = {}) => {
     field.prefixFontFamily = typeof field.prefixFontFamily === 'string' && field.prefixFontFamily.trim() !== ''
       ? field.prefixFontFamily
       : spec.defaultFontFamily
+    field.prefixTextStyles = resolveTextStyles({
+      styles: field.prefixTextStyles,
+      fontWeight: spec.fontWeight,
+      fontStyle: spec.fontStyle,
+    })
   }
 
   return normalized
@@ -2990,7 +3042,15 @@ const getMarginaliaFontString = (fieldKey, fieldState) => {
     ? fieldState.fontFamily
     : spec.defaultFontFamily
 
-  return `${spec.fontStyle} ${spec.fontWeight} ${fontSize}px ${fontFamily}`
+  return buildCanvasFontString({
+    fontFamily,
+    fontSize,
+    textStyles: resolveTextStyles({
+      styles: fieldState?.textStyles,
+      fontWeight: spec.fontWeight,
+      fontStyle: spec.fontStyle,
+    }),
+  })
 }
 
 const getMarginaliaPrefixFontString = (fieldKey, fieldState) => {
@@ -3002,7 +3062,15 @@ const getMarginaliaPrefixFontString = (fieldKey, fieldState) => {
     ? fieldState.prefixFontFamily
     : spec.defaultFontFamily
 
-  return `${spec.fontStyle} ${spec.fontWeight} ${fontSize}px ${fontFamily}`
+  return buildCanvasFontString({
+    fontFamily,
+    fontSize,
+    textStyles: resolveTextStyles({
+      styles: fieldState?.prefixTextStyles,
+      fontWeight: spec.fontWeight,
+      fontStyle: spec.fontStyle,
+    }),
+  })
 }
 
 const getMarginaliaLineHeight = (fieldKey, fieldState) => {
@@ -3069,6 +3137,10 @@ const createEmptyMarginaliaLayout = (dimensions, margins) => ({
 })
 
 const calculateMarginaliaLayout = (dimensions, margins) => {
+  if (!showMarginalia.value) {
+    return createEmptyMarginaliaLayout(dimensions, margins)
+  }
+
   const titleItems = []
   let titleBlockY = margins.top
 
@@ -3086,6 +3158,8 @@ const calculateMarginaliaLayout = (dimensions, margins) => {
       y: titleBlockY + fieldState.y,
       align: fieldState.align || spec.defaultAlign,
       font: getMarginaliaFontString(fieldKey, fieldState),
+      fontSize: fieldState.fontSize,
+      textStyles: fieldState.textStyles,
       lineHeight,
     })
     titleBlockY += lineHeight + spec.gapAfter
@@ -3125,6 +3199,8 @@ const calculateMarginaliaLayout = (dimensions, margins) => {
         y: prefixY,
         align: 'left',
         font: prefixFont,
+        fontSize: lyricistState.prefixFontSize,
+        textStyles: lyricistState.prefixTextStyles,
         lineHeight: getMarginaliaPrefixLineHeight('lyricist', lyricistState),
       })
     }
@@ -3135,6 +3211,8 @@ const calculateMarginaliaLayout = (dimensions, margins) => {
       y: contentY,
       align: 'left',
       font: contentFont,
+      fontSize: lyricistState.fontSize,
+      textStyles: lyricistState.textStyles,
       lineHeight: getMarginaliaLineHeight('lyricist', lyricistState),
     })
   }
@@ -3167,6 +3245,8 @@ const calculateMarginaliaLayout = (dimensions, margins) => {
       y: contentY,
       align: 'right',
       font: contentFont,
+      fontSize: fieldState.fontSize,
+      textStyles: fieldState.textStyles,
       lineHeight,
     })
 
@@ -3178,6 +3258,8 @@ const calculateMarginaliaLayout = (dimensions, margins) => {
         y: prefixY,
         align: 'right',
         font: prefixFont,
+        fontSize: fieldState.prefixFontSize,
+        textStyles: fieldState.prefixTextStyles,
         lineHeight: getMarginaliaPrefixLineHeight(fieldKey, fieldState),
       })
     }
@@ -3228,6 +3310,7 @@ const normalizeGroupDefinition = (group = {}) => {
     connectorType: group.connectorType || 'BRACKET',
     name: group.name || '',
     showGroupName: group.showGroupName ?? false,
+    textStyles: normalizeTextStyles(group.textStyles),
     xOffset,
     spaceAfter,
   }
@@ -3299,14 +3382,17 @@ const createPresetSnapshot = () => ({
     nameFontSize: nameFontSize.value,
     nameFontWeight: nameFontWeight.value,
     nameFontStyle: nameFontStyle.value,
+    nameTextDecorations: cloneValue(nameTextDecorations.value),
     secondLineFontFamily: secondLineFontFamily.value,
     secondLineFontSize: secondLineFontSize.value,
     secondLineFontWeight: secondLineFontWeight.value,
     secondLineFontStyle: secondLineFontStyle.value,
+    secondLineTextDecorations: cloneValue(secondLineTextDecorations.value),
     useSecondLineInAbbr: useSecondLineInAbbr.value,
     moveSecondLineToFirst: moveSecondLineToFirst.value,
   },
   marginalia: {
+    show: showMarginalia.value,
     fields: cloneValue(toRaw(marginalia.value)),
     showFrameBorder: showMarginaliaFrameBorder.value,
     showSystemBorders: showSystemFrameBorders.value,
@@ -3393,13 +3479,24 @@ const applyPresetData = (presetData) => {
   nameFontSize.value = instrumentNames.nameFontSize ?? nameFontSize.value
   nameFontWeight.value = instrumentNames.nameFontWeight || nameFontWeight.value
   nameFontStyle.value = instrumentNames.nameFontStyle || nameFontStyle.value
+  nameTextDecorations.value = getTextDecorations(
+    resolveTextStyles({
+      decorations: instrumentNames.nameTextDecorations,
+    })
+  )
   secondLineFontFamily.value = instrumentNames.secondLineFontFamily || secondLineFontFamily.value
   secondLineFontSize.value = instrumentNames.secondLineFontSize ?? secondLineFontSize.value
   secondLineFontWeight.value = instrumentNames.secondLineFontWeight || secondLineFontWeight.value
   secondLineFontStyle.value = instrumentNames.secondLineFontStyle || secondLineFontStyle.value
+  secondLineTextDecorations.value = getTextDecorations(
+    resolveTextStyles({
+      decorations: instrumentNames.secondLineTextDecorations,
+    })
+  )
   useSecondLineInAbbr.value = instrumentNames.useSecondLineInAbbr ?? useSecondLineInAbbr.value
   moveSecondLineToFirst.value = instrumentNames.moveSecondLineToFirst ?? moveSecondLineToFirst.value
   marginalia.value = normalizeMarginaliaData(marginaliaData)
+  showMarginalia.value = marginaliaData.show ?? true
   showMarginaliaFrameBorder.value = marginaliaData.showFrameBorder ?? false
   showSystemFrameBorders.value = marginaliaData.showSystemBorders ?? false
 
@@ -3527,15 +3624,107 @@ const handleCanvasWheel = (event) => {
   zoomPercent.value = Math.min(1000, Math.max(10, zoomPercent.value + delta))
 }
 
+const getTextDecorationBounds = (anchorX, width, align = 'left') => {
+  if (align === 'center') {
+    return { startX: anchorX - (width / 2), endX: anchorX + (width / 2) }
+  }
+
+  if (align === 'right' || align === 'end') {
+    return { startX: anchorX - width, endX: anchorX }
+  }
+
+  return { startX: anchorX, endX: anchorX + width }
+}
+
+const getTextDecorationYPositions = ({ y, baseline = 'alphabetic', ascent, descent, fontSize }) => {
+  const gap = Math.max(1, fontSize * 0.08)
+
+  if (baseline === 'top') {
+    const topY = y
+    const bottomY = topY + ascent + descent
+    return {
+      underlineY: bottomY + gap,
+      strikeY: topY + ((ascent + descent) / 2),
+    }
+  }
+
+  if (baseline === 'middle') {
+    const topY = y - ((ascent + descent) / 2)
+    const bottomY = topY + ascent + descent
+    return {
+      underlineY: bottomY + gap,
+      strikeY: topY + ((ascent + descent) / 2),
+    }
+  }
+
+  return {
+    underlineY: y + descent + gap,
+    strikeY: y + ((descent - ascent) / 2),
+  }
+}
+
+const drawStyledText = (ctx, {
+  text,
+  x,
+  y,
+  font,
+  fontSize,
+  textStyles = [],
+  align = 'left',
+  baseline = 'alphabetic',
+  color = '#000000',
+}) => {
+  if (!text) return
+
+  const normalizedStyles = normalizeTextStyles(textStyles)
+
+  ctx.save()
+  ctx.font = font
+  ctx.textAlign = align
+  ctx.textBaseline = baseline
+  ctx.fillStyle = color
+  ctx.fillText(text, x, y)
+
+  if (normalizedStyles.includes('underline') || normalizedStyles.includes('strikethrough')) {
+    const metrics = ctx.measureText(text)
+    const width = metrics.width
+    const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.8
+    const descent = metrics.actualBoundingBoxDescent || fontSize * 0.2
+    const { startX, endX } = getTextDecorationBounds(x, width, align)
+    const { underlineY, strikeY } = getTextDecorationYPositions({ y, baseline, ascent, descent, fontSize })
+
+    ctx.beginPath()
+    ctx.strokeStyle = color
+    ctx.lineWidth = Math.max(1, Math.round(fontSize / 14))
+
+    if (normalizedStyles.includes('underline')) {
+      ctx.moveTo(startX, underlineY)
+      ctx.lineTo(endX, underlineY)
+    }
+
+    if (normalizedStyles.includes('strikethrough')) {
+      ctx.moveTo(startX, strikeY)
+      ctx.lineTo(endX, strikeY)
+    }
+
+    ctx.stroke()
+  }
+
+  ctx.restore()
+}
+
 const drawMarginaliaItems = (ctx, marginaliaLayout) => {
   for (const item of marginaliaLayout.items || []) {
-    ctx.save()
-    ctx.font = item.font
-    ctx.textAlign = item.align
-    ctx.textBaseline = 'top'
-    ctx.fillStyle = '#000000'
-    ctx.fillText(item.text, item.x, item.y)
-    ctx.restore()
+    drawStyledText(ctx, {
+      text: item.text,
+      x: item.x,
+      y: item.y,
+      font: item.font,
+      fontSize: item.fontSize || 16,
+      textStyles: item.textStyles,
+      align: item.align,
+      baseline: 'top',
+    })
   }
 }
 
@@ -3682,10 +3871,17 @@ const drawStaves = () => {
             const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
             const labelAnchorX = getSystemLabelAnchorX(effectiveMarginLeft, systemGroups)
             const textX = labelAnchorX - getSystemNameGapPx(systemIndex, displayMode)
-            const mainFontString = `${nameFontStyle.value} ${nameFontWeight.value} ${nameFontSize.value}px ${nameFontFamily.value}`
-            const secondFontString = `${secondLineFontStyle.value} ${secondLineFontWeight.value} ${secondLineFontSize.value}px ${secondLineFontFamily.value}`
+            const mainFontString = buildCanvasFontString({
+              fontFamily: nameFontFamily.value,
+              fontSize: nameFontSize.value,
+              textStyles: nameTextStyleModel.value,
+            })
+            const secondFontString = buildCanvasFontString({
+              fontFamily: secondLineFontFamily.value,
+              fontSize: secondLineFontSize.value,
+              textStyles: secondLineTextStyleModel.value,
+            })
             twoDContext.fillStyle = '#000000'
-            twoDContext.textAlign = 'right'
 
             if (hasSecondLine && displayMode === 'full') {
               const mainLineHeight = nameFontSize.value * 1.2
@@ -3694,20 +3890,42 @@ const drawStaves = () => {
               const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
               const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
 
-              twoDContext.font = mainFontString
-              twoDContext.textBaseline = 'middle'
-              twoDContext.fillText(displayName, textX, topLineY)
+              drawStyledText(twoDContext, {
+                text: displayName,
+                x: textX,
+                y: topLineY,
+                font: mainFontString,
+                fontSize: nameFontSize.value,
+                textStyles: nameTextStyleModel.value,
+                align: 'right',
+                baseline: 'middle',
+              })
 
-              twoDContext.font = secondFontString
-              twoDContext.fillText(staffDef.secondLine, textX, bottomLineY)
+              drawStyledText(twoDContext, {
+                text: staffDef.secondLine,
+                x: textX,
+                y: bottomLineY,
+                font: secondFontString,
+                fontSize: secondLineFontSize.value,
+                textStyles: secondLineTextStyleModel.value,
+                align: 'right',
+                baseline: 'middle',
+              })
             } else if (displayMode === 'abbreviated' && hasSecondLine && useSecondLineInAbbr.value) {
               const secondLineText = staffDef.secondLineAbbr || staffDef.secondLine
 
               if (moveSecondLineToFirst.value) {
                 const combinedName = `${displayName} ${secondLineText}`
-                twoDContext.font = mainFontString
-                twoDContext.textBaseline = 'middle'
-                twoDContext.fillText(combinedName, textX, staffCenterY)
+                drawStyledText(twoDContext, {
+                  text: combinedName,
+                  x: textX,
+                  y: staffCenterY,
+                  font: mainFontString,
+                  fontSize: nameFontSize.value,
+                  textStyles: nameTextStyleModel.value,
+                  align: 'right',
+                  baseline: 'middle',
+                })
               } else {
                 const mainLineHeight = nameFontSize.value * 1.2
                 const secLineHeight = secondLineFontSize.value * 1.2
@@ -3715,17 +3933,39 @@ const drawStaves = () => {
                 const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
                 const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
 
-                twoDContext.font = mainFontString
-                twoDContext.textBaseline = 'middle'
-                twoDContext.fillText(displayName, textX, topLineY)
+                drawStyledText(twoDContext, {
+                  text: displayName,
+                  x: textX,
+                  y: topLineY,
+                  font: mainFontString,
+                  fontSize: nameFontSize.value,
+                  textStyles: nameTextStyleModel.value,
+                  align: 'right',
+                  baseline: 'middle',
+                })
 
-                twoDContext.font = secondFontString
-                twoDContext.fillText(secondLineText, textX, bottomLineY)
+                drawStyledText(twoDContext, {
+                  text: secondLineText,
+                  x: textX,
+                  y: bottomLineY,
+                  font: secondFontString,
+                  fontSize: secondLineFontSize.value,
+                  textStyles: secondLineTextStyleModel.value,
+                  align: 'right',
+                  baseline: 'middle',
+                })
               }
             } else {
-              twoDContext.font = mainFontString
-              twoDContext.textBaseline = 'middle'
-              twoDContext.fillText(displayName, textX, staffCenterY)
+              drawStyledText(twoDContext, {
+                text: displayName,
+                x: textX,
+                y: staffCenterY,
+                font: mainFontString,
+                fontSize: nameFontSize.value,
+                textStyles: nameTextStyleModel.value,
+                align: 'right',
+                baseline: 'middle',
+              })
             }
           }
         }
@@ -3980,11 +4220,20 @@ const drawStaves = () => {
           const centerY = (topY + bottomY) / 2
           const textX = bracketX - 12
 
-          twoDContext.font = '16px serif'
-          twoDContext.textAlign = 'right'
-          twoDContext.textBaseline = 'middle'
-          twoDContext.fillStyle = '#000000'
-          twoDContext.fillText(group.name, textX, centerY)
+          drawStyledText(twoDContext, {
+            text: group.name,
+            x: textX,
+            y: centerY,
+            font: buildCanvasFontString({
+              fontFamily: 'serif',
+              fontSize: 16,
+              textStyles: group.textStyles || [],
+            }),
+            fontSize: 16,
+            textStyles: group.textStyles || [],
+            align: 'right',
+            baseline: 'middle',
+          })
         }
       })
     }
@@ -4262,6 +4511,7 @@ watch(
     marginBottom,
     marginLeft,
     showDebugOverlay,
+    showMarginalia,
     showMarginaliaFrameBorder,
     showSystemFrameBorders,
     // Instrument names settings - first line
@@ -4275,11 +4525,13 @@ watch(
     nameFontSize,
     nameFontWeight,
     nameFontStyle,
+    nameTextDecorations,
     // Instrument names settings - second line (global)
     secondLineFontFamily,
     secondLineFontSize,
     secondLineFontWeight,
     secondLineFontStyle,
+    secondLineTextDecorations,
     useSecondLineInAbbr,
     moveSecondLineToFirst,
     marginalia,

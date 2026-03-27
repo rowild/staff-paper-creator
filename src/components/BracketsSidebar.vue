@@ -108,6 +108,13 @@
               Display name
             </label>
           </div>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="text-xs text-gray-600 w-20">Text style</span>
+            <TextStyleToggleGroup
+              :model-value="group.textStyles || []"
+              @update:model-value="updateGroupTextStyles(group, $event)"
+            />
+          </div>
           <div class="mt-3 flex items-center justify-between gap-3">
             <div>
               <p class="text-xs text-gray-600">Space after group</p>
@@ -160,6 +167,7 @@
 
 <script setup>
 import { onBeforeUnmount, ref, watch } from 'vue'
+import TextStyleToggleGroup from './TextStyleToggleGroup.vue'
 
 const props = defineProps({
   groups: {
@@ -202,6 +210,11 @@ const updateGroupName = (group, newName) => {
 
 const updateGroupShowName = (group, showName) => {
   group.showGroupName = showName
+  emit('update-group', group)
+}
+
+const updateGroupTextStyles = (group, textStyles) => {
+  group.textStyles = textStyles
   emit('update-group', group)
 }
 

@@ -16,6 +16,9 @@ This app renders configurable blank staff paper for print. The current codebase 
 - Icon-first action controls with JS tooltips
 - Viewport-constrained canvas area with internal drag-to-pan for oversized pages
 - Two-line format summary showing paper, orientation, dimensions, and stave count
+- Marginalia visibility toggle that hides rendered marginalia without clearing its content
+- Shared icon-based text-style controls for instrument names, marginalia, and bracket group names
+- Canvas-rendered underline and strike-through support in the page preview
 
 ## Stack
 
@@ -80,6 +83,8 @@ Vitest specs live alongside the source under `src/`.
 - The main UI font is Rajdhani, with controls and tooltips using the same typeface
 - The page itself does not scroll during editing; canvas overflow is contained inside `#staff-container`
 - Oversized canvas layouts can be panned by dragging inside the staff viewport
+- Text formatting supports multi-select bold, italic, underline, and strike-through styling
+- Marginalia supports both visibility toggling and independent styling for content and prefix labels
 
 ## Related Docs
 

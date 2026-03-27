@@ -25,6 +25,7 @@ const createGroup = (id, startStaffIndex, endStaffIndex, connectorType = 'BRACKE
   connectorType,
   name: '',
   showGroupName: false,
+  textStyles: [],
   xOffset: 0,
   spaceAfter: 0,
 })
@@ -115,6 +116,8 @@ const createBuiltInPreset = (
         nameDistanceSpatium: 1.5,
         repeatedNameDistanceSpatium: 1,
         abbreviateAfterFirstSystem: false,
+        nameTextDecorations: [],
+        secondLineTextDecorations: [],
         ...instrumentNames,
       },
       marginalia: {

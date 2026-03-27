@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-03-27
+
+### Added
+- A reusable icon-based multi-select text-style control with tooltips for bold, italic, underline, and strike-through.
+- Text-style configuration for instrument names, marginalia content, marginalia prefixes, and bracket group names.
+- Canvas-side underline and strike-through rendering for all supported text elements in the page preview.
+- A top-level `Show / hide` control in the Marginalia panel so marginalia can be disabled without clearing field content.
+
+### Changed
+- The Marginalia sidebar order now places `Composer` before `Lyricist`.
+- Instrument-name formatting now uses a shared icon toolbar instead of separate bold/italic dropdowns.
+- Marginalia formatting now includes the same shared text-style toolbar for both main text and prefix labels.
+- Bracket group names now expose text-style controls in the brackets sidebar.
+
+### Fixed
+- Underline rendering now sits below the glyph bounds with a visible gap instead of touching the text.
+- Strike-through rendering now passes through the visual middle of the text instead of drawing too high.
+- Built-in preset defaults now include the new text-style fields so built-in data and saved preset data keep the same shape.
+
 ## [0.1.2] - 2026-03-27
 
 ### Added
