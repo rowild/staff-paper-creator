@@ -99,6 +99,11 @@ npm run test:watch # Run tests in watch mode
 - `const` and `ref`/`computed` for reactive state
 - ES6+ features (arrow functions, destructuring)
 
+## Critical Workflow Rules
+
+- **CRITICAL:** When working on styling, always search for existing style definitions in CSS files as well as Tailwind classes in templates. Do not assume the template is the only source of styling.
+- **CRITICAL:** When matching or changing styling, rewrite existing CSS rules into Tailwind utility classes wherever practical, and remove redundant hard-coded CSS afterwards.
+
 ---
 
 ## MCP Servers

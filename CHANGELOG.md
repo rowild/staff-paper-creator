@@ -5,6 +5,70 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0] - 2026-03-27
+
+### Added
+- Built-in ensemble and orchestral presets, including templates for string and classical orchestra layouts.
+- Browser-saved presets backed by IndexedDB, with a dedicated save dialog and preset browser.
+- Multi-system page layout with configurable `Systems per page` and `System spacing`.
+- Automatic multi-page canvas rendering when requested systems no longer fit on a single page.
+- Dedicated sidebar tabs for `Configuration`, `Marginalia`, and `Presets`.
+- Horizontal drag / touch-drag support for the sidebar tab ribbon.
+- Marginalia support for title, subtitle, lyricist, composer, and arranger.
+- Per-field marginalia controls for content, alignment, font family, text size, and x/y offsets.
+- Prefix controls for lyricist, composer, and arranger labels, including independent font and offset settings.
+- Marginalia/system frame debug borders.
+- Group-level spacing controls (`Space after group`) in the brackets sidebar.
+- Staff-level spacing controls (`Space after staff`) in the staff editor.
+- Built-in instrument preset lookup with abbreviation autocomplete and default-clef inference.
+- Per-staff symbol controls for clef, clef annotation, and time signature.
+- VexFlow documentation research saved to `.claude/documentation/vexflow-docu.md`.
+- OSMD evaluation notes saved to `.claude/plans/osmd-usage.md`.
+
+### Changed
+- Version bumped from `0.0.3` to `0.1.0`.
+- Default page margins are now `80` on all four sides.
+- Left barline and right barline are now controlled independently.
+- The first system draws a full-score left barline spanning all staves, and subsequent systems now do the same when the left barline is enabled.
+- Right barlines can now be drawn either per group or across the full score.
+- Repeated systems automatically use abbreviated instrument names; only the first system may show full names.
+- Instrument-name indentation now distinguishes between the first system and later systems.
+- Spread-evenly behavior was inverted to be authoritative:
+  - enabling it clears custom staff/group gap overrides temporarily and locks those controls
+  - disabling it restores the previous custom spacing values
+- Added a reset action for all custom spacing overrides.
+- Sidebar scrolling is now handled by a proper flex-based scroll region instead of a fixed viewport-height calculation.
+- Main canvas layout now fills the available browser height through flex layout instead of depending on an inner `maxHeight` constraint.
+- Top toolbar, app header, zoom controls, and canvas padding were tightened and realigned.
+- Left-side connector geometry was tuned so the thin full-score line sits on the stave start while heavy brackets/braces stay offset.
+
+### Fixed
+- `Systems per page` now rerenders the layout when changed.
+- A reactive clone bug that prevented the systems-per-page counter from changing was fixed.
+- Repeated systems now reduce left spacing correctly by measuring abbreviations instead of full names.
+- The left full-score barline now persists on systems after the first one.
+- The right barline is again drawn at the actual staff end after earlier regressions during clef work.
+- Sidebar scroll clipping at the bottom was fixed.
+
+### Technical Details
+- Introduced new utility modules:
+  - `src/utils/builtInPresets.js`
+  - `src/utils/instruments.js`
+  - `src/utils/presetStorage.js`
+- Added unit coverage for instrument preset matching and default clef inference in `src/utils/instruments.spec.js`.
+- Added `src/components/SavePresetDialog.vue` for preset persistence UI.
+- Refactored the sidebar to support tabbed panel content and draggable tab navigation.
+- Expanded the application state model in `src/App.vue` to include:
+  - systems-per-page and system-spacing layout data
+  - marginalia field data and prefix data
+  - per-staff gap overrides and spacing lock/restore state
+  - per-staff symbol metadata
+  - preset save/load state
+
+### Known Limitations
+- Clef rendering is currently disabled in the stave rendering path. The sidebar still exposes clef controls, but they do not yet affect the rendered page.
+- Bracket editing remains effectively first-page only under the current interaction model, even though overflow pages render correctly.
+
 ## [0.0.1] - 2025-10-15
 
 ### Added
