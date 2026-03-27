@@ -26,6 +26,7 @@
           v-for="mode in modes"
           :key="mode.id"
           @click="handleModeClick(mode.id, $event)"
+          v-tooltip="mode.tooltip || mode.label"
           :class="[
             'flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap',
             currentMode === mode.id

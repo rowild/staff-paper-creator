@@ -2,6 +2,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Rock+Salt&display=swap');
 @import "tailwindcss";
 
+html,
+body,
+#app {
+  font-family: 'Rajdhani', sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.tippy-box[data-theme~='light-border'] {
+  border-radius: 10px;
+  border-color: rgba(55, 65, 81, 0.14);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 16px 40px -22px rgba(15, 23, 42, 0.45);
+  color: #1f2937;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.tippy-box[data-theme~='light-border'] .tippy-content {
+  padding: 0.45rem 0.7rem;
+}
+
 /* Print-specific styles */
 @media print {
   /* Note: @page size is dynamically set in App.vue template based on user selection */

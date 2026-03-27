@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-03-27
+
+### Added
+- JS-based tooltips for the main action controls, zoom presets, and sidebar mode tabs.
+
+### Changed
+- The main UI now uses Rajdhani as the default application font.
+- The top save control now uses a disk icon and relies on a tooltip plus `aria-label` instead of visible button text.
+- Documented the pnpm-based project setup in the repository README.
+
+### Fixed
+- Removed the old `package-lock.json` from version control so `pnpm-lock.yaml` is the only lockfile source of truth.
+
 ## [0.1.0] - 2026-03-27
 
 ### Added

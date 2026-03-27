@@ -1399,6 +1399,7 @@
         <button
           type="button"
           @click="showDebugOverlay = !showDebugOverlay"
+          v-tooltip="showDebugOverlay ? 'Hide debug overlay' : 'Show debug overlay'"
           :class="[
             'flex h-9 w-9 items-center justify-center rounded-md shadow-lg transition-colors focus:outline-none focus:ring-2',
             showDebugOverlay ? 'bg-orange-500 text-white focus:ring-orange-400' : 'bg-white text-gray-700 border border-gray-300 focus:ring-gray-400'
@@ -1414,16 +1415,20 @@
         <button
           type="button"
           @click="openSavePresetDialog"
-          class="flex h-9 items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 shadow-lg transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          v-tooltip="'Save this staff paper as a preset'"
+          class="flex h-9 w-9 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 shadow-lg transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          aria-label="Save staff paper"
         >
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3v6h8V3" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17h8" />
           </svg>
-          <span>Save</span>
         </button>
         <!-- Print Button -->
         <button
           @click="printPage"
+          v-tooltip="'Print the current staff paper'"
           class="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-600 text-white shadow-lg transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           aria-label="Print"
         >
@@ -1434,6 +1439,7 @@
         </button>
         <button
           @click="drawerOpen = !drawerOpen"
+          v-tooltip="drawerOpen ? 'Hide sidebar panels' : 'Show sidebar panels'"
           class="flex h-9 w-9 items-center justify-center rounded-md bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'"
         >
@@ -1479,6 +1485,7 @@
             :key="option"
             type="button"
             @click="setCanvasZoom(option)"
+            v-tooltip="`Set canvas zoom to ${option}%`"
             :aria-label="`Set zoom to ${option}%`"
             :class="[
               'flex h-7 items-center justify-center rounded-md border px-2 text-[10px] font-semibold shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500',
@@ -2240,9 +2247,9 @@ watch(snapshot, (newSnapshot) => {
 })
 
 const sidebarModes = Object.freeze([
-  { id: 'config', label: 'Configuration' },
-  { id: 'marginalia', label: 'Marginalia' },
-  { id: 'presets', label: 'Presets' },
+  { id: 'config', label: 'Configuration', tooltip: 'Open page and staff layout controls' },
+  { id: 'marginalia', label: 'Marginalia', tooltip: 'Edit title, subtitle, and credits' },
+  { id: 'presets', label: 'Presets', tooltip: 'Browse built-in and saved presets' },
 ])
 const sidebarMode = ref('config')
 const handleSidebarModeChange = (modeId) => {

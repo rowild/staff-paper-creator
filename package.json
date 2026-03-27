@@ -1,13 +1,9 @@
 {
   "author": "Robert Wildling",
-  "description": "Paper Formats with CSS",
-  "homepage": "https://rowild.at",
+  "description": "Printable staff paper generator built with Vue and VexFlow",
   "license": "MIT",
-  "name": "paper-formats-with-css",
-  "repository": {
-    "type": "git",
-    "url": "https://rowild@github.com/rowild/paper-formats-with-css.git"
-  },
+  "name": "paper-formats-vexflow",
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -15,10 +11,11 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "dependencies": {
     "@xstate/vue": "^5.0.0",
     "tailwindcss": "^4.1.14",
+    "tippy.js": "^6.3.7",
     "vexflow": "^5.0.0",
     "vue": "^3.5.13",
     "xstate": "^5.25.0"
