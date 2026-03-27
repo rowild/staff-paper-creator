@@ -475,7 +475,7 @@
               <div>
                 <span class="text-xs text-gray-600">Spread staves evenly</span>
                 <p class="text-xs text-gray-400 italic leading-tight">This will set 'Space between staves' to 'auto'!</p>
-                <p class="text-xs text-amber-600 italic leading-tight">When enabled, all “Space after staff/group” values are temporarily set to 0 and locked. Turning it off restores the previous values.</p>
+                <p class="text-xs text-gray-500 italic leading-tight">Explicit “Space after staff/group” values are preserved and the remaining space is distributed automatically.</p>
               </div>
               <button
                 type="button"
@@ -577,8 +577,6 @@
             <BracketsSidebar
               :groups="groups"
               :staff-count="staffCount || 0"
-              :staff-gap-overrides="customStaffGaps"
-              :spacing-locked="verticalAlignment === 'spread'"
               :is-selecting-end="isSelectingEnd"
               :current-bracket-type="currentBracketType"
               :embedded="true"
@@ -928,6 +926,25 @@
                       />
                     </div>
 
+                    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
+                      <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          v-model="staff.showFullName"
+                          class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        Show Full Name
+                      </label>
+                      <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          v-model="staff.showAbbreviatedName"
+                          class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        Show Abbreviated Name
+                      </label>
+                    </div>
+
                     <div class="mt-2 rounded border border-gray-200 bg-white p-2">
                       <div class="mb-2 text-[11px] font-medium uppercase tracking-wide text-gray-500">Staff Symbols</div>
                       <div class="flex items-center gap-2 mb-2">
@@ -976,9 +993,6 @@
                         <p class="text-xs text-gray-400">
                           {{ hasFollowingStaff(index) ? `Between staff ${index + 1} and ${index + 2}` : 'No following staff in this system' }}
                         </p>
-                        <p v-if="verticalAlignment === 'spread'" class="text-xs text-amber-600">
-                          Disabled while staves are spread evenly
-                        </p>
                       </div>
                       <div class="flex items-center gap-1">
                         <button
@@ -987,8 +1001,8 @@
                           @mouseup="stopHoldIncrement"
                           @mouseleave="stopHoldIncrement"
                           class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                          :disabled="verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) <= 0"
-                          :class="{ 'opacity-50 cursor-not-allowed': verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) <= 0 }"
+                          :disabled="!hasFollowingStaff(index) || getStaffGapOverride(index) <= 0"
+                          :class="{ 'opacity-50 cursor-not-allowed': !hasFollowingStaff(index) || getStaffGapOverride(index) <= 0 }"
                         >
                           −
                         </button>
@@ -1001,8 +1015,8 @@
                           @mouseup="stopHoldIncrement"
                           @mouseleave="stopHoldIncrement"
                           class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                          :disabled="verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) >= 200"
-                          :class="{ 'opacity-50 cursor-not-allowed': verticalAlignment === 'spread' || !hasFollowingStaff(index) || getStaffGapOverride(index) >= 200 }"
+                          :disabled="!hasFollowingStaff(index) || getStaffGapOverride(index) >= 200"
+                          :class="{ 'opacity-50 cursor-not-allowed': !hasFollowingStaff(index) || getStaffGapOverride(index) >= 200 }"
                         >
                           +
                         </button>
@@ -1582,12 +1596,13 @@
 
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from 'vue'
-import { Renderer, Stave, Barline, StaveConnector } from 'vexflow'
+import { Renderer, Stave, Barline } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
 import { useAppMode } from './composables/useAppMode.js'
 import { useHitDetection, ELEMENT_TYPES, clearRegistry, registerElement } from './composables/useHitDetection.js'
 import { useCanvasEvents } from './composables/useCanvasEvents.js'
 import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
+import { createConnectorRenderer, normalizeConnectorOptions, normalizeConnectorVariant } from './utils/connectors.js'
 import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
 import { listStaffPaperPresets, saveStaffPaperPreset } from './utils/presetStorage.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
@@ -1727,14 +1742,16 @@ const BRACKET_STAFF_GAP_SPATIUM = 0.5
 const BRACKET_EXTRA_LEFT_PX = 1
 const NAME_TO_CONNECTOR_SPATIUM = 2
 const HANDLE_RADIUS = 8
+const STAFF_HIT_PADDING_LEFT = 32
 
 const drawAlignedBracket = (ctx, x, topY, bottomY, options = {}) => {
   const {
     color = '#000000',
-    lineWidth = 4,
-    hookWidth = 10,
-    hookDepth = 8,
-    hookVerticalOffset = 3,
+    lineWidth = 2.2,
+    hookWidth = 8,
+    hookDepth = 6,
+    hookVerticalOffset = 2,
+    hookStemLength = spatiumValue.value,
     dashed = false
   } = options
 
@@ -1756,15 +1773,31 @@ const drawAlignedBracket = (ctx, x, topY, bottomY, options = {}) => {
   ctx.lineTo(x, bottomY)
   ctx.stroke()
 
-  ctx.beginPath()
-  ctx.moveTo(x, topHookY)
-  ctx.quadraticCurveTo(x + hookWidth * 0.35, topHookY, x + hookWidth, topHookY - hookDepth)
-  ctx.stroke()
+  if (hookWidth > 0 && hookDepth > 0) {
+    if (hookStemLength > 0) {
+      ctx.beginPath()
+      ctx.moveTo(x, topHookY)
+      ctx.lineTo(x, topHookY + hookStemLength)
+      ctx.stroke()
+    }
 
-  ctx.beginPath()
-  ctx.moveTo(x, bottomHookY)
-  ctx.quadraticCurveTo(x + hookWidth * 0.35, bottomHookY, x + hookWidth, bottomHookY + hookDepth)
-  ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(x, topHookY)
+    ctx.quadraticCurveTo(x + hookWidth * 0.35, topHookY, x + hookWidth, topHookY - hookDepth)
+    ctx.stroke()
+
+    if (hookStemLength > 0) {
+      ctx.beginPath()
+      ctx.moveTo(x, bottomHookY - hookStemLength)
+      ctx.lineTo(x, bottomHookY)
+      ctx.stroke()
+    }
+
+    ctx.beginPath()
+    ctx.moveTo(x, bottomHookY)
+    ctx.quadraticCurveTo(x + hookWidth * 0.35, bottomHookY, x + hookWidth, bottomHookY + hookDepth)
+    ctx.stroke()
+  }
 
   ctx.restore()
 }
@@ -1841,13 +1874,45 @@ const getSystemNameDisplayMode = (systemIndex, primaryDisplayMode = nameDisplayM
   return primaryDisplayMode
 }
 
+const normalizeDeskListSpacing = (value = '') => value.replace(/\s*,\s*/g, ', ').trim()
+
 const getStaffDisplayName = (staff, displayMode) => {
   if (!staff) return ''
   if (displayMode === 'abbreviated') {
-    return staff.abbreviation || generateAbbreviation(staff.fullName)
+    return normalizeDeskListSpacing(staff.abbreviation || generateAbbreviation(staff.fullName))
   }
 
-  return staff.fullName
+  return normalizeDeskListSpacing(staff.fullName)
+}
+
+const isStaffNameVisibleForDisplayMode = (staff, displayMode) => {
+  if (!staff) return false
+
+  if (displayMode === 'abbreviated') {
+    return staff.showAbbreviatedName !== false
+  }
+
+  return staff.showFullName !== false
+}
+
+const getGroupDisplayName = (group, displayMode) => {
+  if (!group) return ''
+
+  if (displayMode === 'abbreviated') {
+    return normalizeDeskListSpacing(group.abbreviation || generateAbbreviation(group.name || ''))
+  }
+
+  return normalizeDeskListSpacing(group.name || '')
+}
+
+const isGroupNameVisibleForDisplayMode = (group, displayMode) => {
+  if (!group) return false
+
+  if (displayMode === 'abbreviated') {
+    return group.showGroupAbbreviatedName !== false
+  }
+
+  return group.showGroupFullName !== false
 }
 
 const getSystemNameGapPx = (systemIndex, displayMode) => {
@@ -1866,31 +1931,69 @@ const getContinuousLeftBarlineX = staffLeftX => {
   return staffLeftX
 }
 
-const getLeftmostConnectorOffsetPx = (systemGroups = systems.value.flatMap(system => system.groups || [])) => {
+const getConnectorOffsetPx = (xOffset = 0) => getConnectorGapPx() + BRACKET_EXTRA_LEFT_PX + xOffset
+
+const getVerticalConnectorOffsetPx = group => {
+  const xOffset = Number.isFinite(Number(group?.xOffset)) ? Number(group.xOffset) : 0
+  const optionXShift = Number.isFinite(Number(group?.connectorOptions?.xShift))
+    ? Number(group.connectorOptions.xShift)
+    : 0
+  const staffOffset = Number.isFinite(Number(group?.connectorOptions?.staffOffset))
+    ? Number(group.connectorOptions.staffOffset)
+    : 6
+
+  return Math.max(0, staffOffset + xOffset - optionXShift)
+}
+
+const getGroupConnectorOffsetPx = group => {
+  if (!group || group.connectorType === 'NONE') return 0
+  const connectorVariant = normalizeConnectorVariant(
+    group.connectorVariant || getDefaultConnectorVariantForType(group.connectorType)
+  )
+  if (connectorVariant === 'custom-single-v1' || connectorVariant === 'custom-double-v1') {
+    return getVerticalConnectorOffsetPx(group)
+  }
+  return getConnectorOffsetPx(group.xOffset || 0)
+}
+
+const getRenderedConnectorX = (group, topStave, fallbackStaffLeftX) => {
+  const connectorVariant = normalizeConnectorVariant(
+    group?.connectorVariant || getDefaultConnectorVariantForType(group?.connectorType)
+  )
+  const xOffset = Number.isFinite(Number(group?.xOffset)) ? Number(group.xOffset) : 0
+  const optionXShift = Number.isFinite(Number(group?.connectorOptions?.xShift))
+    ? Number(group.connectorOptions.xShift)
+    : 0
+  const staffLeftX = typeof topStave?.getX === 'function' ? topStave.getX() : fallbackStaffLeftX
+
+  if (connectorVariant === 'custom-single-v1' || connectorVariant === 'custom-double-v1') {
+    const staffOffset = Number.isFinite(Number(group?.connectorOptions?.staffOffset))
+      ? Number(group.connectorOptions.staffOffset)
+      : 6
+    return staffLeftX - staffOffset - xOffset + optionXShift
+  }
+
+  return getConnectorLineX(staffLeftX, xOffset)
+}
+
+const getStaffLabelOffsetPx = (staffIndex, systemGroups = []) => {
   let maxOffset = 0
 
   for (const group of systemGroups) {
     if (group.connectorType === 'NONE') continue
-    maxOffset = Math.max(maxOffset, getConnectorGapPx() + (group.xOffset || 0))
+    if (staffIndex < group.startStaffIndex || staffIndex > group.endStaffIndex) continue
+    maxOffset = Math.max(maxOffset, getGroupConnectorOffsetPx(group))
   }
 
   return maxOffset
 }
 
-const getSystemLabelAnchorX = (staffLeftX, systemGroups) => {
-  if (!systemGroups || systemGroups.length === 0) {
-    return staffLeftX
-  }
-
-  let leftmostX = staffLeftX
-
-  for (const group of systemGroups) {
-    if (group.connectorType === 'NONE') continue
-    leftmostX = Math.min(leftmostX, getConnectorLineX(staffLeftX, group.xOffset || 0))
-  }
-
-  return leftmostX
+const getStaffLabelAnchorX = (staffLeftX, staffIndex, systemGroups = []) => {
+  return staffLeftX - getStaffLabelOffsetPx(staffIndex, systemGroups)
 }
+
+const getRenderedNameGapPx = () => 6
+const getRenderedGroupNameGapPx = () => getRenderedNameGapPx() + 6
 
 // VexFlow renderer instance for proper cleanup
 let vexflowRenderer = null
@@ -1944,8 +2047,7 @@ const showRightBarline = ref(false)
 const rightBarlineSpanMode = ref(RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY)
 const verticalAlignment = ref('top') // 'spread' or 'top'
 const interStaveSpacing = ref(0) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
-const customStaffGaps = ref([])
-const savedCustomStaffGapsBeforeSpread = ref([])
+const legacyCustomStaffGaps = ref([])
 const showDebugOverlay = ref(false) // Debug visualization toggle
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
 const spaceAboveStaffLn = ref(4) // VexFlow default: 4 line-units of "headroom" above the top staff line (for ledger lines, stems, etc.)
@@ -2198,13 +2300,13 @@ const handleDragEnd = (handle, position) => {
   
   // Update bracket based on which handle was dragged
   if (handle.handleType === 'TOP') {
-    // Don't allow top to go past bottom
-    if (nearestIndex < group.endStaffIndex) {
+    // Allow collapsing onto the same staff, but not past the bottom handle.
+    if (nearestIndex <= group.endStaffIndex) {
       group.startStaffIndex = nearestIndex
     }
   } else if (handle.handleType === 'BOTTOM') {
-    // Don't allow bottom to go above top
-    if (nearestIndex > group.startStaffIndex) {
+    // Allow collapsing onto the same staff, but not above the top handle.
+    if (nearestIndex >= group.startStaffIndex) {
       group.endStaffIndex = nearestIndex
     }
   } else if (handle.handleType === 'HORIZONTAL') {
@@ -2301,10 +2403,10 @@ const handleBracketTypeChange = (type) => {
 
 // Delete a group by ID from the currently selected system
 const deleteGroup = (groupId) => {
-  const currentGroups = systems.value[selectedSystemIndex.value]?.groups
-  if (currentGroups) {
-    systems.value[selectedSystemIndex.value].groups = currentGroups.filter(g => g.id !== groupId)
-  }
+  systems.value = systems.value.map(system => ({
+    ...system,
+    groups: (system.groups || []).filter(group => group.id !== groupId),
+  }))
 }
 
 // Track which group is being hovered in the sidebar (for highlighting in score)
@@ -2319,30 +2421,41 @@ const handleHoverGroupFromSidebar = (groupId) => {
 
 // Handle group updates from sidebar (name change, checkbox toggle)
 const handleUpdateGroup = (updatedGroup) => {
-  const currentGroups = systems.value[selectedSystemIndex.value]?.groups
-  if (currentGroups) {
-    const index = currentGroups.findIndex(g => g.id === updatedGroup.id)
-    if (index !== -1) {
-      currentGroups[index] = { ...updatedGroup }
-      // Trigger reactive update
-      systems.value[selectedSystemIndex.value].groups = [...currentGroups]
-    }
-  }
+  systems.value = systems.value.map(system => ({
+    ...system,
+    groups: (system.groups || []).map(group =>
+      group.id === updatedGroup.id ? { ...updatedGroup } : group
+    ),
+  }))
 }
 
 const handleUpdateGroupSpaceAfter = ({ staffIndex, value }) => {
-  setStaffGapOverride(staffIndex, value)
+  setGroupSpaceAfter(staffIndex, value)
+}
+
+const getDefaultConnectorVariantForType = (connectorType) => {
+  if (connectorType === 'BRACKET') return 'custom-bracket-v1'
+  if (connectorType === 'SINGLE') return 'custom-single-v1'
+  if (connectorType === 'DOUBLE') return 'custom-double-v1'
+  return 'native'
 }
 
 // Create a new bracket group from the preview data for the currently selected system
 const createBracketGroup = (startIndex, endIndex, connectorType) => {
+  const resolvedConnectorType = connectorType || currentBracketType.value
   const group = {
     id: `group-${Date.now()}`,
     startStaffIndex: Math.min(startIndex, endIndex),
     endStaffIndex: Math.max(startIndex, endIndex),
-    connectorType: connectorType || currentBracketType.value,
+    connectorType: resolvedConnectorType,
+    connectorVariant: getDefaultConnectorVariantForType(resolvedConnectorType),
+    connectorOptions: {},
     name: '',
+    abbreviation: '',
     showGroupName: false,
+    showGroupFullName: false,
+    showGroupAbbreviatedName: false,
+    fontSize: 16,
     textStyles: [],
     xOffset: 0,  // Horizontal offset in pixels (0 = default position)
     spaceAfter: 0,
@@ -2470,6 +2583,9 @@ const createStaffDefinition = (index) => ({
   clefAnnotation: '',
   timeSignature: '',
   showName: true,
+  showFullName: true,
+  showAbbreviatedName: true,
+  gapAfter: 0,
 })
 
 const normalizeClef = (value = '') =>
@@ -2499,6 +2615,8 @@ const normalizeTimeSignatureSpec = (value = '') => {
 
 const normalizeStaffDefinition = (staff = {}, index = 0) => {
   const base = createStaffDefinition(index)
+  const gapAfter = Number(staff?.gapAfter ?? 0)
+  const legacyShowName = staff?.showName ?? base.showName
 
   return {
     ...base,
@@ -2506,6 +2624,9 @@ const normalizeStaffDefinition = (staff = {}, index = 0) => {
     clef: normalizeClef(staff?.clef),
     clefAnnotation: normalizeClefAnnotation(staff?.clefAnnotation),
     timeSignature: typeof staff?.timeSignature === 'string' ? staff.timeSignature : '',
+    showFullName: staff?.showFullName ?? legacyShowName,
+    showAbbreviatedName: staff?.showAbbreviatedName ?? legacyShowName,
+    gapAfter: Number.isFinite(gapAfter) ? Math.max(0, gapAfter) : 0,
   }
 }
 
@@ -2552,6 +2673,65 @@ const normalizeGapOverrides = (count, overrides = []) =>
 
 const hasFollowingStaff = (staffIndex) => staffIndex < (staffCount.value ?? 0) - 1
 
+const getNormalizedStaffGapAfter = (staffIndex, staffDefinitions = staves.value) => {
+  if (staffIndex < 0 || !hasFollowingStaff(staffIndex)) return 0
+
+  const value = Number(staffDefinitions?.[staffIndex]?.gapAfter ?? 0)
+  return Number.isFinite(value) ? Math.max(0, value) : 0
+}
+
+const buildGroupGapOverrides = (count, systemDefinitions = systems.value) => {
+  const overrides = Array(Math.max(0, count - 1)).fill(0)
+
+  for (const system of systemDefinitions || []) {
+    for (const group of system?.groups || []) {
+      const gapIndex = Number(group?.endStaffIndex)
+      const gapValue = Number(group?.spaceAfter ?? 0)
+
+      if (
+        Number.isFinite(gapIndex) &&
+        gapIndex >= 0 &&
+        gapIndex < overrides.length &&
+        Number.isFinite(gapValue)
+      ) {
+        overrides[gapIndex] = Math.max(overrides[gapIndex], Math.max(0, gapValue))
+      }
+    }
+  }
+
+  return overrides
+}
+
+const compileExplicitGapOverrides = (
+  count,
+  staffDefinitions = staves.value,
+  systemDefinitions = systems.value,
+  legacyOverrides = legacyCustomStaffGaps.value
+) => {
+  const nextCount = Math.max(0, count - 1)
+  const normalizedLegacy = normalizeGapOverrides(count, legacyOverrides)
+  const groupOverrides = buildGroupGapOverrides(count, systemDefinitions)
+
+  return Array.from({ length: nextCount }, (_, index) => {
+    const staffGap = getNormalizedStaffGapAfter(index, staffDefinitions)
+    if (staffGap > 0) return staffGap
+
+    const groupGap = groupOverrides[index] ?? 0
+    if (groupGap > 0) return groupGap
+
+    return normalizedLegacy[index] ?? 0
+  })
+}
+
+const customStaffGaps = computed(() =>
+  compileExplicitGapOverrides(
+    staffCount.value ?? 0,
+    staves.value,
+    systems.value,
+    legacyCustomStaffGaps.value
+  )
+)
+
 const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight = 0) => {
   const margins = getCurrentMargins()
   const totalSystemSpacing = Math.max(0, systemsOnPage - 1) * systemSpacing.value
@@ -2574,15 +2754,35 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
     spaceBelowStaffLn.value,
     interStaveSpacing.value
   )
+  let resolvedBaseGap = config.staffGap
+  const explicitGapOverrides = customStaffGaps.value
+
+  if (verticalAlignment.value === 'spread' && interStaveSpacing.value < 0) {
+    const gapCount = Math.max(0, config.staffCount - 1)
+    const explicitSum = explicitGapOverrides.reduce((sum, gap) => sum + Math.max(0, Number(gap) || 0), 0)
+    const explicitCount = explicitGapOverrides.reduce(
+      (count, gap) => count + ((Number(gap) || 0) > 0 ? 1 : 0),
+      0
+    )
+    const unspecifiedCount = Math.max(0, gapCount - explicitCount)
+
+    resolvedBaseGap = unspecifiedCount > 0
+      ? Math.max(0, (perSystemUsableHeight - (config.staffCount * config.fullStaffHeight) - explicitSum) / unspecifiedCount)
+      : 0
+  }
+
   const gapSequence = createStaffGapSequence(
     config.staffCount,
-    config.staffGap,
-    customStaffGaps.value
+    resolvedBaseGap,
+    explicitGapOverrides
   )
   const systemHeight = config.fullStaffHeight * config.staffCount + gapSequence.reduce((sum, gap) => sum + gap, 0)
 
   return {
-    config,
+    config: {
+      ...config,
+      staffGap: resolvedBaseGap,
+    },
     gapSequence,
     systemHeight,
     availableHeight: perSystemUsableHeight,
@@ -2653,100 +2853,72 @@ const isCanvasOverflowingHorizontally = computed(() => {
 })
 
 const getStaffGapOverride = (staffIndex) => {
-  if (!hasFollowingStaff(staffIndex)) return 0
-
-  const value = Number(customStaffGaps.value[staffIndex] ?? 0)
-  return Number.isFinite(value) ? Math.max(0, value) : 0
-}
-
-const syncGroupSpaceAfterFromStaffGap = (staffIndex, value) => {
-  const nextValue = Math.max(0, value)
-
-  systems.value = systems.value.map(system => ({
-    ...system,
-    groups: (system.groups || []).map(group =>
-      group.endStaffIndex === staffIndex
-        ? { ...group, spaceAfter: nextValue }
-        : group
-    ),
-  }))
+  return getNormalizedStaffGapAfter(staffIndex, staves.value)
 }
 
 const setStaffGapOverride = (staffIndex, nextValue) => {
   if (!hasFollowingStaff(staffIndex)) return
 
   const clampedValue = Math.max(0, Math.min(200, nextValue))
-  const nextOverrides = [...customStaffGaps.value]
-  nextOverrides[staffIndex] = clampedValue
-  customStaffGaps.value = nextOverrides
-
-  if (verticalAlignment.value !== 'spread') {
-    savedCustomStaffGapsBeforeSpread.value = [...normalizeGapOverrides(staffCount.value ?? 0, nextOverrides)]
+  const nextStaves = [...staves.value]
+  nextStaves[staffIndex] = {
+    ...normalizeStaffDefinition(nextStaves[staffIndex], staffIndex),
+    gapAfter: clampedValue,
   }
+  staves.value = nextStaves
 
-  syncGroupSpaceAfterFromStaffGap(staffIndex, clampedValue)
+  const nextLegacy = normalizeGapOverrides(staffCount.value ?? 0, legacyCustomStaffGaps.value)
+  if (staffIndex < nextLegacy.length) nextLegacy[staffIndex] = 0
+  legacyCustomStaffGaps.value = nextLegacy
 }
 
 const adjustStaffGapOverride = (staffIndex, delta) => {
   setStaffGapOverride(staffIndex, getStaffGapOverride(staffIndex) + delta)
 }
 
-const applyLegacyGroupGapOverrides = (overrides = [], systemDefinitions = [], count = 0) => {
-  const nextOverrides = normalizeGapOverrides(count, overrides)
-
-  for (const system of systemDefinitions) {
-    for (const group of system.groups || []) {
-      const gapIndex = Number(group?.endStaffIndex)
-      const legacyValue = Number(group?.spaceAfter ?? 0)
-
-      if (gapIndex >= 0 && gapIndex < nextOverrides.length && Number.isFinite(legacyValue)) {
-        nextOverrides[gapIndex] = Math.max(nextOverrides[gapIndex], Math.max(0, legacyValue))
-      }
-    }
-  }
-
-  return nextOverrides
-}
-
-const applyCustomSpacingOverrides = (overrides = [], { rememberForSpread = true } = {}) => {
-  const normalized = normalizeGapOverrides(staffCount.value ?? 0, overrides)
-  customStaffGaps.value = normalized
-
-  if (rememberForSpread) {
-    savedCustomStaffGapsBeforeSpread.value = [...normalized]
-  }
-
-  syncAllGroupSpaceAfterFromCustomStaffGaps()
-}
-
 const resetAllCustomSpacing = () => {
-  applyCustomSpacingOverrides(buildZeroGapOverrides(staffCount.value ?? 0))
-}
+  staves.value = staves.value.map((staff, index) => ({
+    ...normalizeStaffDefinition(staff, index),
+    gapAfter: 0,
+  }))
 
-const setSpreadSpacingEnabled = (enabled) => {
-  if (enabled) {
-    savedCustomStaffGapsBeforeSpread.value = normalizeGapOverrides(
-      staffCount.value ?? 0,
-      customStaffGaps.value
-    )
-    verticalAlignment.value = 'spread'
-    interStaveSpacing.value = -1
-    applyCustomSpacingOverrides(buildZeroGapOverrides(staffCount.value ?? 0), { rememberForSpread: false })
-    return
-  }
-
-  verticalAlignment.value = 'top'
-  applyCustomSpacingOverrides(savedCustomStaffGapsBeforeSpread.value, { rememberForSpread: false })
-}
-
-const syncAllGroupSpaceAfterFromCustomStaffGaps = () => {
   systems.value = systems.value.map(system => ({
     ...system,
     groups: (system.groups || []).map(group => ({
       ...group,
-      spaceAfter: getStaffGapOverride(group.endStaffIndex),
+      spaceAfter: 0,
     })),
   }))
+
+  legacyCustomStaffGaps.value = buildZeroGapOverrides(staffCount.value ?? 0)
+}
+
+const setSpreadSpacingEnabled = (enabled) => {
+  if (enabled) {
+    verticalAlignment.value = 'spread'
+    interStaveSpacing.value = -1
+    return
+  }
+
+  verticalAlignment.value = 'top'
+}
+
+const setGroupSpaceAfter = (staffIndex, nextValue) => {
+  if (!hasFollowingStaff(staffIndex)) return
+
+  const clampedValue = Math.max(0, Math.min(200, nextValue))
+  systems.value = systems.value.map(system => ({
+    ...system,
+    groups: (system.groups || []).map(group =>
+      group.endStaffIndex === staffIndex
+        ? { ...group, spaceAfter: clampedValue }
+        : group
+    ),
+  }))
+
+  const nextLegacy = normalizeGapOverrides(staffCount.value ?? 0, legacyCustomStaffGaps.value)
+  if (staffIndex < nextLegacy.length) nextLegacy[staffIndex] = 0
+  legacyCustomStaffGaps.value = nextLegacy
 }
 
 const openPresetSearch = (staffId) => {
@@ -2821,29 +2993,49 @@ const updateAbbreviationFromFullName = (staffIndex) => {
  * Returns pixels needed for left margin when auto-indent is enabled
  */
 const calculateNameIndent = (ctx, displayMode, systemIndex = 0, systemGroups = []) => {
-  if (!showInstrumentNames.value || !autoIndentForNames.value) return 0
+  if (!autoIndentForNames.value) return 0
   if (!ctx) return 0
   
-  // Set font for measurement
-  ctx.font = buildCanvasFontString({
-    fontFamily: nameFontFamily.value,
-    fontSize: nameFontSize.value,
-    textStyles: nameTextStyleModel.value,
-  })
-  
-  let maxWidth = 0
-  for (const staff of staves.value) {
-    const displayName = getStaffDisplayName(staff, displayMode)
-    if (displayName) {
-      const width = ctx.measureText(displayName).width
-      maxWidth = Math.max(maxWidth, width)
+  let maxRequiredIndent = 0
+
+  if (showInstrumentNames.value) {
+    ctx.font = buildCanvasFontString({
+      fontFamily: nameFontFamily.value,
+      fontSize: nameFontSize.value,
+      textStyles: nameTextStyleModel.value,
+    })
+
+    for (let staffIndex = 0; staffIndex < staves.value.length; staffIndex += 1) {
+      const staff = staves.value[staffIndex]
+      if (!isStaffNameVisibleForDisplayMode(staff, displayMode)) continue
+
+      const displayName = getStaffDisplayName(staff, displayMode)
+      if (displayName) {
+        const width = ctx.measureText(displayName).width
+        const requiredIndent = width + getStaffLabelOffsetPx(staffIndex, systemGroups) + getSystemNameGapPx(systemIndex, displayMode) + 6
+        maxRequiredIndent = Math.max(maxRequiredIndent, requiredIndent)
+      }
     }
   }
-  
-  const systemGap = getSystemNameGapPx(systemIndex, displayMode)
-  const leftOffset = Math.max(systemGap, getLeftmostConnectorOffsetPx(systemGroups) + systemGap)
 
-  return maxWidth > 0 ? maxWidth + leftOffset + 6 : 0
+  for (const group of systemGroups) {
+    if (!isGroupNameVisibleForDisplayMode(group, displayMode)) continue
+
+    const displayName = getGroupDisplayName(group, displayMode)
+    if (!displayName) continue
+
+    ctx.font = buildCanvasFontString({
+      fontFamily: 'serif',
+      fontSize: Number.isFinite(Number(group.fontSize)) ? Number(group.fontSize) : 16,
+      textStyles: group.textStyles || [],
+    })
+
+    const width = ctx.measureText(displayName).width
+    const requiredIndent = width + getGroupConnectorOffsetPx(group) + getSystemNameGapPx(systemIndex, displayMode) + 6
+    maxRequiredIndent = Math.max(maxRequiredIndent, requiredIndent)
+  }
+
+  return maxRequiredIndent
 }
 
 // Hold-to-increment functionality
@@ -3302,14 +3494,24 @@ const normalizeGroupDefinition = (group = {}) => {
   const spaceAfter = Number.isFinite(Number(group.spaceAfter))
     ? Math.max(0, Number(group.spaceAfter))
     : 0
+  const fontSize = Number.isFinite(Number(group.fontSize))
+    ? Math.max(1, Number(group.fontSize))
+    : 16
+  const legacyShowGroupName = group.showGroupName ?? false
 
   return {
     ...group,
     startStaffIndex: Math.min(startStaffIndex, endStaffIndex),
     endStaffIndex: Math.max(startStaffIndex, endStaffIndex),
     connectorType: group.connectorType || 'BRACKET',
+    connectorVariant: normalizeConnectorVariant(group.connectorVariant),
+    connectorOptions: normalizeConnectorOptions(group.connectorOptions),
     name: group.name || '',
-    showGroupName: group.showGroupName ?? false,
+    abbreviation: group.abbreviation || '',
+    showGroupName: legacyShowGroupName,
+    showGroupFullName: group.showGroupFullName ?? legacyShowGroupName,
+    showGroupAbbreviatedName: group.showGroupAbbreviatedName ?? legacyShowGroupName,
+    fontSize,
     textStyles: normalizeTextStyles(group.textStyles),
     xOffset,
     spaceAfter,
@@ -3450,8 +3652,10 @@ const applyPresetData = (presetData) => {
   rightBarlineSpanMode.value = Object.values(RIGHT_BARLINE_SPAN_MODES).includes(layout.rightBarlineSpanMode)
     ? layout.rightBarlineSpanMode
     : rightBarlineSpanMode.value
-  verticalAlignment.value = layout.verticalAlignment || verticalAlignment.value
-  interStaveSpacing.value = layout.interStaveSpacing ?? interStaveSpacing.value
+  const nextVerticalAlignment = layout.verticalAlignment || verticalAlignment.value
+  verticalAlignment.value = nextVerticalAlignment
+  interStaveSpacing.value = layout.interStaveSpacing
+    ?? (nextVerticalAlignment === 'spread' ? -1 : interStaveSpacing.value)
   spatiumValue.value = layout.spatiumValue ?? spatiumValue.value
   spaceAboveStaffLn.value = layout.spaceAboveStaffLn ?? spaceAboveStaffLn.value
   spaceBelowStaffLn.value = layout.spaceBelowStaffLn ?? spaceBelowStaffLn.value
@@ -3461,10 +3665,9 @@ const applyPresetData = (presetData) => {
     : (selectedStaffOption.value === 'custom'
         ? parseInt(customStaffCountInput.value, 10) || staves.value.length
         : parseInt(selectedStaffOption.value, 10) || staves.value.length)
-  customStaffGaps.value = applyLegacyGroupGapOverrides(
-    Array.isArray(layout.customStaffGaps) ? cloneValue(layout.customStaffGaps) : [],
-    nextSystems.length ? nextSystems : systems.value,
-    resolvedStaffCount
+  legacyCustomStaffGaps.value = normalizeGapOverrides(
+    resolvedStaffCount,
+    Array.isArray(layout.customStaffGaps) ? cloneValue(layout.customStaffGaps) : []
   )
   systemsPerPage.value = nextSystemsPerPage
   systemSpacing.value = layout.systemSpacing ?? systemSpacing.value
@@ -3505,7 +3708,6 @@ const applyPresetData = (presetData) => {
     nextSystems.length ? nextSystems : [createDefaultSystemDefinition(0)],
     nextSystemsPerPage
   )
-  syncAllGroupSpaceAfterFromCustomStaffGaps()
   selectedSystemIndex.value = 0
 }
 
@@ -3798,6 +4000,7 @@ const drawStaves = () => {
         displayMode,
         gapSequence,
         systemIndex,
+        renderedStaffLeftX: effectiveMarginLeft,
       })
 
       const staffPositions = []
@@ -3838,6 +4041,11 @@ const drawStaves = () => {
         currentY += config.fullStaffHeight + (gapSequence[index] ?? 0)
       }
 
+      const renderedStaffLeftX = typeof staveInstances[0]?.getX === 'function'
+        ? staveInstances[0].getX()
+        : effectiveMarginLeft
+      systemLayouts[localSystemIndex].renderedStaffLeftX = renderedStaffLeftX
+
       for (let index = 0; index < staveInstances.length; index += 1) {
         const stave = staveInstances[index]
         const y = staffPositions[index]?.y ?? 0
@@ -3854,23 +4062,27 @@ const drawStaves = () => {
             type: ELEMENT_TYPES.STAVE,
             index,
             bounds: {
-              x: effectiveMarginLeft,
+              // Extend the interactive band slightly into the left gutter so
+              // clicking near the staff start or preview connector still counts
+              // as clicking that staff.
+              x: renderedStaffLeftX - STAFF_HIT_PADDING_LEFT,
               y: staveTop,
-              width: effectiveStaffWidth,
+              width: effectiveStaffWidth + STAFF_HIT_PADDING_LEFT,
               height: config.staffHeight
             },
             centerY: staveCenterY
           })
         }
 
-        if (showInstrumentNames.value && staves.value[index]) {
+        if (showInstrumentNames.value && staves.value[index] && isStaffNameVisibleForDisplayMode(staffDef, displayMode)) {
           const displayName = getStaffDisplayName(staffDef, displayMode)
           const hasSecondLine = staffDef.secondLine && staffDef.secondLine.trim() !== ''
 
           if (displayName && displayName.trim() !== '') {
             const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
-            const labelAnchorX = getSystemLabelAnchorX(effectiveMarginLeft, systemGroups)
-            const textX = labelAnchorX - getSystemNameGapPx(systemIndex, displayMode)
+            const staffStartX = typeof stave.getX === 'function' ? stave.getX() : (systemLayouts[localSystemIndex]?.renderedStaffLeftX ?? effectiveMarginLeft)
+            const labelAnchorX = getStaffLabelAnchorX(staffStartX, index, systemGroups)
+            const textX = labelAnchorX - getRenderedNameGapPx()
             const mainFontString = buildCanvasFontString({
               fontFamily: nameFontFamily.value,
               fontSize: nameFontSize.value,
@@ -3973,6 +4185,7 @@ const drawStaves = () => {
 
       allStaffPositions.push(staffPositions)
       allStaveInstances.push(staveInstances)
+
       accumulatedSystemYOffset += systemHeight + systemSpacing.value
     }
 
@@ -4001,14 +4214,14 @@ const drawStaves = () => {
         if (showLeftBarline.value) {
           drawContinuousGroupBarlines(
             twoDContext,
-            getContinuousLeftBarlineX(systemLayout.effectiveMarginLeft),
+            getContinuousLeftBarlineX(systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft),
             leftBarlineIntervals
           )
         }
         if (showRightBarline.value) {
           drawContinuousGroupBarlines(
             twoDContext,
-            systemLayout.effectiveMarginLeft + systemLayout.effectiveStaffWidth,
+            (systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft) + systemLayout.effectiveStaffWidth,
             rightBarlineIntervals
           )
         }
@@ -4046,7 +4259,7 @@ const drawStaves = () => {
       const endPos = previewStaffPositions[preview.endIndex] || startPos
 
       if (startPos && endPos && previewSystemLayout) {
-        const previewX = getConnectorLineX(previewSystemLayout.effectiveMarginLeft)
+        const previewX = getConnectorLineX(previewSystemLayout.renderedStaffLeftX ?? previewSystemLayout.effectiveMarginLeft)
         const topY = Math.min(startPos.staveTop, endPos.staveTop)
         const bottomY = Math.max(startPos.staveBottom, endPos.staveBottom)
 
@@ -4064,6 +4277,7 @@ const drawStaves = () => {
       const staveInstances = allStaveInstances[sysIdx] || []
       const staffPositions = allStaffPositions[sysIdx] || []
       const systemLayout = systemLayouts[sysIdx]
+      const displayMode = systemLayout?.displayMode || getSystemNameDisplayMode(systemIndex, primaryDisplayMode)
 
       if (systemGroups.length === 0 || staveInstances.length === 0 || !systemLayout) continue
 
@@ -4076,34 +4290,21 @@ const drawStaves = () => {
         const bottomStave = staveInstances[endStaffIndex]
         const topPos = staffPositions[startStaffIndex]
         const bottomPos = staffPositions[endStaffIndex]
-        const connectorTypeMap = {
-          'BRACKET': StaveConnector.type.BRACKET,
-          'BRACE': StaveConnector.type.BRACE,
-          'SINGLE': StaveConnector.type.SINGLE_LEFT,
-          'SINGLE_RIGHT': StaveConnector.type.SINGLE_RIGHT,
-          'DOUBLE': StaveConnector.type.DOUBLE,
-          'BOLD_DOUBLE_LEFT': StaveConnector.type.BOLD_DOUBLE_LEFT,
-          'BOLD_DOUBLE_RIGHT': StaveConnector.type.BOLD_DOUBLE_RIGHT,
-          'THIN_DOUBLE': StaveConnector.type.THIN_DOUBLE,
-          'NONE': StaveConnector.type.NONE
-        }
-
         const xOffset = group.xOffset || 0
-        const bracketX = getConnectorLineX(systemLayout.effectiveMarginLeft, xOffset)
+        const staffStartX = typeof topStave.getX === 'function' ? topStave.getX() : systemLayout.effectiveMarginLeft
+        const bracketX = getRenderedConnectorX(group, topStave, systemLayout.effectiveMarginLeft)
         const topY = topPos.staveTop
         const bottomY = bottomPos.staveBottom
 
-        if (connectorType === 'BRACKET') {
-          drawAlignedBracket(twoDContext, bracketX, topY, bottomY)
-        } else {
-          const connector = new StaveConnector(topStave, bottomStave)
-          connector.setType(connectorTypeMap[connectorType] || StaveConnector.type.BRACKET)
-
-          if (connectorType === 'BRACE') {
-            connector.xShift = -xOffset
-          }
-          connector.setContext(context).draw()
-        }
+        const connector = createConnectorRenderer({
+          connectorType,
+          connectorVariant: group.connectorVariant,
+          connectorOptions: group.connectorOptions,
+          topStave,
+          bottomStave,
+          xShift: -xOffset,
+        })
+        connector.setContext(context).draw()
 
         if (pagePlan.pageIndex === 0) {
           registerElement({
@@ -4216,20 +4417,24 @@ const drawStaves = () => {
           twoDContext.setLineDash([])
         }
 
-        if (group.showGroupName && group.name && group.name.trim()) {
+        if (isGroupNameVisibleForDisplayMode(group, displayMode)) {
+          const groupDisplayName = getGroupDisplayName(group, displayMode)
+          if (!groupDisplayName) return
+
           const centerY = (topY + bottomY) / 2
-          const textX = bracketX - 12
+          const textX = bracketX - getRenderedGroupNameGapPx()
+          const groupFontSize = Number.isFinite(Number(group.fontSize)) ? Number(group.fontSize) : 16
 
           drawStyledText(twoDContext, {
-            text: group.name,
+            text: groupDisplayName,
             x: textX,
             y: centerY,
             font: buildCanvasFontString({
               fontFamily: 'serif',
-              fontSize: 16,
+              fontSize: groupFontSize,
               textStyles: group.textStyles || [],
             }),
-            fontSize: 16,
+            fontSize: groupFontSize,
             textStyles: group.textStyles || [],
             align: 'right',
             baseline: 'middle',
@@ -4282,7 +4487,10 @@ const drawStaves = () => {
           const anchorPos = staffPositions[anchorIndex]
 
           if (anchorPos) {
-            const bracketX = getConnectorLineX(selectedSystemLayout.effectiveMarginLeft, group.xOffset || 0)
+            const bracketX = getConnectorLineX(
+              selectedSystemLayout.renderedStaffLeftX ?? selectedSystemLayout.effectiveMarginLeft,
+              group.xOffset || 0
+            )
             const anchorY = handleType === 'TOP' ? anchorPos.staveBottom : anchorPos.staveTop
             const dragY = dragCurrent.value.y
 
@@ -4406,9 +4614,9 @@ const drawStaves = () => {
         page: pagePlan.pageIndex + 1,
         usableHeight: dimensions.height - config.marginTop - config.marginBottom,
         totalStavesHeight: config.staffCount * config.fullStaffHeight,
-        totalGapsHeight: (config.staffCount - 1) * config.staffGap,
-        totalContentHeight: config.staffCount * config.fullStaffHeight + (config.staffCount - 1) * config.staffGap,
-        lastStaffBottom: config.marginTop + (config.staffCount - 1) * (config.fullStaffHeight + config.staffGap) + config.fullStaffHeight,
+        totalGapsHeight: gapSequence.reduce((sum, gap) => sum + gap, 0),
+        totalContentHeight: config.staffCount * config.fullStaffHeight + gapSequence.reduce((sum, gap) => sum + gap, 0),
+        lastStaffBottom: config.marginTop + gapSequence.slice(0, -1).reduce((sum, gap) => sum + config.fullStaffHeight + gap, 0) + config.fullStaffHeight,
         bottomMarginLine: dimensions.height - config.marginBottom,
         staffHeight: config.staffHeight,
         fullStaffHeight: config.fullStaffHeight,
@@ -4631,14 +4839,7 @@ watch(staffCount, (newCount, oldCount) => {
 
   staves.value = staves.value.map((staff, index) => normalizeStaffDefinition(staff, index))
 
-  customStaffGaps.value = customStaffGaps.value.slice(0, nextGapCount)
-  while (customStaffGaps.value.length < nextGapCount) {
-    customStaffGaps.value.push(undefined)
-  }
-
-  savedCustomStaffGapsBeforeSpread.value = normalizeGapOverrides(newCount, savedCustomStaffGapsBeforeSpread.value)
-
-  syncAllGroupSpaceAfterFromCustomStaffGaps()
+  legacyCustomStaffGaps.value = normalizeGapOverrides(newCount, legacyCustomStaffGaps.value).slice(0, nextGapCount)
 }, { immediate: true })  // Run immediately to initialize staves array
 
 // Close nested accordions when parent Instrument Names accordion closes
