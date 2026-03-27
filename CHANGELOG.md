@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.1.4] - 2026-03-27
+
+### Added
+- A connector renderer registry in `src/utils/connectors.js` so native VexFlow connectors and app-defined custom connectors can coexist.
+- A reusable `custom-brace-v1` connector variant with a per-group options API (`width`, `lineWidth`, `flare`, `waist`, `inset`, `fill`, `stroke`, `xShift`).
+- Reusable custom vertical-line connector variants for `SINGLE` and `DOUBLE` groups with explicit line width, offset, and double-line gap control.
+- Group-level connector metadata (`connectorVariant` and `connectorOptions`) in built-in presets and normalized system-group data.
+- Brackets sidebar controls for choosing connector renderers and tuning custom brace/bracket geometry per group.
+- Separate full-name and abbreviated-name visibility controls for both staff labels and group labels.
+- Group-level abbreviation and text-size controls in the brackets sidebar.
+- Single-staff connector placement support so brackets, braces, and vertical lines can target one staff only.
+- New built-in templates for `Piano Solo`, `2 Pianos`, `Voice and Piano`, `Large Orchestra`, and `Regular Orchestra`.
+- External template documentation in `.claude/documentation/external-templates.md`, including JSON examples for human-authored templates.
+- Extended technical documentation and copy-paste examples for the custom connector architecture and standalone reuse outside the Vue app.
+
+### Changed
+- Spread-evenly templates now load in true auto-spacing mode by default by pairing `verticalAlignment: 'spread'` with `interStaveSpacing: -1`.
+- Spread-evenly layout now preserves explicit staff and group gap values and distributes only the remaining vertical space automatically.
+- Staff spacing is now modeled with human-facing `gapAfter` values on staves and `spaceAfter` values on groups, with `customStaffGaps` retained only as a legacy/internal fallback.
+- Instrument-name and group-name positioning now follows the rendered staff and connector geometry instead of relying on a fixed page-left anchor.
+- Group property edits now synchronize across repeated systems rather than only mutating the currently selected system.
+- Built-in templates now use group-level naming for keyboard and harp brace groups where appropriate, with hidden per-staff labels on those paired staves.
+- Built-in connector defaults now favor custom connectors where they are visually superior, while keeping native braces for the keyboard templates that explicitly need them.
+- The `Large Orchestra` template now uses merged desk labels (`Flute 1, 2`, `Oboe 1, 2`, `Horns 1, 3`, etc.), custom orchestral brace/bracket settings, explicit section gaps, and A3 spread layout defaults.
+- The `Voice and Piano` template now uses a single-line voice connector, native piano brace, group-based piano naming, and larger name typography.
+- The Brackets sidebar now shows single-staff groups as `Staff N` instead of `Staves N – N`.
+
+### Fixed
+- Presets and templates that requested spread-evenly layout no longer show the spread toggle as active while still rendering manual spacing.
+- Group abbreviation rendering no longer crashes on repeated systems because the connector/name render loop now defines its display mode correctly.
+- Clicking the same staff twice to create a single-staff connector now works reliably because the staff hit region extends into the left gutter near the preview connector.
+- System indentation now moves group and instrument names with the rendered system instead of leaving them visually pinned to the page.
+- Group abbreviated-name visibility now affects repeated systems consistently because group edits are propagated across all system definitions.
+- Custom bracket line width now renders at the requested thickness because the custom connector renderers use VexFlow-aware canvas line-width setters.
+- Desk-number spacing is normalized to `1, 2` instead of `1 ,2` in built-in presets and rendered label text.
+
 ## [0.1.3] - 2026-03-27
 
 ### Added

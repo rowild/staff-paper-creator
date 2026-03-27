@@ -2,6 +2,31 @@
 
 ## Completed Features ✅
 
+### Current Workspace
+- [x] Release documentation for external template structure and connector architecture
+
+### v0.1.4
+- [x] Connector renderer registry with native and custom connector variants
+- [x] Reusable `custom-brace-v1` with per-instance geometry options
+- [x] Reusable custom `SINGLE` and `DOUBLE` vertical-line connectors with explicit offset, thickness, and gap control
+- [x] Brackets sidebar renderer controls for native/custom braces and brackets
+- [x] Brackets sidebar geometry controls for custom connectors
+- [x] Single-staff connector placement and resizing
+- [x] Large Orchestra template piano brace using `custom-brace-v1` width `6`
+- [x] Large Orchestra template harp braces using `custom-brace-v1` width `8`
+- [x] Large Orchestra custom bracket settings with lighter engraved defaults
+- [x] New built-in templates for `Piano Solo`, `2 Pianos`, `Voice and Piano`, `Large Orchestra`, and `Regular Orchestra`
+- [x] Keyboard templates using group-based labels instead of duplicated per-staff piano labels
+- [x] Separate full-name and abbreviated-name visibility controls for both staves and groups
+- [x] Group abbreviation field and group text-size control
+- [x] Spread-evenly templates loading in true auto-spacing mode
+- [x] Spread mode preserving explicit staff and group spacing overrides
+- [x] Human-facing staff/group gap model (`gapAfter` and `spaceAfter`) with legacy gap-array fallback
+- [x] Instrument and group names positioned relative to rendered staves/connectors
+- [x] Desk-list spacing normalization (`1, 2` instead of `1 ,2`)
+- [x] Technical documentation for connector architecture, custom connector reuse, and standalone HTML integration
+- [x] External template documentation for future JSON-based template import/export
+
 ### v0.1.3
 - [x] Marginalia show / hide toggle that disables rendering without clearing content
 - [x] Shared icon-based text-style toolbar with tooltips
@@ -36,12 +61,6 @@
 - [x] Visual margin guides on canvas (blue dashed rectangle)
 - [x] Enhanced print functionality with dynamic @page rules
 - [x] Unlimited margin values (0 to infinite)
-
-### Current Session
-- [x] Hold-to-increment buttons (500ms delay, 100ms repeat)
-- [x] Toggleable side drawer for configuration (400px wide)
-- [x] Vertical alignment toggle (spread evenly vs align from top)
-- [x] Template structure fixes
 
 ### UI Improvements (In Progress)
 - [ ] Fix sidebar toggle position (move to right or adjust placement)
@@ -103,8 +122,11 @@
 - VexFlow 5.0 uses camelCase property names
 - Staff height formula: `(5 + 4) × spatium = 9 × spatium`
 - Minimum spacing constraint: `max(5px, staffHeight × 0.2)`
-- Spread mode: distributes staves evenly across usable height
+- Spread mode: preserves explicit staff/group gaps and distributes only the remaining vertical space
 - Align-top mode: fixed spacing from top margin
+- Native VexFlow brace width is hardcoded internally; the custom connector path exists to avoid patching VexFlow directly
+- Connector variants are selected per group through `connectorType`, `connectorVariant`, and `connectorOptions`
+- External templates should prefer `staves[].gapAfter` and `groups[].spaceAfter` over raw `layout.customStaffGaps`
 
 ---
 Last Updated: 2026-03-27

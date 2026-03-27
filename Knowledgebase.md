@@ -216,6 +216,399 @@ stave.setEndBarType(BarlineType.NONE);
 - `BarlineType.REPEAT_BOTH` - Both repeat signs
 - `BarlineType.NONE` - No barline
 
+## Connector Architecture and Custom Brace
+
+### The Problem
+
+The application needed two contradictory things at once:
+
+1. Keep using VexFlow's built-in connectors wherever they are already good enough.
+2. Replace only selected brace shapes, such as piano or harp braces in orchestral layouts, without patching VexFlow itself.
+
+The immediate trigger was the brace geometry. VexFlow's native brace is usable, but its width and control points are hardcoded inside `StaveConnector.draw()`. That means the app could not ask VexFlow for:
+
+- a narrower piano brace
+- a slightly wider harp brace
+- different brace geometry for one score while keeping the native brace elsewhere
+
+### The VexFlow Limitation
+
+In the installed VexFlow source, the brace width is defined directly inside the `BRACE` case:
+
+```javascript
+case StaveConnector.type.BRACE: {
+  width = 12;
+  const x1 = this.topStave.getX() - 2 + this.xShift;
+  // ...
+}
+```
+
+This is not exposed through a public configuration API. So there are only three realistic strategies:
+
+1. Patch VexFlow directly.
+2. Subclass `StaveConnector` and override brace drawing.
+3. Add an app-level connector abstraction and let some connectors be native while others are custom.
+
+The app uses option 3, with a custom renderer for `custom-brace-v1`.
+
+### What Was Implemented
+
+The connector implementation was moved into a dedicated utility:
+
+- `src/utils/connectors.js`
+
+That file provides:
+
+- `NativeConnectorRenderer`
+- `CustomBraceV1Renderer`
+- `registerConnectorRenderer(...)`
+- `getConnectorRendererClass(...)`
+- `getRegisteredConnectorVariants()`
+- `createConnectorRenderer(...)`
+
+The rest of the app no longer needs to know how an individual brace is drawn. It only asks the connector factory to resolve the correct renderer for a group.
+
+### Current Registry Contents
+
+The connector registry now includes:
+
+- `native`
+- `custom-brace-v1`
+- `custom-bracket-v1`
+- `custom-bracket-plain-v1`
+- `custom-single-v1`
+- `custom-double-v1`
+
+This matters because the app now treats connectors as a rendering backend choice instead of a fixed byproduct of `connectorType`.
+
+### Group Data Shape
+
+Each group can now carry:
+
+```javascript
+{
+  connectorType: 'BRACE',
+  connectorVariant: 'custom-brace-v1',
+  connectorOptions: {
+    width: 6,
+    lineWidth: 1.4,
+    flare: 0.82,
+    waist: 0.12,
+    inset: 2,
+  }
+}
+```
+
+These fields have distinct responsibilities:
+
+- `connectorType`: musical meaning, such as `BRACE` or `BRACKET`
+- `connectorVariant`: which renderer implementation to use
+- `connectorOptions`: renderer-specific configuration for that one group
+
+This separation matters because a group can stay semantically a brace while changing only the drawing backend.
+
+### Why This Is Better Than Hardcoding Another Brace in `App.vue`
+
+Before this work, every special connector would have pushed more rendering logic into the main score renderer. That would quickly turn the render loop into a switchboard of one-off shape code. The connector registry solves that by isolating geometry concerns in one place and keeping the main rendering flow small:
+
+1. Normalize group data.
+2. Resolve the renderer.
+3. Draw.
+
+That is easier to maintain, easier to document, and easier to extend.
+
+### `custom-brace-v1` Geometry
+
+`custom-brace-v1` is still deliberately close to VexFlow's original brace logic so it reads like an engraved score connector rather than a totally different symbol. The main difference is that the important parameters are now exposed:
+
+- `width` controls how far the brace bows left
+- `lineWidth` controls the stroke width
+- `flare` controls how much the brace opens near the top and bottom
+- `waist` controls how narrow it pulls inward around the center
+- `inset` controls the horizontal anchor against the staves
+- `fill` and `stroke` control how the path is painted
+- `xShift` gives an extra local horizontal offset
+
+The vertical span is calculated from the actual stave bounds:
+
+```javascript
+const topY = this.topStave.getYForLine(0)
+const bottomY = this.bottomStave.getBottomLineBottomY()
+```
+
+This was chosen on purpose. It keeps the connector tied to the real visible staff area instead of depending on ad hoc pixel assumptions.
+
+### `custom-bracket-v1` Geometry
+
+The custom bracket renderer exists because the stock VexFlow bracket combines glyphs and a fixed stem style that is not precise enough for the editorial adjustments this app now supports.
+
+The custom bracket draws:
+
+1. one vertical stem
+2. one top wing
+3. one bottom wing
+4. optional short left-edge stems so the wings can sit slightly above/below the outer staff lines without looking detached
+
+The current geometry options are:
+
+- `lineWidth`
+- `hookWidth`
+- `hookDepth`
+- `hookVerticalOffset`
+- `hookStemLength`
+- `xShift`
+- `color`
+
+`hookVerticalOffset` and `hookStemLength` are the key engraving controls. They let the wing sit away from the staff while still visually melting back into the main vertical stroke.
+
+### Custom Vertical-Line Connectors
+
+The app now also uses custom renderers for the left-side single and double vertical lines.
+
+This was necessary because VexFlow's native `SINGLE_LEFT` and `DOUBLE` connector types are positioned too much like barlines for this editor's grouping workflow. In practical terms:
+
+- the single line needed to sit clearly left of the staff start
+- the double line needed explicit line spacing and matching stroke thickness
+
+The custom variants solve that with a small API:
+
+`custom-single-v1`
+- `lineWidth`
+- `staffOffset`
+- `xShift`
+- `color`
+
+`custom-double-v1`
+- `lineWidth`
+- `lineGap`
+- `staffOffset`
+- `xShift`
+- `color`
+
+This keeps the behavior deterministic and aligned with the human-facing group editor.
+
+### Example: Native and Custom Braces Side by Side
+
+```javascript
+const nativeBraceGroup = {
+  id: 'choir-piano',
+  startStaffIndex: 0,
+  endStaffIndex: 1,
+  connectorType: 'BRACE',
+  connectorVariant: 'native',
+  connectorOptions: {},
+}
+
+const customBraceGroup = {
+  id: 'harp',
+  startStaffIndex: 2,
+  endStaffIndex: 3,
+  connectorType: 'BRACE',
+  connectorVariant: 'custom-brace-v1',
+  connectorOptions: {
+    width: 8,
+    flare: 0.82,
+    waist: 0.12,
+    lineWidth: 1.4,
+  },
+}
+```
+
+### Example: Register a New Connector Variant
+
+```javascript
+import { registerConnectorRenderer } from './src/utils/connectors.js'
+
+class BoxBracketRenderer {
+  static supports(connectorType) {
+    return connectorType === 'BRACKET'
+  }
+
+  constructor({ topStave, bottomStave, options = {}, xShift = 0 }) {
+    this.topStave = topStave
+    this.bottomStave = bottomStave
+    this.options = options
+    this.xShift = xShift
+    this.context = null
+  }
+
+  setContext(context) {
+    this.context = context
+    return this
+  }
+
+  draw() {
+    if (!this.context) return
+
+    const ctx = this.context
+    const x = this.topStave.getX() - 6 + this.xShift
+    const topY = this.topStave.getYForLine(0) - 6
+    const bottomY = this.bottomStave.getBottomLineBottomY() + 6
+
+    ctx.save()
+    ctx.lineWidth = this.options.lineWidth ?? 2
+    ctx.beginPath()
+    ctx.moveTo(x + 6, topY)
+    ctx.lineTo(x, topY)
+    ctx.lineTo(x, bottomY)
+    ctx.lineTo(x + 6, bottomY)
+    ctx.stroke()
+    ctx.restore()
+  }
+}
+
+registerConnectorRenderer('box-bracket-v1', BoxBracketRenderer)
+```
+
+### Why A Registry Was Still Better Than Subclassing Everything
+
+Some custom renderers could have been modeled as `StaveConnector` subclasses. But the registry is still the better outer architecture because:
+
+1. the app must support both native and custom connectors side by side
+2. not every future connector needs to inherit VexFlow internals
+3. group data can stay stable even if a renderer implementation changes later
+4. the editor UI can reason about variants generically
+
+So the actual pattern is:
+
+- app-level registry for renderer selection
+- optional subclassing internally where useful
+- group-level `connectorVariant` and `connectorOptions` as the stable public shape
+
+### Can This Be Reused Outside the Vue App?
+
+Yes.
+
+The custom connector system is plain JavaScript. It does not depend on Vue for the drawing itself. Vue only supplies the data model and the preset flow. If a different project already uses VexFlow in a plain HTML page, it can reuse the connector module and call the renderer directly.
+
+### Minimal Standalone HTML Example
+
+```html
+<!doctype html>
+<html lang="en">
+  <body>
+    <canvas id="score" width="720" height="280"></canvas>
+
+    <script type="module">
+      import { Renderer, Stave } from 'https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/esm/entry/vexflow.js'
+      import { createConnectorRenderer } from './connectors.js'
+
+      const canvas = document.getElementById('score')
+      const renderer = new Renderer(canvas, Renderer.Backends.CANVAS)
+      const context = renderer.getContext()
+
+      const topStave = new Stave(100, 40, 520, { spacingBetweenLinesPx: 10 })
+      const bottomStave = new Stave(100, 140, 520, { spacingBetweenLinesPx: 10 })
+
+      topStave.setContext(context).draw()
+      bottomStave.setContext(context).draw()
+
+      const connector = createConnectorRenderer({
+        connectorType: 'BRACE',
+        connectorVariant: 'custom-brace-v1',
+        connectorOptions: {
+          width: 8,
+          lineWidth: 1.4,
+          flare: 0.82,
+          waist: 0.12,
+          inset: 2,
+        },
+        topStave,
+        bottomStave,
+      })
+
+      connector.setContext(context).draw()
+    </script>
+  </body>
+</html>
+```
+
+### What Would Be Needed to Publish It as a Standalone Helper
+
+Very little.
+
+The connector utility is already mostly standalone. To publish it separately, the main improvements would be:
+
+1. move `src/utils/connectors.js` into its own package or gist
+2. export a documented stable API
+3. provide a small README with VexFlow peer dependency notes
+4. optionally add a few canned connector presets beyond `custom-brace-v1`
+
+So the answer is yes: this feature can absolutely be extracted and reused in a plain HTML site that already has VexFlow. It is already structured in a way that makes that practical.
+
+## Naming And Indentation Model
+
+### The Earlier Logic Problem
+
+Instrument and group labels originally behaved too much like page-anchored decorations. That led to several visible failures:
+
+- indentation changes moved the system but not the names
+- some fixes overcompensated and pushed names off the page to the left
+- repeated-system group abbreviation toggles were hard to reason about
+
+The root issue was conceptual: labels must be placed relative to the rendered staves and connectors, not relative to a page-left planning value.
+
+### Current Model
+
+The app now splits the logic like this:
+
+- instrument names are anchored from their own rendered staff
+- group names are anchored from their own rendered connector
+- indentation reserves space before drawing
+- display mode only decides which string is shown and whether it is visible
+
+This is why the app now stores and uses:
+
+- `showFullName` / `showAbbreviatedName` on staves
+- `name`, `abbreviation`, `showGroupFullName`, and `showGroupAbbreviatedName` on groups
+
+The important consequence is that changing first-system or repeated-system indentation should move the whole staff/name block as one visual unit.
+
+## Gap Model And Spread Layout
+
+### The Earlier Problem
+
+The app originally leaned on a raw `customStaffGaps` array. That works internally, but it is not a good human authoring model and it interacted badly with spread-evenly mode.
+
+### Current Model
+
+The engine now treats these as the primary, human-facing spacing controls:
+
+- `staves[].gapAfter`
+- `groups[].spaceAfter`
+
+It then compiles those into the internal gap sequence used by layout.
+
+### Precedence
+
+The current precedence is:
+
+1. `staff.gapAfter`
+2. `group.spaceAfter`
+3. legacy `layout.customStaffGaps`
+4. automatic distribution of remaining vertical space
+
+### Spread Mode
+
+Spread-evenly mode no longer clears explicit gap values. Instead, it:
+
+1. sums all explicit preserved gaps
+2. computes the remaining usable vertical space
+3. distributes only the leftover amount across unspecified gap slots
+
+That makes spread mode compatible with section breaks, piano/harp separation, and orchestral spacing patterns.
+
+## Built-In Template Strategy
+
+The built-in preset layer is no longer just a static list of staff names. It now encodes engraving intent:
+
+- keyboard templates can hide per-staff names and use group labels
+- orchestral templates can use merged desk names such as `Flute 1, 2`
+- template groups can choose native or custom connector variants
+- template groups can carry per-template connector geometry
+
+This is why built-in presets remain JavaScript for now instead of pure JSON: helper functions still reduce a lot of repetitive data and normalize defaults. The external template documentation shows the JSON shape the app should eventually support once import/export is implemented.
+
 ## Debugging Tips
 
 ### 1. Check Option Names
