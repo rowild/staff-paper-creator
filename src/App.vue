@@ -1753,6 +1753,14 @@ import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
 import { createConnectorRenderer, normalizeConnectorOptions, normalizeConnectorVariant } from './utils/connectors.js'
 import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
 import { listStaffPaperPresets, saveStaffPaperPreset } from './utils/presetStorage.js'
+import {
+  buildBaseGapOverrides,
+  buildGroupGapExtras,
+  buildZeroGapOverrides,
+  createStaffGapSequence,
+  getNormalizedStaffGapAfter,
+  normalizeGapOverrides,
+} from './utils/staffGapUtils.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import BracketsSidebar from './components/BracketsSidebar.vue'
@@ -2499,7 +2507,8 @@ const handleDragEnd = (handle, position) => {
   const gapSequence = createStaffGapSequence(
     staffCount,
     config.staffGap,
-    customStaffGaps.value
+    customStaffGaps.value,
+    groupGapExtras.value
   )
   
   // Find nearest stave to the drag Y position
@@ -2672,8 +2681,8 @@ const handleUpdateGroup = (updatedGroup) => {
   )
 }
 
-const handleUpdateGroupSpaceAfter = ({ staffIndex, value }) => {
-  setGroupSpaceAfter(staffIndex, value)
+const handleUpdateGroupSpaceAfter = ({ groupId, value }) => {
+  setGroupSpaceAfter(groupId, value)
 }
 
 const getDefaultConnectorVariantForType = (connectorType) => {
@@ -2901,87 +2910,19 @@ const setSurfaceRef = (element, index) => {
   }
 }
 
-const createStaffGapSequence = (count, baseGap, overrides = []) => {
-  const gaps = []
-
-  for (let index = 0; index < Math.max(0, count - 1); index += 1) {
-    const override = Number(overrides[index] ?? 0)
-    const resolvedGap = Number.isFinite(override) && override > 0
-      ? override
-      : baseGap
-
-    gaps.push(Math.max(0, resolvedGap))
-  }
-
-  return gaps
-}
-
-const buildZeroGapOverrides = (count) => Array(Math.max(0, count - 1)).fill(0)
-
-const normalizeGapOverrides = (count, overrides = []) =>
-  Array.from({ length: Math.max(0, count - 1) }, (_, index) => {
-    const value = Number(overrides[index] ?? 0)
-    return Number.isFinite(value) ? Math.max(0, value) : 0
-  })
-
 const hasFollowingStaff = (staffIndex) => staffIndex < (staffCount.value ?? 0) - 1
-
-const getNormalizedStaffGapAfter = (staffIndex, staffDefinitions = staves.value) => {
-  if (staffIndex < 0 || !hasFollowingStaff(staffIndex)) return 0
-
-  const value = Number(staffDefinitions?.[staffIndex]?.gapAfter ?? 0)
-  return Number.isFinite(value) ? Math.max(0, value) : 0
-}
-
-const buildGroupGapOverrides = (count, systemDefinitions = systems.value) => {
-  const overrides = Array(Math.max(0, count - 1)).fill(0)
-
-  for (const system of systemDefinitions || []) {
-    for (const group of system?.groups || []) {
-      const gapIndex = Number(group?.endStaffIndex)
-      const gapValue = Number(group?.spaceAfter ?? 0)
-
-      if (
-        Number.isFinite(gapIndex) &&
-        gapIndex >= 0 &&
-        gapIndex < overrides.length &&
-        Number.isFinite(gapValue)
-      ) {
-        overrides[gapIndex] = Math.max(overrides[gapIndex], Math.max(0, gapValue))
-      }
-    }
-  }
-
-  return overrides
-}
-
-const compileExplicitGapOverrides = (
-  count,
-  staffDefinitions = staves.value,
-  systemDefinitions = systems.value,
-  legacyOverrides = legacyCustomStaffGaps.value
-) => {
-  const nextCount = Math.max(0, count - 1)
-  const normalizedLegacy = normalizeGapOverrides(count, legacyOverrides)
-  const groupOverrides = buildGroupGapOverrides(count, systemDefinitions)
-
-  return Array.from({ length: nextCount }, (_, index) => {
-    const staffGap = getNormalizedStaffGapAfter(index, staffDefinitions)
-    if (staffGap > 0) return staffGap
-
-    const groupGap = groupOverrides[index] ?? 0
-    if (groupGap > 0) return groupGap
-
-    return normalizedLegacy[index] ?? 0
-  })
-}
-
 const customStaffGaps = computed(() =>
-  compileExplicitGapOverrides(
+  buildBaseGapOverrides(
     staffCount.value ?? 0,
     staves.value,
-    systems.value,
     legacyCustomStaffGaps.value
+  )
+)
+
+const groupGapExtras = computed(() =>
+  buildGroupGapExtras(
+    staffCount.value ?? 0,
+    systems.value
   )
 )
 
@@ -3009,10 +2950,12 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
   )
   let resolvedBaseGap = config.staffGap
   const explicitGapOverrides = customStaffGaps.value
+  const extraGroupGaps = groupGapExtras.value
 
   if (verticalAlignment.value === 'spread' && interStaveSpacing.value < 0) {
     const gapCount = Math.max(0, config.staffCount - 1)
     const explicitSum = explicitGapOverrides.reduce((sum, gap) => sum + Math.max(0, Number(gap) || 0), 0)
+    const extraSum = extraGroupGaps.reduce((sum, gap) => sum + Math.max(0, Number(gap) || 0), 0)
     const explicitCount = explicitGapOverrides.reduce(
       (count, gap) => count + ((Number(gap) || 0) > 0 ? 1 : 0),
       0
@@ -3020,14 +2963,23 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
     const unspecifiedCount = Math.max(0, gapCount - explicitCount)
 
     resolvedBaseGap = unspecifiedCount > 0
-      ? Math.max(0, (perSystemUsableHeight - (config.staffCount * config.fullStaffHeight) - explicitSum) / unspecifiedCount)
+      ? Math.max(
+          0,
+          (
+            perSystemUsableHeight
+            - (config.staffCount * config.fullStaffHeight)
+            - explicitSum
+            - extraSum
+          ) / unspecifiedCount
+        )
       : 0
   }
 
   const gapSequence = createStaffGapSequence(
     config.staffCount,
     resolvedBaseGap,
-    explicitGapOverrides
+    explicitGapOverrides,
+    extraGroupGaps
   )
   const systemHeight = config.fullStaffHeight * config.staffCount + gapSequence.reduce((sum, gap) => sum + gap, 0)
 
@@ -3156,14 +3108,17 @@ const setSpreadSpacingEnabled = (enabled) => {
   verticalAlignment.value = 'top'
 }
 
-const setGroupSpaceAfter = (staffIndex, nextValue) => {
-  if (!hasFollowingStaff(staffIndex)) return
+const setGroupSpaceAfter = (groupId, nextValue) => {
+  const targetGroup = getSystemGroupsForIndex(selectedSystemIndex.value).find(group => group.id === groupId)
+  const staffIndex = Number(targetGroup?.endStaffIndex)
+
+  if (!targetGroup || !hasFollowingStaff(staffIndex)) return
 
   const clampedValue = Math.max(0, Math.min(200, nextValue))
   systems.value = systems.value.map(system => ({
     ...system,
     groups: (system.groups || []).map(group =>
-      group.endStaffIndex === staffIndex
+      group.id === groupId
         ? { ...group, spaceAfter: clampedValue }
         : group
     ),
@@ -3837,7 +3792,7 @@ const createPresetSnapshot = () => ({
     repeatedNameDistanceSpatium: repeatedNameDistanceSpatium.value,
     verticalAlignment: verticalAlignment.value,
     interStaveSpacing: interStaveSpacing.value,
-    customStaffGaps: customStaffGaps.value,
+    customStaffGaps: legacyCustomStaffGaps.value,
     showLeftBarline: showLeftBarline.value,
     showRightBarline: showRightBarline.value,
     rightBarlineSpanMode: rightBarlineSpanMode.value,

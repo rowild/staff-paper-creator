@@ -5,6 +5,14 @@
 ### Current Workspace
 - [x] Release documentation for external template structure and connector architecture
 
+### v0.1.6
+- [x] `Space after group` corrected to add vertical space after a group instead of replacing the inter-staff gap inside the group
+- [x] Group spacing updates now target the specific group by `id` instead of indirectly by raw `endStaffIndex`
+- [x] Shared staff-gap utility module introduced for base gaps, group gap extras, normalization, and sequence generation
+- [x] Focused unit tests added for additive group-spacing behavior and explicit-gap interaction
+- [x] Large Orchestra preset spacing data cleaned up to avoid doubled family spacing under the corrected gap model
+- [x] Group full-name and abbreviation fields aligned to the same `2/3` + `1/3` proportions used in instrument-name editing
+
 ### v0.1.5
 - [x] Dual VexFlow render backends with live Canvas / SVG switching
 - [x] SVG set as the default render mode for the application

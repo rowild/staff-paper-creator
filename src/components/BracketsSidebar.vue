@@ -101,20 +101,20 @@
           <div v-show="!isGroupCollapsed(group.id)" class="border-t border-gray-200 px-3 pb-3 pt-2">
             <div class="mb-2 flex items-start gap-2">
               <span class="text-xl flex-shrink-0">{{ getIconForType(group.connectorType) }}</span>
-              <div class="grid flex-1 grid-cols-2 gap-2">
+              <div class="flex flex-1 gap-1">
                 <input
                   type="text"
                   :value="group.name"
                   @input="updateGroupName(group, $event.target.value)"
                   placeholder="Full name..."
-                  class="w-full text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="w-2/3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
                 <input
                   type="text"
                   :value="group.abbreviation"
                   @input="updateGroupAbbreviation(group, $event.target.value)"
-                  placeholder="Abbreviated name..."
-                  class="w-full text-xs text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Abbr."
+                  class="w-1/3 text-xs text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
             </div>
@@ -968,7 +968,7 @@ const updateGroupSpaceAfter = (group, nextValue) => {
   if (!hasFollowingStaff(group)) return
 
   emit('update-group-space-after', {
-    staffIndex: group.endStaffIndex,
+    groupId: group.id,
     value: Math.max(0, Math.min(200, nextValue))
   })
 }

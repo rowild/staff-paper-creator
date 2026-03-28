@@ -585,10 +585,10 @@ export const BUILT_IN_PRESETS = Object.freeze([
         22: { showName: false },
       },
       groups: [
-        createGroup('large-orchestra-woodwinds', 0, 7, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-horns', 8, 9, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-brass', 10, 13, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-percussion', 14, 16, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-woodwinds', 0, 7, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-horns', 8, 9, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-brass', 10, 13, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-percussion', 14, 16, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
         createGroup('large-orchestra-harp-1', 17, 18, 'BRACE', {
           connectorVariant: 'custom-brace-v1',
           connectorOptions: { width: 8 },
@@ -598,7 +598,6 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
           fontSize: 16,
-          spaceAfter: 31.5,
         }),
         createGroup('large-orchestra-harp-2', 19, 20, 'BRACE', {
           connectorVariant: 'custom-brace-v1',
@@ -609,7 +608,6 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
           fontSize: 16,
-          spaceAfter: 31.5,
         }),
         createGroup('large-orchestra-piano', 21, 22, 'BRACE', {
           connectorVariant: 'custom-brace-v1',
@@ -620,9 +618,8 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
           fontSize: 16,
-          spaceAfter: 31.5,
         }),
-        createGroup('large-orchestra-choir', 23, 26, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-choir', 23, 26, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
         createGroup('large-orchestra-strings', 27, 31, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
       ],
     }
