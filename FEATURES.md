@@ -5,6 +5,23 @@
 ### Current Workspace
 - [x] Release documentation for external template structure and connector architecture
 
+### v0.1.7
+- [x] Per-staff clef support rendered directly on VexFlow staves
+- [x] Per-staff clef selection, annotation, X/Y offset, and scale controls in the UI
+- [x] Clef glyph sizing tied to each staff's active spatium instead of a fixed global size
+- [x] Per-staff spatium override support with dedicated staff-metrics utilities
+- [x] Shared stave-modifier helper introduced for clef and time-signature setup
+- [x] Focused unit tests added for staff metrics, clef modifiers, and page-level system spacing
+- [x] Presets sidebar reorganized into collapsible folders with single-open accordion behavior
+- [x] `My Presets` folder added as the default save destination for user templates
+- [x] Empty `x-line Example` presets converted into true empty-stave templates without names, groups, clefs, or barlines
+- [x] Built-in chamber and orchestra templates retuned for 80-point page margins and improved first-page fill
+- [x] `Regular Orchestra` typography normalized to 18px labels with -2 horizontal offset
+- [x] Chamber and orchestra presets updated to use spread layout consistently where page-filling auto spacing is expected
+- [x] Page-level auto-spacing now distributes leftover height between systems, not only within systems
+- [x] Instrument-name symbol insertion row added for staff and group naming fields
+- [x] Brackets and instrument-name panels visually aligned and wording cleaned up
+
 ### v0.1.6
 - [x] `Space after group` corrected to add vertical space after a group instead of replacing the inter-staff gap inside the group
 - [x] Group spacing updates now target the specific group by `id` instead of indirectly by raw `endStaffIndex`
@@ -160,7 +177,6 @@
 ### Version 0.0.3+ Ideas
 - [ ] Additional paper sizes (custom dimensions)
 - [ ] Line thickness options
-- [ ] Staff type selection (treble, bass, percussion clefs)
 - [ ] Save/load configurations (localStorage or JSON export)
 - [ ] PDF export (direct download without print dialog)
 - [ ] Multiple page support

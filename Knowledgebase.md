@@ -609,6 +609,88 @@ The built-in preset layer is no longer just a static list of staff names. It now
 
 This is why built-in presets remain JavaScript for now instead of pure JSON: helper functions still reduce a lot of repetitive data and normalize defaults. The external template documentation shows the JSON shape the app should eventually support once import/export is implemented.
 
+## Clef Modifiers And Per-Staff Metrics
+
+### The Problem
+
+VexFlow can add clefs to a stave, but its clef glyph sizing is not automatically coupled to the stave's `spacingBetweenLinesPx`. That became visible as soon as the app added:
+
+- per-staff clef selection
+- per-staff clef offsets
+- per-staff spatium overrides
+
+Without extra logic, a staff could become larger or smaller while the clef stayed at the default VexFlow size.
+
+### Current Model
+
+The app now separates three responsibilities:
+
+1. `staffMetrics.js` computes the rendered geometry for each staff, including per-staff spatium overrides.
+2. `staveModifiers.js` applies clefs, clef annotations, and time signatures to each `Stave`.
+3. Clef size is resolved from the rendered staff spacing before the stave is drawn.
+
+That means clef scale now follows this chain:
+
+- global spatium
+- overridden per-staff spatium, if present
+- optional per-staff clef scale multiplier
+
+### Practical Consequence
+
+If one staff is made smaller than the others, its clef also becomes smaller. If one staff uses a larger spatium, its clef grows with it. X/Y clef offsets are then applied after the size is resolved.
+
+## Preset Organization And Saved Templates
+
+The presets sidebar now uses folder-style accordion sections instead of one long flat list.
+
+### Current Folder Model
+
+- `My Presets`
+- `Empty staves`
+- `Solo & Chamber`
+- `Orchestra`
+
+Only one folder stays open at a time. All folders start collapsed.
+
+### Saved Presets
+
+User-created templates are saved into `My Presets` automatically. When no saved presets exist, the folder shows the empty-state text instead of rendering an empty card list.
+
+### Why This Matters
+
+The built-in templates now cover several engraving intents:
+
+- completely empty staff paper
+- solo and chamber music
+- orchestral layouts
+
+Grouping them as folders keeps the UI navigable as the preset set grows.
+
+## Page-Level Auto Layout
+
+### The Earlier Limitation
+
+The spacing engine originally spread leftover vertical space only inside a system, across the staff gaps. Multi-system pages still used a fixed `systemSpacing` value between systems.
+
+That produced a misleading result:
+
+- staff gaps inside each system could look correct
+- the page could still end with obvious unused space at the bottom
+- changing a preset sometimes looked like it was "not auto-layouted" even though spread mode was enabled
+
+### Current Behavior
+
+The render planner now resolves system spacing in two stages:
+
+1. compute the per-system staff-gap sequence
+2. distribute any leftover page height across the inter-system gaps, while preserving the configured minimum `systemSpacing`
+
+This makes spread mode act like a page-level fill mode for multi-system layouts, not only a per-system gap mode.
+
+### Template Implication
+
+For built-in presets that are meant to fill the page, `verticalAlignment: 'spread'` must be set explicitly. If a preset remains on `top`, the page will respect the configured system count and spacing, but it will not stretch to consume the remaining height.
+
 ## Debugging Tips
 
 ### 1. Check Option Names

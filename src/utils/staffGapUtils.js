@@ -42,6 +42,57 @@ export const createStaffGapSequence = (
   return gaps
 }
 
+export const fitGapSequenceToHeight = (
+  gapSequence = [],
+  maxTotalGapHeight = 0
+) => {
+  const safeGaps = gapSequence.map((gap) => {
+    const value = Number(gap)
+    return Number.isFinite(value) ? Math.max(0, value) : 0
+  })
+  const safeMaxTotal = Number.isFinite(Number(maxTotalGapHeight))
+    ? Math.max(0, Number(maxTotalGapHeight))
+    : 0
+  const currentTotal = safeGaps.reduce((sum, gap) => sum + gap, 0)
+
+  if (currentTotal <= safeMaxTotal || currentTotal === 0) {
+    return safeGaps
+  }
+
+  const scale = safeMaxTotal / currentTotal
+  return safeGaps.map((gap) => gap * scale)
+}
+
+export const resolveSystemSpacing = ({
+  systemsOnPage = 1,
+  minimumSpacing = 0,
+  availableHeight = 0,
+  systemHeight = 0,
+  shouldSpread = false,
+} = {}) => {
+  const safeSystemsOnPage = Math.max(1, Number(systemsOnPage) || 1)
+  const safeMinimumSpacing = Math.max(0, Number(minimumSpacing) || 0)
+
+  if (safeSystemsOnPage <= 1) {
+    return 0
+  }
+
+  if (!shouldSpread) {
+    return safeMinimumSpacing
+  }
+
+  const safeAvailableHeight = Math.max(0, Number(availableHeight) || 0)
+  const safeSystemHeight = Math.max(0, Number(systemHeight) || 0)
+  const gapCount = safeSystemsOnPage - 1
+  const usedHeight = (safeSystemsOnPage * safeSystemHeight) + (gapCount * safeMinimumSpacing)
+
+  if (usedHeight >= safeAvailableHeight) {
+    return safeMinimumSpacing
+  }
+
+  return safeMinimumSpacing + ((safeAvailableHeight - usedHeight) / gapCount)
+}
+
 export const getNormalizedStaffGapAfter = (staffIndex, staffDefinitions = [], staffCount = staffDefinitions.length) => {
   if (staffIndex < 0 || staffIndex >= Math.max(0, staffCount - 1)) return 0
 

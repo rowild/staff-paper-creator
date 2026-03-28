@@ -3,6 +3,8 @@ import {
   buildBaseGapOverrides,
   buildGroupGapExtras,
   createStaffGapSequence,
+  fitGapSequenceToHeight,
+  resolveSystemSpacing,
 } from './staffGapUtils'
 
 describe('buildGroupGapExtras', () => {
@@ -54,5 +56,52 @@ describe('createStaffGapSequence', () => {
     )
 
     expect(gaps).toEqual([40, 36, 24])
+  })
+})
+
+describe('fitGapSequenceToHeight', () => {
+  it('keeps the sequence unchanged when it already fits', () => {
+    expect(fitGapSequenceToHeight([12, 18, 24], 60)).toEqual([12, 18, 24])
+  })
+
+  it('compresses positive gaps proportionally when the system would overflow', () => {
+    const fitted = fitGapSequenceToHeight([12, 18, 30], 30)
+
+    expect(fitted[0]).toBeCloseTo(6)
+    expect(fitted[1]).toBeCloseTo(9)
+    expect(fitted[2]).toBeCloseTo(15)
+    expect(fitted.reduce((sum, gap) => sum + gap, 0)).toBeCloseTo(30)
+  })
+})
+
+describe('resolveSystemSpacing', () => {
+  it('returns zero for single-system pages', () => {
+    expect(resolveSystemSpacing({
+      systemsOnPage: 1,
+      minimumSpacing: 24,
+      availableHeight: 1000,
+      systemHeight: 500,
+      shouldSpread: true,
+    })).toBe(0)
+  })
+
+  it('keeps the minimum spacing when spread is disabled', () => {
+    expect(resolveSystemSpacing({
+      systemsOnPage: 3,
+      minimumSpacing: 24,
+      availableHeight: 1000,
+      systemHeight: 250,
+      shouldSpread: false,
+    })).toBe(24)
+  })
+
+  it('distributes leftover page height across system gaps when spread is enabled', () => {
+    expect(resolveSystemSpacing({
+      systemsOnPage: 3,
+      minimumSpacing: 24,
+      availableHeight: 900,
+      systemHeight: 250,
+      shouldSpread: true,
+    })).toBeCloseTo(75)
   })
 })

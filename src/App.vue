@@ -755,17 +755,14 @@
 
             <!-- Settings (only shown when enabled) -->
             <div v-if="showInstrumentNames" class="flex flex-col gap-2">
-              <!-- Horizontal divider after Show names -->
-              <div class="border-t border-gray-200 my-1"></div>
-
-              <!-- FORMATTING Nested Accordion -->
+              <!-- TEXT FORMATS Nested Accordion -->
               <div>
                 <button
                   type="button"
                   @click="formattingAccordionOpen = !formattingAccordionOpen"
                   class="w-full flex items-center justify-between text-left py-1.5 px-2 bg-gray-50 rounded border border-gray-200"
                 >
-                  <span class="text-xs font-medium text-gray-600">Formatting</span>
+                  <span class="text-xs font-medium text-gray-600">Text Formats</span>
                   <svg
                     :class="['w-3 h-3 transition-transform', formattingAccordionOpen ? 'rotate-180' : '']"
                     fill="none"
@@ -991,6 +988,7 @@
                       <input
                         type="text"
                         v-model="staff.fullName"
+                        :ref="(el) => setStaffTextInputRef(staff.id, 'fullName', el)"
                         :list="getInstrumentAutocompleteId(staff.id)"
                         @input="handleFullNameInput(index)"
                         @blur="updateAbbreviationFromFullName(index)"
@@ -1000,9 +998,36 @@
                       <input
                         type="text"
                         v-model="staff.abbreviation"
+                        :ref="(el) => setStaffTextInputRef(staff.id, 'abbreviation', el)"
                         placeholder="Abbr."
                         class="w-1/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
+                    </div>
+                    <div class="mb-2 flex gap-1">
+                      <div class="flex w-2/3 flex-wrap gap-1">
+                        <button
+                          v-for="symbol in NAME_SYMBOL_OPTIONS"
+                          :key="`staff-full-${staff.id}-${symbol.value}`"
+                          type="button"
+                          :title="symbol.title"
+                          class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                          @mousedown.prevent="insertStaffNameSymbol(index, staff, 'fullName', symbol.value)"
+                        >
+                          {{ symbol.label }}
+                        </button>
+                      </div>
+                      <div class="flex w-1/3 flex-wrap gap-1">
+                        <button
+                          v-for="symbol in NAME_SYMBOL_OPTIONS"
+                          :key="`staff-abbr-${staff.id}-${symbol.value}`"
+                          type="button"
+                          :title="symbol.title"
+                          class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                          @mousedown.prevent="insertStaffNameSymbol(index, staff, 'abbreviation', symbol.value)"
+                        >
+                          {{ symbol.label }}
+                        </button>
+                      </div>
                     </div>
                     
                     <!-- Line 2: Second line (2/3) + Second line Abbr (1/3) -->
@@ -1010,15 +1035,43 @@
                       <input
                         type="text"
                         v-model="staff.secondLine"
+                        :ref="(el) => setStaffTextInputRef(staff.id, 'secondLine', el)"
                         placeholder="2nd line (e.g., 'in Bb')"
                         class="w-2/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                       <input
                         type="text"
                         v-model="staff.secondLineAbbr"
+                        :ref="(el) => setStaffTextInputRef(staff.id, 'secondLineAbbr', el)"
                         placeholder="Abbr."
                         class="w-1/3 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
+                    </div>
+                    <div class="mt-1 flex gap-1">
+                      <div class="flex w-2/3 flex-wrap gap-1">
+                        <button
+                          v-for="symbol in NAME_SYMBOL_OPTIONS"
+                          :key="`staff-second-${staff.id}-${symbol.value}`"
+                          type="button"
+                          :title="symbol.title"
+                          class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                          @mousedown.prevent="insertStaffNameSymbol(index, staff, 'secondLine', symbol.value)"
+                        >
+                          {{ symbol.label }}
+                        </button>
+                      </div>
+                      <div class="flex w-1/3 flex-wrap gap-1">
+                        <button
+                          v-for="symbol in NAME_SYMBOL_OPTIONS"
+                          :key="`staff-second-abbr-${staff.id}-${symbol.value}`"
+                          type="button"
+                          :title="symbol.title"
+                          class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                          @mousedown.prevent="insertStaffNameSymbol(index, staff, 'secondLineAbbr', symbol.value)"
+                        >
+                          {{ symbol.label }}
+                        </button>
+                      </div>
                     </div>
 
                     <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
@@ -1090,6 +1143,52 @@
                             {{ opt.label }}
                           </option>
                         </select>
+                      </div>
+                      <div class="mb-2 flex items-center gap-2">
+                        <span class="w-1/3 text-xs text-gray-600">Clef offset</span>
+                        <div class="flex w-2/3 items-center gap-1">
+                          <span class="text-[11px] text-gray-400">X</span>
+                          <input
+                            type="number"
+                            v-model.number="staff.clefOffsetX"
+                            step="1"
+                            class="w-16 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                          <span class="text-[11px] text-gray-400">Y</span>
+                          <input
+                            type="number"
+                            v-model.number="staff.clefOffsetY"
+                            step="1"
+                            class="w-16 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                          <span class="text-xs text-gray-400">px</span>
+                        </div>
+                      </div>
+                      <div class="mb-2 flex items-center gap-2">
+                        <span class="text-xs text-gray-600 w-1/3">Clef scale</span>
+                        <div class="flex w-2/3 items-center gap-2">
+                          <input
+                            type="number"
+                            v-model.number="staff.clefScale"
+                            min="0.1"
+                            step="0.05"
+                            class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                          <span class="text-[11px] text-gray-400">1 = auto-sized from spatium</span>
+                        </div>
+                      </div>
+                      <div class="mb-2 flex items-center gap-2">
+                        <span class="text-xs text-gray-600 w-1/3">Staff spatium</span>
+                        <div class="flex w-2/3 items-center gap-2">
+                          <input
+                            type="number"
+                            v-model.number="staff.spatiumOverride"
+                            min="0"
+                            step="0.5"
+                            class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                          <span class="text-[11px] text-gray-400">0 = use global</span>
+                        </div>
                       </div>
                       <div class="flex items-center gap-2">
                         <span class="text-xs text-gray-600 w-1/3">Time signature</span>
@@ -1476,53 +1575,63 @@
 
           <p v-if="presetsError" class="text-xs text-red-600">{{ presetsError }}</p>
           <div class="flex flex-col gap-4">
-            <div>
-              <div class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Examples</div>
-              <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2">
+              <div
+                v-for="folder in presetFolders"
+                :key="folder.id"
+                class="rounded-lg border border-gray-200 bg-gray-50"
+              >
                 <button
-                  v-for="preset in builtInPresets"
-                  :key="preset.id"
                   type="button"
-                  @click="activatePreset(preset)"
-                  :class="[
-                    'rounded border px-3 py-2 text-left transition-colors',
-                    activePresetId === preset.id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40'
-                  ]"
+                  class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left"
+                  @click="togglePresetFolder(folder.id)"
                 >
-                  <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
-                  <div class="mt-1 text-xs text-gray-500">
-                    Built-in example
-                  </div>
+                  <span class="flex items-center gap-2 min-w-0">
+                    <svg class="h-4 w-4 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7.5A2.5 2.5 0 015.5 5H10l2 2h6.5A2.5 2.5 0 0121 9.5v7A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5v-9z" />
+                    </svg>
+                    <span class="truncate text-sm font-medium text-gray-700">{{ folder.label }}</span>
+                  </span>
+                  <span class="flex items-center gap-2 flex-shrink-0">
+                    <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-gray-500">
+                      {{ folder.items.length }}
+                    </span>
+                    <svg
+                      :class="['h-3.5 w-3.5 text-gray-400 transition-transform', openPresetFolderId === folder.id ? 'rotate-180' : '']"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
                 </button>
-              </div>
-            </div>
 
-            <div>
-              <div class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Saved</div>
-              <p v-if="presetsLoading" class="text-xs text-gray-500">Loading presets…</p>
-              <p v-else-if="savedPresets.length === 0" class="text-xs text-gray-500">
-                No saved presets yet.
-              </p>
-              <div v-else class="flex flex-col gap-2">
-                <button
-                  v-for="preset in savedPresets"
-                  :key="preset.id"
-                  type="button"
-                  @click="activatePreset(preset)"
-                  :class="[
-                    'rounded border px-3 py-2 text-left transition-colors',
-                    activePresetId === preset.id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40'
-                  ]"
-                >
-                  <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
-                  <div class="mt-1 text-xs text-gray-500">
-                    Saved {{ formatPresetTimestamp(preset.updatedAt) }}
+                <div v-show="openPresetFolderId === folder.id" class="border-t border-gray-200 px-3 pb-3 pt-2">
+                  <p v-if="folder.isLoading" class="text-xs text-gray-500">Loading presets…</p>
+                  <p v-else-if="folder.items.length === 0" class="text-xs text-gray-500">
+                    {{ folder.emptyMessage }}
+                  </p>
+                  <div v-else class="flex flex-col gap-2">
+                    <button
+                      v-for="preset in folder.items"
+                      :key="preset.id"
+                      type="button"
+                      @click="activatePreset(preset)"
+                      :class="[
+                        'rounded border px-3 py-2 text-left transition-colors',
+                        activePresetId === preset.id
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40'
+                      ]"
+                    >
+                      <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
+                      <div class="mt-1 text-xs text-gray-500">
+                        {{ folder.metaLabel(preset) }}
+                      </div>
+                    </button>
                   </div>
-                </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1745,22 +1854,31 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from 'vue'
 import { Renderer, Stave, Barline } from 'vexflow'
-import { PAPER_SIZES, calculatePaperDimensions, calculateStaffConfig } from './js/paperUtils.js'
+import { PAPER_SIZES, calculatePaperDimensions } from './js/paperUtils.js'
 import { useAppMode } from './composables/useAppMode.js'
 import { useHitDetection, ELEMENT_TYPES, clearRegistry, registerElement } from './composables/useHitDetection.js'
 import { useCanvasEvents } from './composables/useCanvasEvents.js'
 import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
 import { createConnectorRenderer, normalizeConnectorOptions, normalizeConnectorVariant } from './utils/connectors.js'
 import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
+import { NAME_SYMBOL_OPTIONS, insertTextAtInputSelection } from './utils/nameSymbols.js'
 import { listStaffPaperPresets, saveStaffPaperPreset } from './utils/presetStorage.js'
 import {
   buildBaseGapOverrides,
   buildGroupGapExtras,
   buildZeroGapOverrides,
   createStaffGapSequence,
+  fitGapSequenceToHeight,
   getNormalizedStaffGapAfter,
   normalizeGapOverrides,
+  resolveSystemSpacing,
 } from './utils/staffGapUtils.js'
+import {
+  buildStaffMetrics,
+  calculateTotalStaffHeight,
+  resolveStaffClefScale,
+} from './utils/staffMetrics.js'
+import { alignSystemStaveModifiers, applyStaffModifiersToStave } from './utils/staveModifiers.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import BracketsSidebar from './components/BracketsSidebar.vue'
@@ -2425,6 +2543,7 @@ const nameDisplayMode = ref('full') // 'full' | 'abbreviated' | 'auto'
 const autoIndentForNames = ref(true)
 const instrumentPresetQueries = ref({})
 const collapsedStaffCards = ref({})
+const staffTextInputRefs = ref({})
 const hoveredStaffFromSidebar = ref(null)
 const instrumentNamesAccordionOpen = ref(false) // Accordion state
 const formattingAccordionOpen = ref(false) // Nested accordion: Formatting
@@ -2453,6 +2572,17 @@ const toggleStaffCardCollapse = (staffId) => {
 
 const handleHoverStaffFromSidebar = (staffId) => {
   hoveredStaffFromSidebar.value = staffId
+}
+
+const getStaffTextInputRefKey = (staffId, field) => `${staffId}:${field}`
+
+const setStaffTextInputRef = (staffId, field, element) => {
+  const key = getStaffTextInputRefKey(staffId, field)
+  if (element) {
+    staffTextInputRefs.value[key] = element
+  } else {
+    delete staffTextInputRefs.value[key]
+  }
 }
 
 // ============================================================================
@@ -2489,36 +2619,22 @@ const handleDragEnd = (handle, position) => {
   
   // Calculate nearest stave to drag position
   const staffCount = staves.value.length
-  const config = calculateStaffConfig(
-    paperDimensions.value,
-    staffCount,
-    spatiumValue.value,
-    {
-      top: marginTop.value,
-      right: marginRight.value,
-      bottom: marginBottom.value,
-      left: marginLeft.value
-    },
-    verticalAlignment.value,
-    spaceAboveStaffLn.value,
-    spaceBelowStaffLn.value,
-    interStaveSpacing.value
-  )
-  const gapSequence = createStaffGapSequence(
-    staffCount,
-    config.staffGap,
-    customStaffGaps.value,
-    groupGapExtras.value
-  )
+  const pagePlan = pageRenderPlans.value[0]
+  const config = pagePlan?.layout?.config
+  const gapSequence = pagePlan?.layout?.gapSequence ?? []
+  const staffMetrics = pagePlan?.layout?.staffMetrics ?? buildCurrentStaffMetrics(staffCount)
+
+  if (!config) return
   
   // Find nearest stave to the drag Y position
   let nearestIndex = 0
   let minDistance = Infinity
-  let currentY = config.marginTop + config.topSpacing
+  let currentY = config.marginTop + (pagePlan?.layout?.reservedTopHeight ?? 0) + config.topSpacing
   
   for (let i = 0; i < staffCount; i++) {
     const staveY = currentY
-    const staveCenter = staveY + config.spaceAbovePx + config.staffHeight / 2
+    const metrics = staffMetrics[i]
+    const staveCenter = staveY + metrics.spaceAbovePx + metrics.staffHeight / 2
     const distance = Math.abs(position.y - staveCenter)
     
     if (distance < minDistance) {
@@ -2526,7 +2642,7 @@ const handleDragEnd = (handle, position) => {
       nearestIndex = i
     }
 
-    currentY += config.fullStaffHeight + (gapSequence[i] ?? 0)
+    currentY += metrics.fullStaffHeight + (gapSequence[i] ?? 0)
   }
   
   // Update bracket based on which handle was dragged
@@ -2773,8 +2889,78 @@ const savedPresets = ref([])
 const presetsLoading = ref(false)
 const presetsError = ref('')
 const activePresetId = ref(null)
+const openPresetFolderId = ref(null)
 const activePresetSearchStaffId = ref(null)
 let presetSearchCloseTimeoutId = null
+
+const PRESET_FOLDER_DEFINITIONS = Object.freeze([
+  {
+    id: 'my-presets',
+    label: 'My Presets',
+    presetIds: null,
+    emptyMessage: 'No templates saved yet.',
+    isSaved: true,
+  },
+  {
+    id: 'empty-staves',
+    label: 'Empty staves',
+    presetIds: [
+      'example-8-line',
+      'example-9-line',
+      'example-10-line',
+      'example-12-line',
+      'example-14-line',
+      'example-16-line',
+    ],
+    emptyMessage: 'No built-in templates in this folder.',
+    isSaved: false,
+  },
+  {
+    id: 'solo-chamber',
+    label: 'Solo & Chamber',
+    presetIds: [
+      'template-piano-solo',
+      'template-two-pianos',
+      'template-voice-and-piano',
+      'template-string-quartet',
+      'template-string-quintet',
+      'template-woodwind-quintet',
+    ],
+    emptyMessage: 'No built-in templates in this folder.',
+    isSaved: false,
+  },
+  {
+    id: 'orchestra',
+    label: 'Orchestra',
+    presetIds: [
+      'template-string-orchestra',
+      'template-classical-orchestra',
+      'template-regular-orchestra',
+      'template-large-orchestra',
+    ],
+    emptyMessage: 'No built-in templates in this folder.',
+    isSaved: false,
+  },
+])
+
+const builtInPresetMap = new Map(builtInPresets.map((preset) => [preset.id, preset]))
+
+const presetFolders = computed(() =>
+  PRESET_FOLDER_DEFINITIONS.map((folder) => ({
+    ...folder,
+    items: folder.isSaved
+      ? savedPresets.value
+      : (folder.presetIds || []).map((id) => builtInPresetMap.get(id)).filter(Boolean),
+    isLoading: folder.isSaved ? presetsLoading.value : false,
+    metaLabel: folder.isSaved
+      ? (preset) => `Saved ${formatPresetTimestamp(preset.updatedAt)}`
+      : () => 'Built-in template',
+  }))
+)
+
+const togglePresetFolder = (folderId) => {
+  openPresetFolderId.value = openPresetFolderId.value === folderId ? null : folderId
+}
 
 // Font family options
 const fontFamilyOptions = Object.freeze([
@@ -2837,6 +3023,10 @@ const createStaffDefinition = (index) => ({
   secondLineAbbr: '', // Abbreviated version of second line (e.g., "Bb")
   nameOffsetX: -2,
   nameOffsetY: 0,
+  spatiumOverride: 0,
+  clefScale: 1,
+  clefOffsetX: 0,
+  clefOffsetY: 0,
   clef: '',
   clefAnnotation: '',
   timeSignature: '',
@@ -2877,6 +3067,10 @@ const normalizeStaffDefinition = (staff = {}, index = 0) => {
   const legacyShowName = staff?.showName ?? base.showName
   const nameOffsetX = Number(staff?.nameOffsetX ?? base.nameOffsetX)
   const nameOffsetY = Number(staff?.nameOffsetY ?? base.nameOffsetY)
+  const spatiumOverride = Number(staff?.spatiumOverride ?? base.spatiumOverride)
+  const clefScale = Number(staff?.clefScale ?? base.clefScale)
+  const clefOffsetX = Number(staff?.clefOffsetX ?? base.clefOffsetX)
+  const clefOffsetY = Number(staff?.clefOffsetY ?? base.clefOffsetY)
 
   return {
     ...base,
@@ -2886,6 +3080,10 @@ const normalizeStaffDefinition = (staff = {}, index = 0) => {
     timeSignature: typeof staff?.timeSignature === 'string' ? staff.timeSignature : '',
     nameOffsetX: Number.isFinite(nameOffsetX) ? nameOffsetX : -2,
     nameOffsetY: Number.isFinite(nameOffsetY) ? nameOffsetY : 0,
+    spatiumOverride: Number.isFinite(spatiumOverride) ? Math.max(0, spatiumOverride) : 0,
+    clefScale: Number.isFinite(clefScale) && clefScale > 0 ? clefScale : 1,
+    clefOffsetX: Number.isFinite(clefOffsetX) ? clefOffsetX : 0,
+    clefOffsetY: Number.isFinite(clefOffsetY) ? clefOffsetY : 0,
     showFullName: staff?.showFullName ?? legacyShowName,
     showAbbreviatedName: staff?.showAbbreviatedName ?? legacyShowName,
     gapAfter: Number.isFinite(gapAfter) ? Math.max(0, gapAfter) : 0,
@@ -2919,6 +3117,15 @@ const customStaffGaps = computed(() =>
   )
 )
 
+const buildCurrentStaffMetrics = (count = staffCount.value ?? 0, staffDefinitions = staves.value) =>
+  buildStaffMetrics(
+    count,
+    staffDefinitions,
+    spatiumValue.value,
+    spaceAboveStaffLn.value,
+    spaceBelowStaffLn.value
+  )
+
 const groupGapExtras = computed(() =>
   buildGroupGapExtras(
     staffCount.value ?? 0,
@@ -2928,31 +3135,36 @@ const groupGapExtras = computed(() =>
 
 const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight = 0) => {
   const margins = getCurrentMargins()
-  const totalSystemSpacing = Math.max(0, systemsOnPage - 1) * systemSpacing.value
+  const minimumSystemSpacing = Math.max(0, Number(systemSpacing.value) || 0)
+  const totalSystemSpacing = Math.max(0, systemsOnPage - 1) * minimumSystemSpacing
+  const availablePageHeight = Math.max(
+    0,
+    dimensions.height - margins.top - margins.bottom - reservedTopHeight
+  )
   const slotUsableHeight = Math.max(
     0,
-    dimensions.height - margins.top - margins.bottom - totalSystemSpacing - reservedTopHeight
+    availablePageHeight - totalSystemSpacing
   )
   const perSystemUsableHeight = systemsOnPage > 0 ? slotUsableHeight / systemsOnPage : 0
-  const virtualDimensions = {
-    width: dimensions.width,
-    height: perSystemUsableHeight + margins.top + margins.bottom,
+  const staffMetrics = buildCurrentStaffMetrics(staffCount.value ?? 0)
+  const totalStaffHeight = calculateTotalStaffHeight(staffMetrics)
+  const usableWidth = Math.max(0, dimensions.width - margins.left - margins.right)
+  const config = {
+    staffCount: staffCount.value ?? 0,
+    staffWidth: usableWidth,
+    marginTop: margins.top,
+    marginRight: margins.right,
+    marginBottom: margins.bottom,
+    marginLeft: margins.left,
+    topSpacing: 0,
+    spaceAboveLn: spaceAboveStaffLn.value,
+    spaceBelowLn: spaceBelowStaffLn.value,
   }
-  const config = calculateStaffConfig(
-    virtualDimensions,
-    staffCount.value,
-    spatiumValue.value,
-    margins,
-    verticalAlignment.value,
-    spaceAboveStaffLn.value,
-    spaceBelowStaffLn.value,
-    interStaveSpacing.value
-  )
-  let resolvedBaseGap = config.staffGap
+  let resolvedBaseGap = interStaveSpacing.value >= 0 ? interStaveSpacing.value : 0
   const explicitGapOverrides = customStaffGaps.value
   const extraGroupGaps = groupGapExtras.value
 
-  if (verticalAlignment.value === 'spread' && interStaveSpacing.value < 0) {
+  if (interStaveSpacing.value < 0) {
     const gapCount = Math.max(0, config.staffCount - 1)
     const explicitSum = explicitGapOverrides.reduce((sum, gap) => sum + Math.max(0, Number(gap) || 0), 0)
     const extraSum = extraGroupGaps.reduce((sum, gap) => sum + Math.max(0, Number(gap) || 0), 0)
@@ -2962,17 +3174,33 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
     )
     const unspecifiedCount = Math.max(0, gapCount - explicitCount)
 
-    resolvedBaseGap = unspecifiedCount > 0
-      ? Math.max(
-          0,
-          (
+    if (config.staffCount <= 1) {
+      resolvedBaseGap = 0
+    } else if (verticalAlignment.value === 'spread') {
+      resolvedBaseGap = unspecifiedCount > 0
+        ? Math.max(
+            0,
+            (
+              perSystemUsableHeight
+              - totalStaffHeight
+              - explicitSum
+              - extraSum
+            ) / unspecifiedCount
+          )
+        : 0
+    } else {
+      const averageStaffHeight = config.staffCount > 0 ? totalStaffHeight / config.staffCount : 0
+      const preferredGap = Math.max(20, averageStaffHeight * 0.5)
+      const maxGapToFit = unspecifiedCount > 0
+        ? (
             perSystemUsableHeight
-            - (config.staffCount * config.fullStaffHeight)
+            - totalStaffHeight
             - explicitSum
             - extraSum
           ) / unspecifiedCount
-        )
-      : 0
+        : 0
+      resolvedBaseGap = Math.min(preferredGap, Math.max(5, maxGapToFit))
+    }
   }
 
   const gapSequence = createStaffGapSequence(
@@ -2981,15 +3209,29 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
     explicitGapOverrides,
     extraGroupGaps
   )
-  const systemHeight = config.fullStaffHeight * config.staffCount + gapSequence.reduce((sum, gap) => sum + gap, 0)
+  const maxTotalGapHeight = Math.max(
+    0,
+    perSystemUsableHeight - totalStaffHeight
+  )
+  const fittedGapSequence = fitGapSequenceToHeight(gapSequence, maxTotalGapHeight)
+  const systemHeight = totalStaffHeight + fittedGapSequence.reduce((sum, gap) => sum + gap, 0)
+  const resolvedSystemSpacing = resolveSystemSpacing({
+    systemsOnPage,
+    minimumSpacing: minimumSystemSpacing,
+    availableHeight: availablePageHeight,
+    systemHeight,
+    shouldSpread: verticalAlignment.value === 'spread',
+  })
 
   return {
     config: {
       ...config,
       staffGap: resolvedBaseGap,
     },
-    gapSequence,
+    staffMetrics,
+    gapSequence: fittedGapSequence,
     systemHeight,
+    resolvedSystemSpacing,
     availableHeight: perSystemUsableHeight,
     reservedTopHeight,
     fits: systemHeight <= perSystemUsableHeight + 0.5,
@@ -3193,6 +3435,24 @@ const updateAbbreviationFromFullName = (staffIndex) => {
       staff.clef = getDefaultClefForInstrument(staff.fullName)
       staff.clefAnnotation = ''
     }
+  }
+}
+
+const insertStaffNameSymbol = (staffIndex, staff, field, symbol) => {
+  if (!staff || typeof field !== 'string') return
+
+  const inputElement = staffTextInputRefs.value[getStaffTextInputRefKey(staff.id, field)]
+  insertTextAtInputSelection(
+    inputElement,
+    staff[field],
+    symbol,
+    (nextValue) => {
+      staff[field] = nextValue
+    }
+  )
+
+  if (field === 'fullName') {
+    handleFullNameInput(staffIndex)
   }
 }
 
@@ -3956,9 +4216,11 @@ const saveCurrentPreset = async (presetName) => {
   savePresetError.value = ''
 
   try {
-    await saveStaffPaperPreset(presetName, createPresetSnapshot())
+    const savedPreset = await saveStaffPaperPreset(presetName, createPresetSnapshot())
     isSavePresetDialogOpen.value = false
     await loadSavedPresets()
+    openPresetFolderId.value = 'my-presets'
+    activePresetId.value = savedPreset?.id || activePresetId.value
   } catch (error) {
     savePresetError.value = error instanceof Error ? error.message : 'Failed to save preset.'
   } finally {
@@ -4428,7 +4690,14 @@ const drawStaves = () => {
     if (!surface) continue
     const isSvgMode = renderMode.value === RENDER_MODES.SVG
 
-    const { config, gapSequence, systemHeight, reservedTopHeight } = pagePlan.layout
+    const {
+      config,
+      gapSequence,
+      staffMetrics,
+      systemHeight,
+      reservedTopHeight,
+      resolvedSystemSpacing,
+    } = pagePlan.layout
 
     let overlayContext = null
     if (surface instanceof HTMLCanvasElement) {
@@ -4479,6 +4748,7 @@ const drawStaves = () => {
         effectiveStaffWidth,
         displayMode,
         gapSequence,
+        staffMetrics,
         systemIndex,
         renderedStaffLeftX: effectiveMarginLeft,
       })
@@ -4488,28 +4758,31 @@ const drawStaves = () => {
       let currentY = config.marginTop + reservedTopHeight + config.topSpacing + accumulatedSystemYOffset
 
       for (let index = 0; index < config.staffCount; index += 1) {
+        const metrics = staffMetrics[index]
         const y = currentY
         staffPositions.push({
           y,
-          staveTop: y + config.spaceAbovePx,
-          staveBottom: y + config.spaceAbovePx + config.staffHeight
+          metrics,
+          staveTop: y + metrics.spaceAbovePx,
+          staveBottom: y + metrics.spaceAbovePx + metrics.staffHeight
         })
 
         const stave = new Stave(effectiveMarginLeft, y, effectiveStaffWidth, {
-          spacingBetweenLinesPx: spatiumValue.value,
+          spacingBetweenLinesPx: metrics.spacingBetweenLinesPx,
           spaceAboveStaffLn: config.spaceAboveLn,
           spaceBelowStaffLn: config.spaceBelowLn
         })
         const staffDef = normalizeStaffDefinition(staves.value[index], index)
 
         const timeSignatureSpec = normalizeTimeSignatureSpec(staffDef.timeSignature)
-        if (timeSignatureSpec) {
-          try {
-            stave.addTimeSignature(timeSignatureSpec)
-          } catch (error) {
-            console.warn(`Skipped invalid time signature "${staffDef.timeSignature}" on staff ${index + 1}.`, error)
-          }
-        }
+        applyStaffModifiersToStave(stave, {
+          clef: staffDef.clef,
+          clefAnnotation: staffDef.clefAnnotation,
+          clefScale: resolveStaffClefScale(staffDef),
+          clefOffsetX: staffDef.clefOffsetX,
+          clefOffsetY: staffDef.clefOffsetY,
+          timeSignature: timeSignatureSpec,
+        })
 
         stave.setBegBarType(Barline.type.NONE)
         if (!showRightBarline.value) {
@@ -4518,8 +4791,10 @@ const drawStaves = () => {
 
         staveInstances.push(stave)
 
-        currentY += config.fullStaffHeight + (gapSequence[index] ?? 0)
+        currentY += metrics.fullStaffHeight + (gapSequence[index] ?? 0)
       }
+
+      alignSystemStaveModifiers(staveInstances)
 
       const renderedStaffLeftX = typeof staveInstances[0]?.getX === 'function'
         ? staveInstances[0].getX()
@@ -4528,13 +4803,15 @@ const drawStaves = () => {
 
       for (let index = 0; index < staveInstances.length; index += 1) {
         const stave = staveInstances[index]
-        const y = staffPositions[index]?.y ?? 0
+        const position = staffPositions[index]
+        const y = position?.y ?? 0
+        const metrics = position?.metrics ?? staffMetrics[index]
         const staffDef = normalizeStaffDefinition(staves.value[index], index)
 
         stave.setContext(context).draw()
 
-        const staveTop = y + config.spaceAbovePx
-        const staveBottom = staveTop + config.staffHeight
+        const staveTop = y + metrics.spaceAbovePx
+        const staveBottom = staveTop + metrics.staffHeight
         const staveCenterY = (staveTop + staveBottom) / 2
 
         if (pagePlan.pageIndex === 0) {
@@ -4548,7 +4825,7 @@ const drawStaves = () => {
               x: renderedStaffLeftX - STAFF_HIT_PADDING_LEFT,
               y: staveTop,
               width: effectiveStaffWidth + STAFF_HIT_PADDING_LEFT,
-              height: config.staffHeight
+              height: metrics.staffHeight
             },
             centerY: staveCenterY
           })
@@ -4559,7 +4836,7 @@ const drawStaves = () => {
             x: renderedStaffLeftX - STAFF_HIT_PADDING_LEFT,
             y: staveTop,
             width: effectiveStaffWidth + STAFF_HIT_PADDING_LEFT,
-            height: config.staffHeight,
+            height: metrics.staffHeight,
           })
         }
 
@@ -4568,7 +4845,7 @@ const drawStaves = () => {
           const hasSecondLine = staffDef.secondLine && staffDef.secondLine.trim() !== ''
 
           if (displayName && displayName.trim() !== '') {
-            const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
+            const staffCenterY = y + metrics.spaceAbovePx + (metrics.staffHeight / 2)
             const staffStartX = typeof stave.getX === 'function' ? stave.getX() : (systemLayouts[localSystemIndex]?.renderedStaffLeftX ?? effectiveMarginLeft)
             const labelAnchorX = getStaffLabelAnchorX(staffStartX, index, systemGroups)
             const staffNameOffsetX = Number.isFinite(Number(staffDef.nameOffsetX)) ? Number(staffDef.nameOffsetX) : 0
@@ -4677,7 +4954,7 @@ const drawStaves = () => {
       allStaffPositions.push(staffPositions)
       allStaveInstances.push(staveInstances)
 
-      accumulatedSystemYOffset += systemHeight + systemSpacing.value
+      accumulatedSystemYOffset += systemHeight + resolvedSystemSpacing
     }
 
     if (showLeftBarline.value || showRightBarline.value) {
@@ -5053,7 +5330,9 @@ const drawStaves = () => {
         const systemStaffPositions = allStaffPositions[sysIdx] || []
         const systemLayout = systemLayouts[sysIdx]
         for (let index = 0; index < systemStaffPositions.length; index += 1) {
-          const y = systemStaffPositions[index].y
+          const position = systemStaffPositions[index]
+          const y = position.y
+          const metrics = position.metrics ?? pagePlan.layout.staffMetrics?.[index]
           setRenderContextStrokeStyle(overlayContext, 'rgba(255, 165, 0, 0.35)')
           setRenderContextLineWidth(overlayContext, 2)
           setRenderContextLineDash(overlayContext, [4, 4])
@@ -5062,7 +5341,7 @@ const drawStaves = () => {
             systemLayout?.effectiveMarginLeft ?? config.marginLeft,
             y,
             systemLayout?.effectiveStaffWidth ?? config.staffWidth,
-            config.fullStaffHeight
+            metrics?.fullStaffHeight ?? 0
           )
           setRenderContextLineDash(overlayContext, [])
 
@@ -5071,16 +5350,16 @@ const drawStaves = () => {
           strokeRectOnContext(
             overlayContext,
             systemLayout?.effectiveMarginLeft ?? config.marginLeft,
-            y + config.spaceAbovePx,
+            y + (metrics?.spaceAbovePx ?? 0),
             systemLayout?.effectiveStaffWidth ?? config.staffWidth,
-            config.staffHeight
+            metrics?.staffHeight ?? 0
           )
 
           setRenderContextStrokeStyle(overlayContext, 'rgba(0, 180, 0, 0.6)')
           setRenderContextLineWidth(overlayContext, 1)
           overlayContext.beginPath()
-          overlayContext.moveTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) - 10, y + config.spaceAbovePx)
-          overlayContext.lineTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) + 20, y + config.spaceAbovePx)
+          overlayContext.moveTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) - 10, y + (metrics?.spaceAbovePx ?? 0))
+          overlayContext.lineTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) + 20, y + (metrics?.spaceAbovePx ?? 0))
           overlayContext.stroke()
 
           const leftOffset = 24
@@ -5091,7 +5370,7 @@ const drawStaves = () => {
           drawStyledText(overlayContext, {
             text: staffLabel,
             x: (systemLayout?.effectiveMarginLeft ?? config.marginLeft) - leftOffset,
-            y: y + config.spaceAbovePx,
+            y: y + (metrics?.spaceAbovePx ?? 0),
             font: 'normal bold 16px sans-serif',
             fontSize: 16,
             align: 'right',
@@ -5101,18 +5380,27 @@ const drawStaves = () => {
         }
       }
 
+      const metricList = pagePlan.layout.staffMetrics ?? []
+      const totalStavesHeight = metricList.reduce((sum, metrics) => sum + metrics.fullStaffHeight, 0)
+      const lastStaffBottom = allStaffPositions[allStaffPositions.length - 1]?.at(-1)
+        ? allStaffPositions[allStaffPositions.length - 1].at(-1).y + allStaffPositions[allStaffPositions.length - 1].at(-1).metrics.fullStaffHeight
+        : config.marginTop
+
       console.log('Staff config:', {
         page: pagePlan.pageIndex + 1,
         usableHeight: dimensions.height - config.marginTop - config.marginBottom,
-        totalStavesHeight: config.staffCount * config.fullStaffHeight,
+        totalStavesHeight,
         totalGapsHeight: gapSequence.reduce((sum, gap) => sum + gap, 0),
-        totalContentHeight: config.staffCount * config.fullStaffHeight + gapSequence.reduce((sum, gap) => sum + gap, 0),
-        lastStaffBottom: config.marginTop + gapSequence.slice(0, -1).reduce((sum, gap) => sum + config.fullStaffHeight + gap, 0) + config.fullStaffHeight,
+        totalContentHeight: totalStavesHeight + gapSequence.reduce((sum, gap) => sum + gap, 0),
+        lastStaffBottom,
         bottomMarginLine: dimensions.height - config.marginBottom,
-        staffHeight: config.staffHeight,
-        fullStaffHeight: config.fullStaffHeight,
-        spaceAbovePx: config.spaceAbovePx,
-        spaceBelowPx: config.spaceBelowPx,
+        staffMetrics: metricList.map((metrics) => ({
+          spacingBetweenLinesPx: metrics.spacingBetweenLinesPx,
+          staffHeight: metrics.staffHeight,
+          fullStaffHeight: metrics.fullStaffHeight,
+          spaceAbovePx: metrics.spaceAbovePx,
+          spaceBelowPx: metrics.spaceBelowPx,
+        })),
         staffGap: config.staffGap
       })
     }

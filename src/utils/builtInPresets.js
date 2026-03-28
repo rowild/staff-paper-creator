@@ -52,6 +52,10 @@ const createStaff = (fullName, index) => {
     abbreviation: abbreviationParts.filter(Boolean).join(' '),
     secondLineAbbr: '',
     nameOffsetX: -2,
+    spatiumOverride: 0,
+    clefScale: 1,
+    clefOffsetX: 0,
+    clefOffsetY: 0,
     clef,
     clefAnnotation: '',
     timeSignature: '',
@@ -147,6 +151,51 @@ const createCustomStaffGaps = (staffCount, gapByAfterStaffIndex = {}, defaultGap
     (_, index) => gapByAfterStaffIndex[index] ?? defaultGap
   )
 
+const createUniformStaffOverrides = (staffCount, overrides = {}) =>
+  Object.fromEntries(
+    Array.from({ length: Math.max(0, staffCount) }, (_, index) => [index, { ...overrides }])
+  )
+
+const createEmptyStaffNames = (staffCount) =>
+  Array.from({ length: Math.max(0, staffCount) }, () => '')
+
+const createEmptyExamplePreset = (
+  lineCount,
+  {
+    spatiumValue = 9,
+  } = {}
+) =>
+  createBuiltInPreset(
+    `example-${lineCount}-line`,
+    `${lineCount}-line Example`,
+    createEmptyStaffNames(lineCount),
+    {
+      layout: {
+        systemsPerPage: 1,
+        verticalAlignment: 'spread',
+        showLeftBarline: false,
+        showRightBarline: false,
+        spatiumValue,
+        customStaffGaps: createCustomStaffGaps(lineCount),
+      },
+      instrumentNames: {
+        showInstrumentNames: false,
+      },
+      staffOverrides: createUniformStaffOverrides(lineCount, {
+        clef: '',
+        clefAnnotation: '',
+        fullName: '',
+        abbreviation: '',
+        secondLine: '',
+        secondLineAbbr: '',
+        showName: false,
+        showFullName: false,
+        showAbbreviatedName: false,
+      }),
+      groups: [],
+    }
+  )
+
 const createBuiltInPreset = (
   id,
   name,
@@ -176,10 +225,10 @@ const createBuiltInPreset = (
         size: paper.size || 'A4',
         orientation: paper.orientation || 'portrait',
         margins: {
-          top: 50,
-          right: 50,
-          bottom: 50,
-          left: 50,
+          top: 80,
+          right: 80,
+          bottom: 80,
+          left: 80,
           ...(paper.margins || {}),
         },
       },
@@ -232,80 +281,23 @@ const createBuiltInPreset = (
 }
 
 export const BUILT_IN_PRESETS = Object.freeze([
-  createBuiltInPreset('example-8-line', '8-line Example', [
-    'Flute',
-    'Oboe',
-    'Clarinet in Bb',
-    'Bassoon',
-    'Horn in F',
-    'Violin I',
-    'Violin II',
-    'Violoncello',
-  ]),
-  createBuiltInPreset('example-9-line', '9-line Example', [
-    'Flute',
-    'Oboe',
-    'Clarinet in Bb',
-    'Bassoon',
-    'Horn in F',
-    'Trumpet in Bb',
-    'Violin I',
-    'Violin II',
-    'Violoncello',
-  ]),
-  createBuiltInPreset('example-10-line', '10-line Example', [
-    'Flute',
-    'Oboe',
-    'Clarinet in Bb',
-    'Bassoon',
-    'Horn in F',
-    'Trumpet in Bb',
-    'Trombone',
-    'Violin I',
-    'Violin II',
-    'Violoncello',
-  ]),
-  createBuiltInPreset('example-12-line', '12-line Example', [
-    'Flute',
-    'Oboe',
-    'Clarinet in Bb',
-    'Bassoon',
-    'Horn in F',
-    'Trumpet in Bb',
-    'Timpani',
-    'Violin I',
-    'Violin II',
-    'Viola',
-    'Violoncello',
-    'Contrabass',
-  ]),
-  createBuiltInPreset('example-16-line', '16-line Example', [
-    'Piccolo',
-    'Flute',
-    'Oboe',
-    'English Horn',
-    'Clarinet in Bb',
-    'Bassoon',
-    'Horn in F',
-    'Trumpet in Bb',
-    'Trombone',
-    'Tuba',
-    'Timpani',
-    'Violin I',
-    'Violin II',
-    'Viola',
-    'Violoncello',
-    'Contrabass',
-  ]),
+  createEmptyExamplePreset(8, { spatiumValue: 10 }),
+  createEmptyExamplePreset(9, { spatiumValue: 10 }),
+  createEmptyExamplePreset(10, { spatiumValue: 9.5 }),
+  createEmptyExamplePreset(12, { spatiumValue: 9 }),
+  createEmptyExamplePreset(14, { spatiumValue: 8.5 }),
+  createEmptyExamplePreset(16, { spatiumValue: 8 }),
   createBuiltInPreset(
     'template-string-orchestra',
     'String Orchestra',
     ['Violin I', 'Violin II', 'Viola', 'Violoncello', 'Contrabass'],
     {
       layout: {
+        systemsPerPage: 3,
+        systemSpacing: 20,
         verticalAlignment: 'spread',
-        spatiumValue: 10,
-        customStaffGaps: [10, 18, 18, 10],
+        spatiumValue: 7.25,
+        customStaffGaps: [4, 7, 4, 4],
       },
       groups: [
         createGroup('string-orchestra-group', 0, 4, 'BRACKET'),
@@ -348,9 +340,11 @@ export const BUILT_IN_PRESETS = Object.freeze([
     ['Flute', 'Oboe', 'Clarinet in Bb', 'Horn in F', 'Bassoon'],
     {
       layout: {
-        systemsPerPage: 2,
-        spatiumValue: 10,
-        customStaffGaps: [8, 8, 12, 8],
+        systemsPerPage: 3,
+        systemSpacing: 20,
+        verticalAlignment: 'spread',
+        spatiumValue: 7.25,
+        customStaffGaps: [4, 7, 4, 4],
       },
       instrumentNames: {
         nameFontSize: 16,
@@ -367,9 +361,11 @@ export const BUILT_IN_PRESETS = Object.freeze([
     ['Violin I', 'Violin II', 'Viola', 'Violoncello'],
     {
       layout: {
-        systemsPerPage: 2,
-        spatiumValue: 11,
-        customStaffGaps: [8, 14, 8],
+        systemsPerPage: 3,
+        systemSpacing: 20,
+        verticalAlignment: 'spread',
+        spatiumValue: 8,
+        customStaffGaps: [5, 9, 5],
       },
       instrumentNames: {
         nameFontSize: 16,
@@ -386,11 +382,13 @@ export const BUILT_IN_PRESETS = Object.freeze([
     ['Violin I', 'Violin II', 'Viola I', 'Viola II', 'Violoncello'],
     {
       layout: {
-        systemsPerPage: 2,
+        systemsPerPage: 3,
+        systemSpacing: 20,
+        verticalAlignment: 'spread',
         selectedStaffOption: 'custom',
         customStaffCountInput: '5',
-        spatiumValue: 10,
-        customStaffGaps: [8, 14, 8, 8],
+        spatiumValue: 7.25,
+        customStaffGaps: [4, 7, 4, 4],
       },
       instrumentNames: {
         nameFontSize: 16,
@@ -407,9 +405,10 @@ export const BUILT_IN_PRESETS = Object.freeze([
     ['Piano RH', 'Piano LH'],
     {
       layout: {
-        systemsPerPage: 2,
-        spatiumValue: 11,
-        customStaffGaps: [10],
+        systemsPerPage: 6,
+        systemSpacing: 22,
+        spatiumValue: 9,
+        customStaffGaps: [8],
       },
       instrumentNames: {
         abbreviateAfterFirstSystem: true,
@@ -427,7 +426,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           abbreviation: 'Pno.',
           showGroupName: true,
           showGroupFullName: true,
-          showGroupAbbreviatedName: true,
+          showGroupAbbreviatedName: false,
           fontSize: 24,
           xOffset: 4,
         }),
@@ -440,10 +439,12 @@ export const BUILT_IN_PRESETS = Object.freeze([
     ['Piano I RH', 'Piano I LH', 'Piano II RH', 'Piano II LH'],
     {
       layout: {
-        systemsPerPage: 2,
+        systemsPerPage: 3,
+        systemSpacing: 22,
+        verticalAlignment: 'spread',
         selectedStaffOption: '4',
-        spatiumValue: 10,
-        customStaffGaps: [10, 20, 10],
+        spatiumValue: 8.5,
+        customStaffGaps: [8, 14, 8],
       },
       instrumentNames: {
         nameFontSize: 16,
@@ -459,7 +460,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         createGroup('two-pianos-first', 0, 1, 'BRACE', {
           connectorVariant: 'native',
           name: 'Piano I',
-          abbreviation: 'Pno. I',
+          abbreviation: 'I',
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
@@ -467,7 +468,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         createGroup('two-pianos-second', 2, 3, 'BRACE', {
           connectorVariant: 'native',
           name: 'Piano II',
-          abbreviation: 'Pno. II',
+          abbreviation: 'II',
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
@@ -481,11 +482,12 @@ export const BUILT_IN_PRESETS = Object.freeze([
     ['Voice', 'Piano RH', 'Piano LH'],
     {
       layout: {
-        systemsPerPage: 2,
+        systemsPerPage: 4,
+        systemSpacing: 22,
         selectedStaffOption: 'custom',
         customStaffCountInput: '3',
-        spatiumValue: 11,
-        customStaffGaps: [22, 10],
+        spatiumValue: 9,
+        customStaffGaps: [18, 8],
       },
       instrumentNames: {
         abbreviateAfterFirstSystem: true,
@@ -493,6 +495,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         nameFontSize: 24,
       },
       staffOverrides: {
+        0: { showAbbreviatedName: false },
         1: { showName: false, showFullName: false, showAbbreviatedName: false },
         2: { showName: false, showFullName: false, showAbbreviatedName: false },
       },
@@ -506,7 +509,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           abbreviation: 'Pno.',
           showGroupName: true,
           showGroupFullName: true,
-          showGroupAbbreviatedName: true,
+          showGroupAbbreviatedName: false,
           fontSize: 24,
           xOffset: 5,
         }),
@@ -650,22 +653,26 @@ export const BUILT_IN_PRESETS = Object.freeze([
         systemsPerPage: 1,
         selectedStaffOption: '16',
         verticalAlignment: 'spread',
-        spatiumValue: 8,
+        spatiumValue: 7.25,
         customStaffGaps: createCustomStaffGaps(16, {
-          4: 14,
-          6: 14,
-          9: 16,
-          10: 18,
+          4: 10,
+          6: 10,
+          9: 12,
+          10: 14,
         }),
       },
       instrumentNames: {
         abbreviateAfterFirstSystem: true,
+        nameFontSize: 18,
       },
+      staffOverrides: createUniformStaffOverrides(16, {
+        nameOffsetX: -2,
+      }),
       groups: [
-        createGroup('regular-orchestra-woodwinds', 0, 4, 'BRACKET'),
-        createGroup('regular-orchestra-horns', 5, 6, 'BRACKET'),
-        createGroup('regular-orchestra-brass', 7, 9, 'BRACKET'),
-        createGroup('regular-orchestra-strings', 11, 15, 'BRACKET'),
+        createGroup('regular-orchestra-woodwinds', 0, 4, 'BRACKET', { fontSize: 18, nameOffsetX: -2 }),
+        createGroup('regular-orchestra-horns', 5, 6, 'BRACKET', { fontSize: 18, nameOffsetX: -2 }),
+        createGroup('regular-orchestra-brass', 7, 9, 'BRACKET', { fontSize: 18, nameOffsetX: -2 }),
+        createGroup('regular-orchestra-strings', 11, 15, 'BRACKET', { fontSize: 18, nameOffsetX: -2 }),
       ],
     }
   ),

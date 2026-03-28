@@ -6,10 +6,10 @@
     </div>
 
     <!-- Bracket Type Selection -->
-    <div class="pb-4 mb-4">
+    <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-1.5">
-          <p class="text-sm text-gray-600">Select bracket type:</p>
+          <h3 class="text-[11px] font-medium uppercase tracking-wide text-gray-500">Select Bracket Type</h3>
           <button
             type="button"
             class="flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 text-[11px] font-semibold text-gray-500 transition-colors hover:border-gray-400 hover:bg-gray-100 hover:text-gray-700"
@@ -60,8 +60,11 @@
     </div>
 
     <!-- Existing Groups List -->
-    <div v-if="groups.length > 0" class="pt-1">
-      <h3 class="text-sm font-medium text-gray-700 mb-3">Existing Groups ({{ groups.length }})</h3>
+    <div v-if="groups.length > 0" class="rounded-lg border border-gray-200 bg-gray-50 p-3">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h3 class="text-[11px] font-medium uppercase tracking-wide text-gray-500">Existing Groups</h3>
+        <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-gray-500">{{ groups.length }}</span>
+      </div>
       <div class="space-y-3">
         <div
           v-for="(group, index) in groups"
@@ -105,6 +108,7 @@
                 <input
                   type="text"
                   :value="group.name"
+                  :ref="(el) => setGroupTextInputRef(group.id, 'name', el)"
                   @input="updateGroupName(group, $event.target.value)"
                   placeholder="Full name..."
                   class="w-2/3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -112,10 +116,37 @@
                 <input
                   type="text"
                   :value="group.abbreviation"
+                  :ref="(el) => setGroupTextInputRef(group.id, 'abbreviation', el)"
                   @input="updateGroupAbbreviation(group, $event.target.value)"
                   placeholder="Abbr."
                   class="w-1/3 text-xs text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
+              </div>
+            </div>
+            <div class="mb-2 flex gap-1">
+              <div class="flex w-2/3 flex-wrap gap-1">
+                <button
+                  v-for="symbol in NAME_SYMBOL_OPTIONS"
+                  :key="`group-name-${group.id}-${symbol.value}`"
+                  type="button"
+                  :title="symbol.title"
+                  class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                  @mousedown.prevent="insertGroupNameSymbol(group, 'name', symbol.value)"
+                >
+                  {{ symbol.label }}
+                </button>
+              </div>
+              <div class="flex w-1/3 flex-wrap gap-1">
+                <button
+                  v-for="symbol in NAME_SYMBOL_OPTIONS"
+                  :key="`group-abbr-${group.id}-${symbol.value}`"
+                  type="button"
+                  :title="symbol.title"
+                  class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                  @mousedown.prevent="insertGroupNameSymbol(group, 'abbreviation', symbol.value)"
+                >
+                  {{ symbol.label }}
+                </button>
               </div>
             </div>
 
@@ -571,6 +602,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import InfoModal from './InfoModal.vue'
 import TextStyleToggleGroup from './TextStyleToggleGroup.vue'
+import { NAME_SYMBOL_OPTIONS, insertTextAtInputSelection } from '../utils/nameSymbols.js'
 
 const props = defineProps({
   groups: {
@@ -605,6 +637,7 @@ const emit = defineEmits([
 
 const isHelpModalOpen = ref(false)
 const collapsedGroups = ref({})
+const groupTextInputRefs = ref({})
 
 const isGroupCollapsed = (groupId) => collapsedGroups.value[groupId] !== false
 
@@ -612,6 +645,17 @@ const toggleGroupCollapse = (groupId) => {
   collapsedGroups.value = {
     ...collapsedGroups.value,
     [groupId]: !isGroupCollapsed(groupId),
+  }
+}
+
+const getGroupTextInputRefKey = (groupId, field) => `${groupId}:${field}`
+
+const setGroupTextInputRef = (groupId, field, element) => {
+  const key = getGroupTextInputRefKey(groupId, field)
+  if (element) {
+    groupTextInputRefs.value[key] = element
+  } else {
+    delete groupTextInputRefs.value[key]
   }
 }
 
@@ -635,6 +679,22 @@ const updateGroupName = (group, newName) => {
 
 const updateGroupAbbreviation = (group, abbreviation) => {
   group.abbreviation = abbreviation
+  emit('update-group', group)
+}
+
+const insertGroupNameSymbol = (group, field, symbol) => {
+  if (!group || typeof field !== 'string') return
+
+  const inputElement = groupTextInputRefs.value[getGroupTextInputRefKey(group.id, field)]
+  insertTextAtInputSelection(
+    inputElement,
+    group[field],
+    symbol,
+    (nextValue) => {
+      group[field] = nextValue
+    }
+  )
+
   emit('update-group', group)
 }
 
