@@ -5,6 +5,54 @@
 ### Current Workspace
 - [x] Release documentation for external template structure and connector architecture
 
+### v0.1.5
+- [x] Dual VexFlow render backends with live Canvas / SVG switching
+- [x] SVG set as the default render mode for the application
+- [x] Shared zoom/scaling path for Canvas and SVG rendering
+- [x] Removal of the SVG preview border and SVG-specific page chrome artifacts
+- [x] Reusable modal shell with `header`, `main`, and `footer` slots
+- [x] Dedicated `InfoModal` built on the shared base modal
+- [x] Save preset dialog migrated onto the shared modal shell
+- [x] Bracket help moved from inline text into a reusable modal workflow
+- [x] Icon-based bracket picker with one-row layout and tooltips
+- [x] Group cards in the brackets sidebar collapsed by default
+- [x] Existing group cards made collapsible with numbered headers
+- [x] Group label and abbreviation fields aligned into a shared row layout
+- [x] Group start/end staff selectors for editing group reach after creation
+- [x] Per-group label offset controls on both X and Y axes
+- [x] Per-staff name offset controls on both X and Y axes
+- [x] Staff cards made collapsible and collapsed by default on initial load
+- [x] Sidebar-hover staff highlight overlay on the rendered page
+- [x] Sidebar-hover bracket highlight overlay rendered as a green dashed rectangle in SVG and Canvas
+- [x] Custom connector geometry controls exposed for all supported custom variants
+- [x] Explicit custom variant selectors for brace, bracket, single-line, and double-line connectors
+- [x] Per-group invisible connector option that hides the bracket/brace across all systems
+- [x] Group definitions normalized and synchronized as shared score-wide data across all systems
+- [x] New groups render on every system instead of only on the first system
+- [x] Group updates, deletes, invisibility, and resizing propagate consistently across all systems
+- [x] Bracket placement supports multiple groups on the same system without earlier groups blocking stave clicks
+- [x] Hit detection can prioritize stave targets over bracket targets during bracket placement
+- [x] Bracket creation state machine finalizes the second click correctly
+- [x] Bracket creation state resets cleanly after each completed group
+- [x] Reactive-clone fix for repeated bracket creation after the first group exists
+- [x] System indentation controls moved to Page Settings and shown only when groups exist
+- [x] System indentation logic fixed to work even when no instrument or group names are visible
+- [x] `Systems per page` renamed to `Number of Systems`
+- [x] Page Settings control rows aligned structurally with the system spacing control pattern
+- [x] `Spatium` explicitly labeled as the staff-line spacing control
+- [x] Instrument Names formatting copy improved with `...or choose custom name`
+- [x] Abbreviated instrument-name style default changed from italic to normal
+- [x] Default instrument-name and group-name font sizing raised to `24px`
+- [x] Default instrument/group name horizontal offset shifted left for clearer bracket clearance
+- [x] Large Orchestra template instrument-name first-line size set to `16px`
+- [x] Large Orchestra template group-name text sizes set to `16px`
+- [x] Piano Solo template group-name font size set to `24px`
+- [x] Piano Solo template first-system indentation and group-label offset refined
+- [x] Composer / arranger marginalia prefixes vertically aligned more cleanly with their content
+- [x] Bracket sidebar terminology cleanup (`Bracket Type`, `System indentations`, improved empty states)
+- [x] SVG bracket highlight rendering fixed to draw explicit dashed geometry instead of non-visible `rect(...)` output
+- [x] Release implementation plan captured in `.claude/plans/implement-svg-option.md`
+
 ### v0.1.4
 - [x] Connector renderer registry with native and custom connector variants
 - [x] Reusable `custom-brace-v1` with per-instance geometry options
@@ -129,4 +177,4 @@
 - External templates should prefer `staves[].gapAfter` and `groups[].spaceAfter` over raw `layout.customStaffGaps`
 
 ---
-Last Updated: 2026-03-27
+Last Updated: 2026-03-28

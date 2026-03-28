@@ -51,6 +51,7 @@ const createStaff = (fullName, index) => {
     secondLine: '',
     abbreviation: abbreviationParts.filter(Boolean).join(' '),
     secondLineAbbr: '',
+    nameOffsetX: -2,
     clef,
     clefAnnotation: '',
     timeSignature: '',
@@ -101,8 +102,9 @@ const createGroup = (
     abbreviation: '',
     showGroupFullName: false,
     showGroupAbbreviatedName: false,
-    fontSize: 16,
+    fontSize: 24,
     textStyles: [],
+    nameOffsetX: -2,
     xOffset: 0,
     spaceAfter: 0,
     ...restOverrides,
@@ -126,7 +128,7 @@ const createMarginaliaField = (fieldKey, content = '') => ({
   align: MARGINALIA_DEFAULTS[fieldKey].align,
   prefixText: ['lyricist', 'composer', 'arranger'].includes(fieldKey) ? fieldKey : '',
   prefixX: 0,
-  prefixY: 0,
+  prefixY: ['lyricist', 'composer', 'arranger'].includes(fieldKey) ? 2 : 0,
   prefixFontFamily: MARGINALIA_DEFAULTS[fieldKey].fontFamily,
   prefixFontSize: MARGINALIA_DEFAULTS[fieldKey].fontSize,
 })
@@ -203,6 +205,8 @@ const createBuiltInPreset = (
         nameDistanceSpatium: 1.5,
         repeatedNameDistanceSpatium: 1,
         abbreviateAfterFirstSystem: false,
+        nameFontSize: 24,
+        secondLineFontStyle: 'normal',
         nameTextDecorations: [],
         secondLineTextDecorations: [],
         ...instrumentNames,
@@ -349,6 +353,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         customStaffGaps: [8, 8, 12, 8],
       },
       instrumentNames: {
+        nameFontSize: 16,
         abbreviateAfterFirstSystem: true,
       },
       groups: [
@@ -367,6 +372,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         customStaffGaps: [8, 14, 8],
       },
       instrumentNames: {
+        nameFontSize: 16,
         abbreviateAfterFirstSystem: true,
       },
       groups: [
@@ -387,6 +393,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         customStaffGaps: [8, 14, 8, 8],
       },
       instrumentNames: {
+        nameFontSize: 16,
         abbreviateAfterFirstSystem: true,
       },
       groups: [
@@ -406,6 +413,8 @@ export const BUILT_IN_PRESETS = Object.freeze([
       },
       instrumentNames: {
         abbreviateAfterFirstSystem: true,
+        nameFontSize: 24,
+        nameDistanceSpatium: 6,
       },
       staffOverrides: {
         0: { showName: false },
@@ -419,6 +428,8 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
+          fontSize: 24,
+          xOffset: 4,
         }),
       ],
     }
@@ -435,6 +446,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         customStaffGaps: [10, 20, 10],
       },
       instrumentNames: {
+        nameFontSize: 16,
         abbreviateAfterFirstSystem: true,
       },
       staffOverrides: {
@@ -478,7 +490,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
       instrumentNames: {
         abbreviateAfterFirstSystem: true,
         nameDistanceSpatium: 5,
-        nameFontSize: 20,
+        nameFontSize: 24,
       },
       staffOverrides: {
         1: { showName: false, showFullName: false, showAbbreviatedName: false },
@@ -495,7 +507,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
-          fontSize: 20,
+          fontSize: 24,
           xOffset: 5,
         }),
       ],
@@ -561,6 +573,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
         }),
       },
       instrumentNames: {
+        nameFontSize: 16,
         abbreviateAfterFirstSystem: true,
       },
       staffOverrides: {
@@ -572,10 +585,10 @@ export const BUILT_IN_PRESETS = Object.freeze([
         22: { showName: false },
       },
       groups: [
-        createGroup('large-orchestra-woodwinds', 0, 7, 'BRACKET', { xOffset: 1.5, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-horns', 8, 9, 'BRACKET', { xOffset: 1.5, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-brass', 10, 13, 'BRACKET', { xOffset: 1.5, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-percussion', 14, 16, 'BRACKET', { xOffset: 1.5, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-woodwinds', 0, 7, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-horns', 8, 9, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-brass', 10, 13, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-percussion', 14, 16, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
         createGroup('large-orchestra-harp-1', 17, 18, 'BRACE', {
           connectorVariant: 'custom-brace-v1',
           connectorOptions: { width: 8 },
@@ -584,6 +597,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
+          fontSize: 16,
           spaceAfter: 31.5,
         }),
         createGroup('large-orchestra-harp-2', 19, 20, 'BRACE', {
@@ -594,6 +608,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
+          fontSize: 16,
           spaceAfter: 31.5,
         }),
         createGroup('large-orchestra-piano', 21, 22, 'BRACE', {
@@ -604,10 +619,11 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupName: true,
           showGroupFullName: true,
           showGroupAbbreviatedName: true,
+          fontSize: 16,
           spaceAfter: 31.5,
         }),
-        createGroup('large-orchestra-choir', 23, 26, 'BRACKET', { xOffset: 1.5, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-strings', 27, 31, 'BRACKET', { xOffset: 1.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-choir', 23, 26, 'BRACKET', { xOffset: 1.5, fontSize: 16, spaceAfter: 31.5, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-strings', 27, 31, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
       ],
     }
   ),

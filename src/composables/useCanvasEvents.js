@@ -1,30 +1,45 @@
 /**
  * Canvas Events Composable
  * 
- * Handles mouse, touch, and keyboard events on the canvas.
- * Converts screen coordinates to canvas coordinates and sends
+ * Handles mouse, touch, and keyboard events on the active render surface.
+ * Converts screen coordinates to render coordinates and sends
  * events to the XState interaction machine.
  * 
  * Only active when in brackets mode.
  */
 
 import { ref, watch, onMounted, onUnmounted } from 'vue'
-import { findElementAt, ELEMENT_TYPES } from './useHitDetection'
+import { findElementAt, findElementAtByType, ELEMENT_TYPES } from './useHitDetection'
 
 /**
- * Convert screen/page coordinates to canvas coordinates
- * Accounts for canvas scaling (display size vs buffer size)
+ * Convert screen/page coordinates to render coordinates.
+ * Accounts for display scaling on both canvas and SVG host elements.
  * 
  * @param {Event} e - Mouse or touch event
- * @param {HTMLCanvasElement} canvas - The canvas element
- * @returns {object} { x, y } in canvas coordinate space
+ * @param {HTMLElement} surface - The render surface element
+ * @param {Function} [getRenderSize] - Optional callback returning { width, height }
+ * @returns {object} { x, y } in render coordinate space
  */
-function toCanvasCoords(e, canvas) {
-  const rect = canvas.getBoundingClientRect()
-  
-  // Canvas may be displayed at different size than its buffer
-  const scaleX = canvas.width / rect.width
-  const scaleY = canvas.height / rect.height
+function toCanvasCoords(e, surface, getRenderSize) {
+  const rect = surface.getBoundingClientRect()
+  const customSize = typeof getRenderSize === 'function' ? getRenderSize(surface) : null
+  const datasetWidth = Number(surface?.dataset?.renderWidth)
+  const datasetHeight = Number(surface?.dataset?.renderHeight)
+  const renderWidth = Number(customSize?.width)
+  const renderHeight = Number(customSize?.height)
+  const width = Number.isFinite(renderWidth) && renderWidth > 0
+    ? renderWidth
+    : (Number.isFinite(datasetWidth) && datasetWidth > 0
+      ? datasetWidth
+      : Number(surface.width) || rect.width)
+  const height = Number.isFinite(renderHeight) && renderHeight > 0
+    ? renderHeight
+    : (Number.isFinite(datasetHeight) && datasetHeight > 0
+      ? datasetHeight
+      : Number(surface.height) || rect.height)
+
+  const scaleX = width / rect.width
+  const scaleY = height / rect.height
   
   // Handle both mouse and touch events
   const clientX = e.touches ? e.touches[0].clientX : e.clientX
@@ -39,7 +54,7 @@ function toCanvasCoords(e, canvas) {
 /**
  * Canvas events composable
  * 
- * @param {Ref} canvasRef - Vue ref to the canvas element
+ * @param {Ref} canvasRef - Vue ref to the active render surface element
  * @param {Function} send - XState send function
  * @param {Ref<boolean>} isActive - Whether events should be processed (brackets mode)
  * @param {Ref<string|null>} selectedBracketType - Currently selected bracket type (null = none)
@@ -48,7 +63,7 @@ function toCanvasCoords(e, canvas) {
  * @returns {object} Event handling API
  */
 export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, options = {}) {
-  const { onDragEnd } = options
+  const { onDragEnd, getRenderSize } = options
   const isDragging = ref(false)
   
   // Track last hovered element to avoid redundant events
@@ -64,13 +79,16 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     const canvas = canvasRef.value
     if (!canvas) return
     
-    const coords = toCanvasCoords(e, canvas)
-    const element = findElementAt(coords.x, coords.y)
+    const coords = toCanvasCoords(e, canvas, getRenderSize)
+    const bracketType = selectedBracketType?.value
+    const staveAtPoint = bracketType
+      ? findElementAtByType(coords.x, coords.y, ELEMENT_TYPES.STAVE)
+      : null
+    const element = staveAtPoint || findElementAt(coords.x, coords.y)
     
     if (element) {
       if (element.type === ELEMENT_TYPES.STAVE) {
         // Only allow stave clicks if a bracket type is selected
-        const bracketType = selectedBracketType?.value
         if (bracketType) {
           send({ type: 'CLICK_STAVE', stave: element })
         }
@@ -97,13 +115,17 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     const canvas = canvasRef.value
     if (!canvas) return
     
-    const coords = toCanvasCoords(e, canvas)
+    const coords = toCanvasCoords(e, canvas, getRenderSize)
     
     if (isDragging.value) {
       send({ type: 'DRAG_MOVE', position: coords })
     } else {
       // Hover detection
-      const element = findElementAt(coords.x, coords.y)
+      const bracketType = selectedBracketType?.value
+      const staveAtPoint = bracketType
+        ? findElementAtByType(coords.x, coords.y, ELEMENT_TYPES.STAVE)
+        : null
+      const element = staveAtPoint || findElementAt(coords.x, coords.y)
       if (element && element.type === ELEMENT_TYPES.STAVE) {
         // Only send if different from last hover
         if (lastHoveredIndex !== element.index) {
@@ -149,7 +171,7 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     if (isDragging.value) {
       const canvas = canvasRef.value
       if (canvas) {
-        const coords = toCanvasCoords(e, canvas)
+        const coords = toCanvasCoords(e, canvas, getRenderSize)
         console.log('[useCanvasEvents] Sending DRAG_END, handle:', activeHandleDuringDrag)
         send({ type: 'DRAG_END', position: coords, handle: activeHandleDuringDrag })
         

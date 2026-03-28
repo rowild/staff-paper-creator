@@ -1,12 +1,12 @@
 <template>
-  <div
-    v-if="isOpen"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 print-hidden"
+  <BaseModal
+    :is-open="isOpen"
+    title="Save preset"
+    @close="$emit('close')"
   >
-    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+    <template #main>
       <div class="mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Save preset</h2>
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="text-sm text-gray-600">
           Store the current staff-paper configuration in this browser.
         </p>
       </div>
@@ -26,31 +26,33 @@
         />
 
         <p v-if="errorMessage" class="mt-3 text-sm text-red-600">{{ errorMessage }}</p>
-
-        <div class="mt-6 flex items-center justify-end gap-3">
-          <button
-            type="button"
-            class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
-            @click="$emit('close')"
-            :disabled="isSaving"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
-            :disabled="isSaving || !presetName.trim()"
-          >
-            {{ isSaving ? 'Saving…' : 'Save preset' }}
-          </button>
-        </div>
       </form>
-    </div>
-  </div>
+    </template>
+
+    <template #footer>
+      <button
+        type="button"
+        class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+        @click="$emit('close')"
+        :disabled="isSaving"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+        :disabled="isSaving || !presetName.trim()"
+        @click="submit"
+      >
+        {{ isSaving ? 'Saving…' : 'Save preset' }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
 import { nextTick, ref, watch } from 'vue'
+import BaseModal from './BaseModal.vue'
 
 const props = defineProps({
   isOpen: {

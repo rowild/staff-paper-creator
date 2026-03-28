@@ -80,6 +80,17 @@ export const interactionMachine = createMachine({
             activeHandle: null
           })
         },
+        RESET_CREATION_STATE: {
+          actions: assign({
+            selectedElement: null,
+            hoveredElement: null,
+            hoveredBracket: null,
+            bracketPreview: null,
+            dragOrigin: null,
+            dragCurrent: null,
+            activeHandle: null
+          })
+        },
         SET_BRACKET_TYPE: {
           actions: assign({
             selectedBracketType: ({ event }) => event.bracketType
@@ -153,8 +164,13 @@ export const interactionMachine = createMachine({
               // via the onTransition callback or by watching state
               actions: assign({
                 selectedElement: null,
-                hoveredElement: null
-                // bracketPreview is left intact for the parent to read
+                hoveredElement: null,
+                // Finalize the preview with the clicked stave so creation
+                // does not depend on a preceding hover event.
+                bracketPreview: ({ context, event }) => ({
+                  startIndex: context.bracketPreview.startIndex,
+                  endIndex: event.stave.index
+                })
               })
             },
             CANCEL: {

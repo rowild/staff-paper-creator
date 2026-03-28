@@ -86,6 +86,26 @@ export function findElementAt(x, y) {
 }
 
 /**
+ * Find the topmost element of a specific type at the given coordinates.
+ * Useful when interaction mode should prioritize a specific element type
+ * over normal z-ordering.
+ *
+ * @param {number} x
+ * @param {number} y
+ * @param {string} type
+ * @returns {object|null}
+ */
+export function findElementAtByType(x, y, type) {
+  for (let i = elementRegistry.value.length - 1; i >= 0; i--) {
+    const element = elementRegistry.value[i];
+    if (element.type === type && isPointInElement(x, y, element)) {
+      return element;
+    }
+  }
+  return null;
+}
+
+/**
  * Test if a point is inside an element based on its type
  *
  * @param {number} px - Point X coordinate
@@ -138,5 +158,6 @@ export function useHitDetection() {
     clearRegistry,
     getRegistrySize,
     findElementAt,
+    findElementAtByType,
   };
 }

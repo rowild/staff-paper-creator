@@ -115,7 +115,19 @@ textarea {
     page-break-after: auto !important;
   }
 
-  .staff-page-canvas {
+  .staff-page-frame {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  .staff-page-surface {
     display: block !important;
     width: 100% !important;
     height: auto !important;
@@ -124,6 +136,7 @@ textarea {
     border: none !important;
     box-shadow: none !important;
     background: white !important;
+    transform: none !important;
   }
 
   /* Canvas section should be visible and properly styled */
@@ -138,9 +151,15 @@ textarea {
   }
 
   /* Ensure canvas is visible */
-  .staff-page-canvas {
+  .staff-page-surface {
     display: block !important;
     visibility: visible !important;
+  }
+
+  .staff-page-surface svg {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
   }
 
   /* Hide only the info text above canvas */
@@ -207,4 +226,26 @@ select:focus, button:focus {
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.staff-page-frame {
+  display: block;
+  overflow: hidden;
+  flex: none;
+}
+
+.staff-page-surface {
+  display: block;
+  overflow: hidden;
+  border: none;
+  outline: none;
+  will-change: transform;
+}
+
+.staff-page-surface svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
 }

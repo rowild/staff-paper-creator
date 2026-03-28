@@ -10,7 +10,8 @@ import {
   registerElement,
   clearRegistry,
   getRegistrySize,
-  findElementAt
+  findElementAt,
+  findElementAtByType
 } from './useHitDetection'
 
 describe('useHitDetection', () => {
@@ -95,6 +96,33 @@ describe('useHitDetection', () => {
       const found = findElementAt(150, 125)
       expect(found).not.toBe(null)
       expect(found.type).toBe(ELEMENT_TYPES.HANDLE)
+    })
+
+    it('can find a specific type even when another element is topmost', () => {
+      registerElement({
+        type: ELEMENT_TYPES.STAVE,
+        index: 0,
+        bounds: { x: 100, y: 100, width: 200, height: 50 }
+      })
+
+      registerElement({
+        type: ELEMENT_TYPES.BRACKET,
+        id: 'group-1',
+        bounds: {
+          lineX: 110,
+          lineTop: 100,
+          lineBottom: 150
+        }
+      })
+
+      const topmost = findElementAt(110, 120)
+      expect(topmost).not.toBe(null)
+      expect(topmost.type).toBe(ELEMENT_TYPES.BRACKET)
+
+      const stave = findElementAtByType(110, 120, ELEMENT_TYPES.STAVE)
+      expect(stave).not.toBe(null)
+      expect(stave.type).toBe(ELEMENT_TYPES.STAVE)
+      expect(stave.index).toBe(0)
     })
 
     it('finds a handle by circular bounds', () => {

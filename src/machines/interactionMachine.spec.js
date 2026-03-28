@@ -78,6 +78,32 @@ describe('interactionMachine', () => {
       
       actor.stop()
     })
+
+    it('can reset bracket creation state without leaving brackets mode', () => {
+      const actor = createActor(interactionMachine)
+      actor.start()
+
+      actor.send({ type: 'ENTER_BRACKETS_MODE' })
+      actor.send({ type: 'SET_BRACKET_TYPE', bracketType: 'BRACE' })
+      actor.send({ type: 'CLICK_STAVE', stave: { index: 0 } })
+
+      expect(actor.getSnapshot().matches('bracketsMode.selectingEnd')).toBe(true)
+      expect(actor.getSnapshot().context.selectedBracketType).toBe('BRACE')
+      expect(actor.getSnapshot().context.bracketPreview).toEqual({
+        startIndex: 0,
+        endIndex: 0
+      })
+
+      actor.send({ type: 'RESET_CREATION_STATE' })
+
+      expect(actor.getSnapshot().matches('bracketsMode.selectingEnd')).toBe(true)
+      expect(actor.getSnapshot().context.selectedBracketType).toBe('BRACE')
+      expect(actor.getSnapshot().context.selectedElement).toBeNull()
+      expect(actor.getSnapshot().context.hoveredElement).toBeNull()
+      expect(actor.getSnapshot().context.bracketPreview).toBeNull()
+
+      actor.stop()
+    })
   })
   
   describe('bracketsMode.idle', () => {
@@ -156,6 +182,10 @@ describe('interactionMachine', () => {
       actor.send({ type: 'CLICK_STAVE', stave: { index: 4 } })
       
       expect(actor.getSnapshot().matches('bracketsMode.idle')).toBe(true)
+      expect(actor.getSnapshot().context.bracketPreview).toEqual({
+        startIndex: 1,
+        endIndex: 4
+      })
       
       actor.stop()
     })

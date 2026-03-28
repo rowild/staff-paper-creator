@@ -106,6 +106,11 @@ const setContextLineCap = (ctx, cap) => {
 }
 
 const setContextLineJoin = (ctx, join) => {
+  if (ctx?.attributes) {
+    ctx.attributes['stroke-linejoin'] = join
+    return
+  }
+
   if (ctx?.context2D) {
     ctx.context2D.lineJoin = join
     return
@@ -153,12 +158,26 @@ export class NativeConnectorRenderer {
       })
     }
 
+    if (typeof this.options.color === 'string' && this.options.color.trim() !== '') {
+      this.connector.setStyle({
+        fillStyle: this.options.color,
+        strokeStyle: this.options.color,
+      })
+    }
+
     this.connector.setContext(context)
     return this
   }
 
   draw() {
-    this.connector?.draw()
+    if (!this.connector) return
+
+    if (typeof this.connector.drawWithStyle === 'function') {
+      this.connector.drawWithStyle()
+      return
+    }
+
+    this.connector.draw()
   }
 }
 

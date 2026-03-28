@@ -213,26 +213,34 @@
               </div>
             </div>
 
-            <!-- Systems per Page -->
+            <!-- Number of Systems -->
             <div class="flex items-center gap-2 pt-2 border-t border-gray-200">
-              <span class="text-xs text-gray-600 w-1/3">Systems per page</span>
+              <span class="text-xs text-gray-600 w-1/3">Number of Systems</span>
               <div class="flex items-center gap-1">
                 <button
                   type="button"
-                  @click="systemsPerPage = Math.max(1, systemsPerPage - 1)"
+                  @mousedown="startHoldIncrement(() => systemsPerPage = Math.max(1, systemsPerPage - 1))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
                   class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
                   :disabled="systemsPerPage <= 1"
                   :class="{ 'opacity-50 cursor-not-allowed': systemsPerPage <= 1 }"
                 >
                   −
                 </button>
-                <span class="w-8 text-center text-xs font-medium">{{ systemsPerPage }}</span>
+                <input
+                  type="number"
+                  v-model.number="systemsPerPage"
+                  min="1"
+                  max="999"
+                  class="w-12 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
                 <button
                   type="button"
-                  @click="systemsPerPage = Math.min(10, systemsPerPage + 1)"
+                  @mousedown="startHoldIncrement(() => systemsPerPage = Math.min(999, systemsPerPage + 1))"
+                  @mouseup="stopHoldIncrement"
+                  @mouseleave="stopHoldIncrement"
                   class="flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
-                  :disabled="systemsPerPage >= 10"
-                  :class="{ 'opacity-50 cursor-not-allowed': systemsPerPage >= 10 }"
                 >
                   +
                 </button>
@@ -270,6 +278,116 @@
                   +
                 </button>
                 <span class="text-xs text-gray-500">px</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-600 w-1/3">System indentations</span>
+              <div class="flex items-center gap-1">
+                <template v-if="groups.length === 0">
+                  <span class="text-xs text-gray-500">Add a bracket first</span>
+                </template>
+                <template v-else>
+                  <span class="text-xs text-gray-400">configured below</span>
+                </template>
+              </div>
+            </div>
+
+            <div v-if="groups.length > 0" class="ml-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-600">Auto-indent</span>
+                <div class="flex items-center gap-1">
+                  <div class="w-14 rounded border border-transparent px-1 py-0.5 text-center text-xs font-medium text-transparent select-none">00</div>
+                  <button
+                    type="button"
+                    @click="autoIndentForNames = !autoIndentForNames"
+                    :class="[
+                      'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+                      autoIndentForNames ? 'bg-blue-600' : 'bg-gray-300'
+                    ]"
+                  >
+                    <span
+                      :class="[
+                        'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                        autoIndentForNames ? 'translate-x-5' : 'translate-x-1'
+                      ]"
+                    ></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-600">1st system</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => nameDistanceSpatium = Math.max(1, nameDistanceSpatium - 0.5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="nameDistanceSpatium <= 1"
+                    :class="{ 'opacity-50 cursor-not-allowed': nameDistanceSpatium <= 1 }"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    v-model.number="nameDistanceSpatium"
+                    min="1"
+                    max="10"
+                    step="0.5"
+                    class="w-12 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => nameDistanceSpatium = Math.min(10, nameDistanceSpatium + 0.5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="nameDistanceSpatium >= 10"
+                    :class="{ 'opacity-50 cursor-not-allowed': nameDistanceSpatium >= 10 }"
+                  >
+                    +
+                  </button>
+                  <span class="text-xs text-gray-500">sp</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-600">Other systems</span>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => repeatedNameDistanceSpatium = Math.max(0.5, repeatedNameDistanceSpatium - 0.5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="repeatedNameDistanceSpatium <= 0.5"
+                    :class="{ 'opacity-50 cursor-not-allowed': repeatedNameDistanceSpatium <= 0.5 }"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    v-model.number="repeatedNameDistanceSpatium"
+                    min="0.5"
+                    max="10"
+                    step="0.5"
+                    class="w-12 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    @mousedown="startHoldIncrement(() => repeatedNameDistanceSpatium = Math.min(10, repeatedNameDistanceSpatium + 0.5))"
+                    @mouseup="stopHoldIncrement"
+                    @mouseleave="stopHoldIncrement"
+                    class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                    :disabled="repeatedNameDistanceSpatium >= 10"
+                    :class="{ 'opacity-50 cursor-not-allowed': repeatedNameDistanceSpatium >= 10 }"
+                  >
+                    +
+                  </button>
+                  <span class="text-xs text-gray-500">sp</span>
+                </div>
               </div>
             </div>
           </div>
@@ -328,9 +446,12 @@
               </p>
             </div>
 
-            <!-- Staff line spacing -->
+            <!-- Spatium / Staff line spacing -->
             <div class="flex items-center justify-between">
-              <span class="text-xs text-gray-600">Staff line spacing</span>
+              <div>
+                <span class="text-xs text-gray-600">Spatium</span>
+                <p class="text-xs text-gray-400">Distance between the staff lines</p>
+              </div>
               <div class="flex items-center gap-1">
                 <button
                   type="button"
@@ -671,53 +792,6 @@
                     Only the first system may use full names. All following systems use abbreviations automatically.
                   </p>
 
-                  <!-- Auto-indent (1/3 - 2/3) -->
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-600 w-1/3">Auto-indent</span>
-                    <div class="w-2/3 flex">
-                      <button
-                        type="button"
-                        @click="autoIndentForNames = !autoIndentForNames"
-                        :class="[
-                          'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
-                          autoIndentForNames ? 'bg-blue-600' : 'bg-gray-300'
-                        ]"
-                      >
-                        <span
-                          :class="[
-                            'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
-                            autoIndentForNames ? 'translate-x-5' : 'translate-x-1'
-                          ]"
-                        ></span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Name distances (1/3 - 2/3) -->
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-600 w-1/3">1st system (sp)</span>
-                    <input
-                      type="number"
-                      v-model.number="nameDistanceSpatium"
-                      min="1"
-                      max="10"
-                      step="0.5"
-                      class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-600 w-1/3">Other systems (sp)</span>
-                    <input
-                      type="number"
-                      v-model.number="repeatedNameDistanceSpatium"
-                      min="0.5"
-                      max="10"
-                      step="0.5"
-                      class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
-                  </div>
-
                   <!-- FIRST LINE Group (bordered) -->
                   <div class="border border-gray-300 rounded p-2 mt-1">
                     <p class="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2">First Line</p>
@@ -830,11 +904,28 @@
                   <div
                     v-for="(staff, index) in staves"
                     :key="staff.id"
-                    class="p-2 bg-gray-50 rounded"
+                    class="rounded border border-gray-200 bg-gray-50 transition-colors"
+                    :class="hoveredStaffFromSidebar === staff.id ? 'border-blue-300 bg-blue-50/50' : ''"
+                    @mouseenter="handleHoverStaffFromSidebar(staff.id)"
+                    @mouseleave="handleHoverStaffFromSidebar(null)"
                   >
-                    <!-- Staff label - left aligned with "Staff" word -->
-                    <div class="text-xs text-gray-500 mb-1 font-medium">Staff {{ index + 1 }}</div>
+                    <button
+                      type="button"
+                      class="flex w-full items-center justify-between px-2 py-2 text-left"
+                      @click="toggleStaffCardCollapse(staff.id)"
+                    >
+                      <span class="text-xs font-medium text-gray-600">Staff {{ index + 1 }}</span>
+                      <svg
+                        :class="['h-3.5 w-3.5 text-gray-400 transition-transform', isStaffCardCollapsed(staff.id) ? '' : 'rotate-180']"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
 
+                    <div v-show="!isStaffCardCollapsed(staff.id)" class="px-2 pb-2">
                     <div class="relative mb-1">
                       <div class="flex items-center justify-between gap-3">
                         <label :for="`preset-search-${staff.id}`" class="text-[11px] font-medium text-gray-500">
@@ -879,6 +970,10 @@
                           No preset matches. Use the Full name field below for a custom instrument.
                         </p>
                       </div>
+                    </div>
+
+                    <div class="mb-1 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                      ...or choose custom name
                     </div>
 
                     <datalist :id="getInstrumentAutocompleteId(staff.id)">
@@ -943,6 +1038,29 @@
                         />
                         Show Abbreviated Name
                       </label>
+                    </div>
+
+                    <div class="mt-2 flex items-center gap-2">
+                      <span class="w-20 text-xs text-gray-600">Name offset</span>
+                      <div class="flex items-center gap-1">
+                        <span class="text-[11px] text-gray-400">X</span>
+                        <input
+                          type="number"
+                          v-model.number="staff.nameOffsetX"
+                          step="1"
+                          class="w-16 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <span class="text-[11px] text-gray-400">Y</span>
+                        <input
+                          type="number"
+                          v-model.number="staff.nameOffsetY"
+                          step="1"
+                          class="w-16 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+                      <span class="text-xs text-gray-400">px</span>
                     </div>
 
                     <div class="mt-2 rounded border border-gray-200 bg-white p-2">
@@ -1021,6 +1139,7 @@
                           +
                         </button>
                       </div>
+                    </div>
                     </div>
                   </div>
                 </div>
@@ -1491,6 +1610,23 @@
           <span>Staves: {{ staffCountText }}</span>
         </div>
         <div class="ml-auto flex items-center gap-1.5">
+          <div class="flex items-center gap-1 rounded-xl border border-gray-200 bg-white/90 p-1 shadow-sm backdrop-blur">
+            <button
+              v-for="option in renderModeOptions"
+              :key="option.value"
+              type="button"
+              @click="renderMode = option.value"
+              :aria-label="`Use ${option.label} rendering`"
+              :class="[
+                'inline-flex h-8 min-w-18 items-center justify-center rounded-lg px-3 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-2 focus:ring-blue-500',
+                renderMode === option.value
+                  ? 'bg-gradient-to-r from-slate-800 to-slate-700 text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              ]"
+            >
+              {{ option.label }}
+            </button>
+          </div>
           <div class="flex items-center gap-2 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 shadow-sm">
             <input
               v-model.number="zoomPercent"
@@ -1498,7 +1634,7 @@
               min="10"
               max="1000"
               step="10"
-              aria-label="Canvas zoom"
+              aria-label="Render zoom"
               class="h-2 w-28 cursor-pointer accent-blue-600"
             />
             <span class="w-11 text-right text-[11px] font-semibold text-gray-700">{{ zoomPercent }}%</span>
@@ -1508,7 +1644,7 @@
             :key="option"
             type="button"
             @click="setCanvasZoom(option)"
-            v-tooltip="`Set canvas zoom to ${option}%`"
+            v-tooltip="`Set zoom to ${option}%`"
             :aria-label="`Set zoom to ${option}%`"
             :class="[
               'flex h-7 items-center justify-center rounded-md border px-2 text-[10px] font-semibold shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500',
@@ -1566,15 +1702,27 @@
                 >
                   Page {{ page.pageIndex + 1 }}
                 </div>
-                <canvas
-                  :ref="(element) => setCanvasRef(element, page.pageIndex)"
-                  class="staff-page-canvas border-2 border-gray-200 shadow-lg"
+                <div
+                  class="staff-page-frame bg-white shadow-lg"
                   :style="{
-                    backgroundColor: '#ffffff',
                     width: canvasDisplayWidth + 'px',
                     height: canvasDisplayHeight + 'px'
                   }"
-                ></canvas>
+                >
+                  <component
+                    :is="renderMode === RENDER_MODES.CANVAS ? 'canvas' : 'div'"
+                    :ref="(element) => setSurfaceRef(element, page.pageIndex)"
+                    class="staff-page-surface"
+                    :data-render-width="paperDimensions.width"
+                    :data-render-height="paperDimensions.height"
+                    :style="{
+                      width: paperDimensions.width + 'px',
+                      height: paperDimensions.height + 'px',
+                      transformOrigin: 'top left',
+                      transform: `scale(${renderDisplayScale})`
+                    }"
+                  ></component>
+                </div>
               </div>
             </div>
           </div>
@@ -1743,6 +1891,12 @@ const BRACKET_EXTRA_LEFT_PX = 1
 const NAME_TO_CONNECTOR_SPATIUM = 2
 const HANDLE_RADIUS = 8
 const STAFF_HIT_PADDING_LEFT = 32
+const BRACKET_HIGHLIGHT_PADDING_X = 18
+const BRACKET_HIGHLIGHT_PADDING_Y = 8
+const RENDER_MODES = Object.freeze({
+  CANVAS: 'canvas',
+  SVG: 'svg',
+})
 
 const drawAlignedBracket = (ctx, x, topY, bottomY, options = {}) => {
   const {
@@ -1759,13 +1913,23 @@ const drawAlignedBracket = (ctx, x, topY, bottomY, options = {}) => {
   const bottomHookY = bottomY + hookVerticalOffset
 
   ctx.save()
-  ctx.strokeStyle = color
-  ctx.lineWidth = lineWidth
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
+  setRenderContextStrokeStyle(ctx, color)
+  setRenderContextLineWidth(ctx, lineWidth)
+
+  if (typeof ctx?.setLineCap === 'function') {
+    ctx.setLineCap('round')
+  } else if (ctx && 'lineCap' in ctx) {
+    ctx.lineCap = 'round'
+  }
+
+  if (ctx?.attributes) {
+    ctx.attributes['stroke-linejoin'] = 'round'
+  } else if (ctx && 'lineJoin' in ctx) {
+    ctx.lineJoin = 'round'
+  }
 
   if (dashed) {
-    ctx.setLineDash([8, 4])
+    setRenderContextLineDash(ctx, [8, 4])
   }
 
   ctx.beginPath()
@@ -1821,9 +1985,14 @@ const drawContinuousGroupBarlines = (ctx, x, intervals) => {
   }
 
   ctx.save()
-  ctx.strokeStyle = '#000000'
-  ctx.lineWidth = 1.5
-  ctx.lineCap = 'butt'
+  setRenderContextStrokeStyle(ctx, '#000000')
+  setRenderContextLineWidth(ctx, 1.5)
+
+  if (typeof ctx?.setLineCap === 'function') {
+    ctx.setLineCap('butt')
+  } else if (ctx && 'lineCap' in ctx) {
+    ctx.lineCap = 'butt'
+  }
 
   for (const interval of merged) {
     ctx.beginPath()
@@ -1994,6 +2163,7 @@ const getStaffLabelAnchorX = (staffLeftX, staffIndex, systemGroups = []) => {
 
 const getRenderedNameGapPx = () => 6
 const getRenderedGroupNameGapPx = () => getRenderedNameGapPx() + 6
+const getConfiguredSystemIndentPx = (systemIndex, displayMode) => getSystemNameGapPx(systemIndex, displayMode)
 
 // VexFlow renderer instance for proper cleanup
 let vexflowRenderer = null
@@ -2028,6 +2198,10 @@ const orientationOptions = [
   { value: 'portrait', label: 'Portrait' },
   { value: 'landscape', label: 'Landscape' }
 ]
+const renderModeOptions = Object.freeze([
+  { value: RENDER_MODES.CANVAS, label: 'Canvas' },
+  { value: RENDER_MODES.SVG, label: 'SVG' },
+])
 
 const staffPresetOptions = Object.freeze([4, 7, 10, 13, 16, 19, 22, 24])
 
@@ -2049,6 +2223,7 @@ const verticalAlignment = ref('top') // 'spread' or 'top'
 const interStaveSpacing = ref(0) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
 const legacyCustomStaffGaps = ref([])
 const showDebugOverlay = ref(false) // Debug visualization toggle
+const renderMode = ref(RENDER_MODES.SVG)
 const spatiumValue = ref(10) // Default VexFlow spacing (Tables.STAVE_LINE_DISTANCE) - distance between lines within a staff
 const spaceAboveStaffLn = ref(4) // VexFlow default: 4 line-units of "headroom" above the top staff line (for ledger lines, stems, etc.)
 const spaceBelowStaffLn = ref(4) // VexFlow default: 4 line-units of space below the bottom staff line (for ledger lines, lyrics, etc.)
@@ -2057,7 +2232,7 @@ const marginRight = ref(80)
 const marginBottom = ref(80)
 const marginLeft = ref(80)
 
-const canvasRefs = ref([])
+const surfaceRefs = ref([])
 const containerRef = ref(null)
 const staffContainerRef = ref(null)
 
@@ -2065,7 +2240,12 @@ const staffContainerRef = ref(null)
 const canvasDisplayWidth = ref(0)
 const canvasDisplayHeight = ref(0)
 const canvasViewportWidth = ref(0)
-const canvasRef = computed(() => canvasRefs.value[0] ?? null)
+const renderSurfaceRef = computed(() => surfaceRefs.value[0] ?? null)
+const renderDisplayScale = computed(() => {
+  const naturalWidth = paperDimensions.value.width
+  if (!naturalWidth) return 1
+  return canvasDisplayWidth.value / naturalWidth
+})
 let staffContainerResizeObserver = null
 const isViewportPanning = ref(false)
 const viewportPanState = ref({
@@ -2076,10 +2256,36 @@ const viewportPanState = ref({
   startScrollTop: 0,
 })
 
-const toCanvasCoords = (event, canvas) => {
-  const rect = canvas.getBoundingClientRect()
-  const scaleX = canvas.width / rect.width
-  const scaleY = canvas.height / rect.height
+const getSurfaceRenderSize = (surface) => {
+  if (!surface) {
+    return { width: 0, height: 0 }
+  }
+
+  const datasetWidth = Number(surface.dataset?.renderWidth)
+  const datasetHeight = Number(surface.dataset?.renderHeight)
+
+  if (Number.isFinite(datasetWidth) && Number.isFinite(datasetHeight) && datasetWidth > 0 && datasetHeight > 0) {
+    return { width: datasetWidth, height: datasetHeight }
+  }
+
+  if ('width' in surface && 'height' in surface) {
+    return {
+      width: Number(surface.width) || 0,
+      height: Number(surface.height) || 0,
+    }
+  }
+
+  return {
+    width: paperDimensions.value.width,
+    height: paperDimensions.value.height,
+  }
+}
+
+const toSurfaceCoords = (event, surface) => {
+  const rect = surface.getBoundingClientRect()
+  const { width, height } = getSurfaceRenderSize(surface)
+  const scaleX = width / rect.width
+  const scaleY = height / rect.height
 
   return {
     x: (event.clientX - rect.left) * scaleX,
@@ -2095,10 +2301,11 @@ const canPanViewport = (element) => {
 const isInteractiveCanvasTarget = (event) => {
   if (!isBracketsMode.value) return false
 
-  const activeCanvas = canvasRef.value
-  if (!activeCanvas || event.target !== activeCanvas) return false
+  const activeSurface = renderSurfaceRef.value
+  if (!activeSurface) return false
+  if (event.target !== activeSurface && !activeSurface.contains(event.target)) return false
 
-  const coords = toCanvasCoords(event, activeCanvas)
+  const coords = toSurfaceCoords(event, activeSurface)
   return Boolean(findElementAt(coords.x, coords.y))
 }
 
@@ -2209,6 +2416,8 @@ const showInstrumentNames = ref(false)
 const nameDisplayMode = ref('full') // 'full' | 'abbreviated' | 'auto'
 const autoIndentForNames = ref(true)
 const instrumentPresetQueries = ref({})
+const collapsedStaffCards = ref({})
+const hoveredStaffFromSidebar = ref(null)
 const instrumentNamesAccordionOpen = ref(false) // Accordion state
 const formattingAccordionOpen = ref(false) // Nested accordion: Formatting
 const assignInstrumentsAccordionOpen = ref(false) // Nested accordion: Assign instruments to staves
@@ -2224,6 +2433,19 @@ const marginalia = ref(createMarginaliaState())
 const showMarginalia = ref(true)
 const showMarginaliaFrameBorder = ref(false)
 const showSystemFrameBorders = ref(false)
+
+const isStaffCardCollapsed = (staffId) => collapsedStaffCards.value[staffId] !== false
+
+const toggleStaffCardCollapse = (staffId) => {
+  collapsedStaffCards.value = {
+    ...collapsedStaffCards.value,
+    [staffId]: !isStaffCardCollapsed(staffId),
+  }
+}
+
+const handleHoverStaffFromSidebar = (staffId) => {
+  hoveredStaffFromSidebar.value = staffId
+}
 
 // ============================================================================
 // STAFF GROUPING FEATURE
@@ -2253,7 +2475,7 @@ const {
 // Handle bracket resize on drag end
 const handleDragEnd = (handle, position) => {
   const bracketId = handle.bracketId
-  const group = groups.value.find(g => g.id === bracketId)
+  const group = cloneValue(groups.value.find(g => g.id === bracketId))
   
   if (!group) return
   
@@ -2330,17 +2552,20 @@ const handleDragEnd = (handle, position) => {
     console.log('  group.xOffset (after clamp):', group.xOffset)
     console.log('  group.id:', group.id)
     
-    // Force Vue reactivity by creating new array reference on the systems array
-    const currentGroups = systems.value[selectedSystemIndex.value]?.groups
-    if (currentGroups) {
-      systems.value[selectedSystemIndex.value].groups = [...currentGroups]
-    }
-    console.log('  Forced re-render with spread operator')
   }
+
+  syncGroupsAcrossSystems(
+    groups.value.map(existingGroup =>
+      existingGroup.id === bracketId ? group : existingGroup
+    )
+  )
 }
 
-// Initialize canvas event handling (only active in brackets mode)
-useCanvasEvents(canvasRef, send, isBracketsMode, selectedBracketType, { onDragEnd: handleDragEnd })
+// Initialize render-surface event handling (only active in brackets mode)
+useCanvasEvents(renderSurfaceRef, send, isBracketsMode, selectedBracketType, {
+  onDragEnd: handleDragEnd,
+  getRenderSize: getSurfaceRenderSize,
+})
 
 // ============================================================================
 // MULTI-SYSTEM LAYOUT
@@ -2351,8 +2576,8 @@ const systemsPerPage = ref(1)
 const systemSpacing = ref(50) // Gap between systems in pixels
 const selectedSystemIndex = ref(0) // Which system is selected for editing in sidebar
 
-// Systems array - each system contains its own bracket groups
-// Future-ready: measureRange field for note content
+// Systems array. Group definitions are intentionally kept identical across
+// all systems, while measure ranges remain available for future divergence.
 const systems = ref([
   {
     id: 'system-0',
@@ -2361,15 +2586,36 @@ const systems = ref([
   }
 ])
 
+function getSystemGroupsForIndex(systemIndex = 0) {
+  const primaryGroups = systems.value[0]?.groups
+  if (Array.isArray(primaryGroups) && primaryGroups.length > 0) {
+    return primaryGroups
+  }
+
+  const fallbackSystem = systems.value.find(system => Array.isArray(system?.groups) && system.groups.length > 0)
+  return Array.isArray(fallbackSystem?.groups) ? fallbackSystem.groups : []
+}
+
+function syncGroupsAcrossSystems(sourceGroups = []) {
+  const normalizedGroups = Array.from(sourceGroups || []).map(group =>
+    normalizeGroupDefinition(toRaw(group))
+  )
+
+  systems.value = systems.value.map(system => ({
+    ...system,
+    groups: cloneValue(normalizedGroups),
+  }))
+}
+
 // Watch for systemsPerPage changes to add/remove systems
 watch(systemsPerPage, (newCount, oldCount) => {
   if (newCount > oldCount) {
-    // Add new systems, copying groups from system 0
+    // Add new systems, copying the shared group set.
     for (let i = oldCount; i < newCount; i++) {
       systems.value.push({
         id: `system-${Date.now()}-${i}`,
         measureRange: null,
-        groups: cloneValue(toRaw(systems.value[0]?.groups || []))
+        groups: cloneValue(toRaw(getSystemGroupsForIndex(0))),
       })
     }
   } else if (newCount < oldCount) {
@@ -2382,8 +2628,8 @@ watch(systemsPerPage, (newCount, oldCount) => {
   }
 })
 
-// Computed: groups for the currently selected system (for sidebar binding)
-const groups = computed(() => systems.value[selectedSystemIndex.value]?.groups || [])
+// Group definitions are global across all rendered systems.
+const groups = computed(() => getSystemGroupsForIndex(selectedSystemIndex.value))
 
 // Current bracket type for UI binding
 const currentBracketType = ref(null)
@@ -2401,12 +2647,10 @@ const handleBracketTypeChange = (type) => {
   setBracketType(type)
 }
 
-// Delete a group by ID from the currently selected system
 const deleteGroup = (groupId) => {
-  systems.value = systems.value.map(system => ({
-    ...system,
-    groups: (system.groups || []).filter(group => group.id !== groupId),
-  }))
+  syncGroupsAcrossSystems(
+    getSystemGroupsForIndex(selectedSystemIndex.value).filter(group => group.id !== groupId)
+  )
 }
 
 // Track which group is being hovered in the sidebar (for highlighting in score)
@@ -2421,12 +2665,11 @@ const handleHoverGroupFromSidebar = (groupId) => {
 
 // Handle group updates from sidebar (name change, checkbox toggle)
 const handleUpdateGroup = (updatedGroup) => {
-  systems.value = systems.value.map(system => ({
-    ...system,
-    groups: (system.groups || []).map(group =>
+  syncGroupsAcrossSystems(
+    getSystemGroupsForIndex(selectedSystemIndex.value).map(group =>
       group.id === updatedGroup.id ? { ...updatedGroup } : group
-    ),
-  }))
+    )
+  )
 }
 
 const handleUpdateGroupSpaceAfter = ({ staffIndex, value }) => {
@@ -2440,7 +2683,7 @@ const getDefaultConnectorVariantForType = (connectorType) => {
   return 'native'
 }
 
-// Create a new bracket group from the preview data for the currently selected system
+// Create a new bracket group and apply it to all rendered systems.
 const createBracketGroup = (startIndex, endIndex, connectorType) => {
   const resolvedConnectorType = connectorType || currentBracketType.value
   const group = {
@@ -2455,16 +2698,19 @@ const createBracketGroup = (startIndex, endIndex, connectorType) => {
     showGroupName: false,
     showGroupFullName: false,
     showGroupAbbreviatedName: false,
-    fontSize: 16,
+    invisible: false,
+    fontSize: 24,
     textStyles: [],
+    nameOffsetX: 0,
+    nameOffsetY: 0,
     xOffset: 0,  // Horizontal offset in pixels (0 = default position)
     spaceAfter: 0,
   }
-  const currentGroups = systems.value[selectedSystemIndex.value]?.groups
-  if (currentGroups) {
-    currentGroups.push(group)
-  }
-  console.log('[Brackets] Created group for system', selectedSystemIndex.value, ':', group)
+  syncGroupsAcrossSystems([
+    ...getSystemGroupsForIndex(selectedSystemIndex.value),
+    group,
+  ])
+  console.log('[Brackets] Created group across all systems:', group)
 }
 
 // Track previous state to detect transitions
@@ -2480,6 +2726,7 @@ watch(snapshot, (newSnapshot) => {
     const preview = bracketPreview.value
     if (preview && preview.startIndex !== undefined && preview.endIndex !== undefined) {
       createBracketGroup(preview.startIndex, preview.endIndex)
+      send({ type: 'RESET_CREATION_STATE' })
     }
   }
   
@@ -2499,7 +2746,7 @@ const handleSidebarModeChange = (modeId) => {
 
 // Global font settings for instrument names - FIRST LINE
 const nameFontFamily = ref('serif') // Shared by both lines
-const nameFontSize = ref(16) // First line font size (px)
+const nameFontSize = ref(24) // First line font size (px)
 const nameFontWeight = ref('normal') // 'normal' | 'bold'
 const nameFontStyle = ref('normal') // 'normal' | 'italic'
 const nameTextDecorations = ref([])
@@ -2508,7 +2755,7 @@ const nameTextDecorations = ref([])
 const secondLineFontFamily = ref('serif') // Second line font family
 const secondLineFontSize = ref(12) // Second line font size (px)
 const secondLineFontWeight = ref('normal') // 'normal' | 'bold'
-const secondLineFontStyle = ref('italic') // 'normal' | 'italic' - often italic for "in Bb"
+const secondLineFontStyle = ref('normal') // 'normal' | 'italic'
 const secondLineTextDecorations = ref([])
 const useSecondLineInAbbr = ref(false) // Global: show second line in abbreviated mode
 const moveSecondLineToFirst = ref(false) // Global: append second line to first line in abbreviated mode
@@ -2579,6 +2826,8 @@ const createStaffDefinition = (index) => ({
   secondLine: '', // For long names like "Bassclarinet\nin Bb" - this holds "in Bb"
   abbreviation: '',
   secondLineAbbr: '', // Abbreviated version of second line (e.g., "Bb")
+  nameOffsetX: -2,
+  nameOffsetY: 0,
   clef: '',
   clefAnnotation: '',
   timeSignature: '',
@@ -2617,6 +2866,8 @@ const normalizeStaffDefinition = (staff = {}, index = 0) => {
   const base = createStaffDefinition(index)
   const gapAfter = Number(staff?.gapAfter ?? 0)
   const legacyShowName = staff?.showName ?? base.showName
+  const nameOffsetX = Number(staff?.nameOffsetX ?? base.nameOffsetX)
+  const nameOffsetY = Number(staff?.nameOffsetY ?? base.nameOffsetY)
 
   return {
     ...base,
@@ -2624,6 +2875,8 @@ const normalizeStaffDefinition = (staff = {}, index = 0) => {
     clef: normalizeClef(staff?.clef),
     clefAnnotation: normalizeClefAnnotation(staff?.clefAnnotation),
     timeSignature: typeof staff?.timeSignature === 'string' ? staff.timeSignature : '',
+    nameOffsetX: Number.isFinite(nameOffsetX) ? nameOffsetX : -2,
+    nameOffsetY: Number.isFinite(nameOffsetY) ? nameOffsetY : 0,
     showFullName: staff?.showFullName ?? legacyShowName,
     showAbbreviatedName: staff?.showAbbreviatedName ?? legacyShowName,
     gapAfter: Number.isFinite(gapAfter) ? Math.max(0, gapAfter) : 0,
@@ -2637,14 +2890,14 @@ const getFilteredInstrumentPresets = (staffId) => {
 
 const getInstrumentAutocompleteId = (staffId) => `instrument-preset-options-${staffId}`
 
-const setCanvasRef = (element, index) => {
+const setSurfaceRef = (element, index) => {
   if (element) {
-    canvasRefs.value[index] = element
+    surfaceRefs.value[index] = element
     return
   }
 
-  if (index >= 0 && index < canvasRefs.value.length) {
-    canvasRefs.value[index] = null
+  if (index >= 0 && index < surfaceRefs.value.length) {
+    surfaceRefs.value[index] = null
   }
 }
 
@@ -2997,21 +3250,20 @@ const calculateNameIndent = (ctx, displayMode, systemIndex = 0, systemGroups = [
   if (!ctx) return 0
   
   let maxRequiredIndent = 0
+  const mainFont = buildCanvasFontString({
+    fontFamily: nameFontFamily.value,
+    fontSize: nameFontSize.value,
+    textStyles: nameTextStyleModel.value,
+  })
 
   if (showInstrumentNames.value) {
-    ctx.font = buildCanvasFontString({
-      fontFamily: nameFontFamily.value,
-      fontSize: nameFontSize.value,
-      textStyles: nameTextStyleModel.value,
-    })
-
     for (let staffIndex = 0; staffIndex < staves.value.length; staffIndex += 1) {
       const staff = staves.value[staffIndex]
       if (!isStaffNameVisibleForDisplayMode(staff, displayMode)) continue
 
       const displayName = getStaffDisplayName(staff, displayMode)
       if (displayName) {
-        const width = ctx.measureText(displayName).width
+        const width = measureTextWithFont(ctx, displayName, mainFont, nameFontSize.value).width
         const requiredIndent = width + getStaffLabelOffsetPx(staffIndex, systemGroups) + getSystemNameGapPx(systemIndex, displayMode) + 6
         maxRequiredIndent = Math.max(maxRequiredIndent, requiredIndent)
       }
@@ -3019,19 +3271,23 @@ const calculateNameIndent = (ctx, displayMode, systemIndex = 0, systemGroups = [
   }
 
   for (const group of systemGroups) {
+    const connectorIndent = getGroupConnectorOffsetPx(group) + getConfiguredSystemIndentPx(systemIndex, displayMode)
+    maxRequiredIndent = Math.max(maxRequiredIndent, connectorIndent)
+
     if (!isGroupNameVisibleForDisplayMode(group, displayMode)) continue
 
     const displayName = getGroupDisplayName(group, displayMode)
     if (!displayName) continue
 
-    ctx.font = buildCanvasFontString({
+    const groupFont = buildCanvasFontString({
       fontFamily: 'serif',
       fontSize: Number.isFinite(Number(group.fontSize)) ? Number(group.fontSize) : 16,
       textStyles: group.textStyles || [],
     })
 
-    const width = ctx.measureText(displayName).width
-    const requiredIndent = width + getGroupConnectorOffsetPx(group) + getSystemNameGapPx(systemIndex, displayMode) + 6
+    const resolvedFontSize = Number.isFinite(Number(group.fontSize)) ? Number(group.fontSize) : 16
+    const width = measureTextWithFont(ctx, displayName, groupFont, resolvedFontSize).width
+    const requiredIndent = width + getGroupConnectorOffsetPx(group) + getConfiguredSystemIndentPx(systemIndex, displayMode) + 6
     maxRequiredIndent = Math.max(maxRequiredIndent, requiredIndent)
   }
 
@@ -3134,11 +3390,13 @@ const closeSavePresetDialog = () => {
 }
 
 const cloneValue = (value) => {
+  const rawValue = toRaw(value)
+
   if (typeof structuredClone === 'function') {
-    return structuredClone(value)
+    return structuredClone(rawValue)
   }
 
-  return JSON.parse(JSON.stringify(value))
+  return JSON.parse(JSON.stringify(rawValue))
 }
 
 const normalizeMarginaliaData = (input = {}) => {
@@ -3497,6 +3755,8 @@ const normalizeGroupDefinition = (group = {}) => {
   const fontSize = Number.isFinite(Number(group.fontSize))
     ? Math.max(1, Number(group.fontSize))
     : 16
+  const nameOffsetX = Number(group.nameOffsetX ?? -2)
+  const nameOffsetY = Number(group.nameOffsetY ?? 0)
   const legacyShowGroupName = group.showGroupName ?? false
 
   return {
@@ -3511,8 +3771,11 @@ const normalizeGroupDefinition = (group = {}) => {
     showGroupName: legacyShowGroupName,
     showGroupFullName: group.showGroupFullName ?? legacyShowGroupName,
     showGroupAbbreviatedName: group.showGroupAbbreviatedName ?? legacyShowGroupName,
+    invisible: group.invisible === true,
     fontSize,
     textStyles: normalizeTextStyles(group.textStyles),
+    nameOffsetX: Number.isFinite(nameOffsetX) ? nameOffsetX : -2,
+    nameOffsetY: Number.isFinite(nameOffsetY) ? nameOffsetY : 0,
     xOffset,
     spaceAfter,
   }
@@ -3538,6 +3801,13 @@ const normalizeSystemsForCount = (inputSystems = [], targetCount = 1) => {
 
   const fallbackGroups = normalized[0]?.groups || []
 
+  normalized.forEach((system, index) => {
+    if (index === 0) return
+    if (system.groups.length > 0 || fallbackGroups.length === 0) return
+
+    system.groups = cloneValue(fallbackGroups).map(normalizeGroupDefinition)
+  })
+
   while (normalized.length < safeTargetCount) {
     normalized.push(
       createDefaultSystemDefinition(normalized.length, fallbackGroups)
@@ -3559,8 +3829,12 @@ const createPresetSnapshot = () => ({
     },
   },
   layout: {
+    renderMode: renderMode.value,
     systemsPerPage: systemsPerPage.value,
     systemSpacing: systemSpacing.value,
+    autoIndentForNames: autoIndentForNames.value,
+    nameDistanceSpatium: nameDistanceSpatium.value,
+    repeatedNameDistanceSpatium: repeatedNameDistanceSpatium.value,
     verticalAlignment: verticalAlignment.value,
     interStaveSpacing: interStaveSpacing.value,
     customStaffGaps: customStaffGaps.value,
@@ -3576,9 +3850,6 @@ const createPresetSnapshot = () => ({
   instrumentNames: {
     showInstrumentNames: showInstrumentNames.value,
     nameDisplayMode: nameDisplayMode.value,
-    autoIndentForNames: autoIndentForNames.value,
-    nameDistanceSpatium: nameDistanceSpatium.value,
-    repeatedNameDistanceSpatium: repeatedNameDistanceSpatium.value,
     abbreviateAfterFirstSystem: abbreviateAfterFirstSystem.value,
     nameFontFamily: nameFontFamily.value,
     nameFontSize: nameFontSize.value,
@@ -3660,6 +3931,9 @@ const applyPresetData = (presetData) => {
   spaceAboveStaffLn.value = layout.spaceAboveStaffLn ?? spaceAboveStaffLn.value
   spaceBelowStaffLn.value = layout.spaceBelowStaffLn ?? spaceBelowStaffLn.value
   const nextSystemsPerPage = layout.systemsPerPage ?? (nextSystems.length || systemsPerPage.value)
+  renderMode.value = Object.values(RENDER_MODES).includes(layout.renderMode)
+    ? layout.renderMode
+    : RENDER_MODES.SVG
   const resolvedStaffCount = nextStaves.length
     ? nextStaves.length
     : (selectedStaffOption.value === 'custom'
@@ -3671,12 +3945,12 @@ const applyPresetData = (presetData) => {
   )
   systemsPerPage.value = nextSystemsPerPage
   systemSpacing.value = layout.systemSpacing ?? systemSpacing.value
+  autoIndentForNames.value = layout.autoIndentForNames ?? instrumentNames.autoIndentForNames ?? autoIndentForNames.value
+  nameDistanceSpatium.value = layout.nameDistanceSpatium ?? instrumentNames.nameDistanceSpatium ?? nameDistanceSpatium.value
+  repeatedNameDistanceSpatium.value = layout.repeatedNameDistanceSpatium ?? instrumentNames.repeatedNameDistanceSpatium ?? repeatedNameDistanceSpatium.value
 
   showInstrumentNames.value = instrumentNames.showInstrumentNames ?? showInstrumentNames.value
   nameDisplayMode.value = instrumentNames.nameDisplayMode || nameDisplayMode.value
-  autoIndentForNames.value = instrumentNames.autoIndentForNames ?? autoIndentForNames.value
-  nameDistanceSpatium.value = instrumentNames.nameDistanceSpatium ?? nameDistanceSpatium.value
-  repeatedNameDistanceSpatium.value = instrumentNames.repeatedNameDistanceSpatium ?? repeatedNameDistanceSpatium.value
   abbreviateAfterFirstSystem.value = instrumentNames.abbreviateAfterFirstSystem ?? abbreviateAfterFirstSystem.value
   nameFontFamily.value = instrumentNames.nameFontFamily || nameFontFamily.value
   nameFontSize.value = instrumentNames.nameFontSize ?? nameFontSize.value
@@ -3738,24 +4012,28 @@ const saveCurrentPreset = async (presetName) => {
 }
 
 /**
- * Completely reset canvas and VexFlow state
- * Destroys existing renderer and clears all canvas state
+ * Completely reset render-surface and VexFlow state.
  */
-const resetCanvasState = () => {
+const resetRenderSurfaceState = () => {
   // Destroy existing VexFlow renderer reference
   vexflowRenderer = null
 
-  for (const canvas of canvasRefs.value) {
-    if (!canvas) continue
+  for (const surface of surfaceRefs.value) {
+    if (!surface) continue
 
-    const ctx = canvas.getContext('2d')
-    if (ctx) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+    if (surface instanceof HTMLCanvasElement) {
+      const ctx = surface.getContext('2d')
+      if (ctx) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        ctx.clearRect(0, 0, surface.width, surface.height)
+      }
+
+      surface.width = 0
+      surface.height = 0
+      continue
     }
 
-    canvas.width = 0
-    canvas.height = 0
+    surface.replaceChildren()
   }
 }
 
@@ -3804,13 +4082,11 @@ const calculateContainerSize = (caller = 'unknown') => {
   canvasViewportWidth.value = viewportWidth
   
   // Check if canvas element exists and log its current state
-  const canvas = canvasRef.value
-  // if (canvas) {
+  const surface = renderSurfaceRef.value
+  // if (surface) {
   //   console.log('  Canvas element state:', {
-  //     'canvas.width (buffer)': canvas.width,
-  //     'canvas.height (buffer)': canvas.height,
-  //     'style.width': canvas.style.width,
-  //     'style.height': canvas.style.height
+  //     'surface width': surface.style.width,
+  //     'surface height': surface.style.height
   //   })
   // } else {
   //   console.warn('  Canvas element not yet available')
@@ -3865,6 +4141,157 @@ const getTextDecorationYPositions = ({ y, baseline = 'alphabetic', ascent, desce
   }
 }
 
+const sharedFontParser = typeof document !== 'undefined' ? document.createElement('span') : null
+
+const parseFontString = (font) => {
+  if (sharedFontParser) {
+    sharedFontParser.style.font = font
+
+    return {
+      family: sharedFontParser.style.fontFamily || 'serif',
+      size: sharedFontParser.style.fontSize || '16px',
+      weight: sharedFontParser.style.fontWeight || 'normal',
+      style: sharedFontParser.style.fontStyle || 'normal',
+    }
+  }
+
+  return {
+    family: 'serif',
+    size: '16px',
+    weight: 'normal',
+    style: 'normal',
+  }
+}
+
+const isCanvas2DContext = (ctx) =>
+  Boolean(ctx && typeof ctx.fillText === 'function' && typeof ctx.strokeRect === 'function')
+
+const setRenderContextFillStyle = (ctx, color) => {
+  if (typeof ctx?.setFillStyle === 'function') {
+    ctx.setFillStyle(color)
+    return
+  }
+
+  if (ctx && 'fillStyle' in ctx) {
+    ctx.fillStyle = color
+  }
+}
+
+const setRenderContextStrokeStyle = (ctx, color) => {
+  if (typeof ctx?.setStrokeStyle === 'function') {
+    ctx.setStrokeStyle(color)
+    return
+  }
+
+  if (ctx && 'strokeStyle' in ctx) {
+    ctx.strokeStyle = color
+  }
+}
+
+const setRenderContextLineWidth = (ctx, width) => {
+  if (typeof ctx?.setLineWidth === 'function') {
+    ctx.setLineWidth(width)
+    return
+  }
+
+  if (ctx && 'lineWidth' in ctx) {
+    ctx.lineWidth = width
+  }
+}
+
+const setRenderContextLineDash = (ctx, dash = []) => {
+  if (typeof ctx?.setLineDash === 'function') {
+    ctx.setLineDash(dash)
+  }
+
+  if (ctx?.attributes) {
+    if (dash.length > 0) {
+      ctx.attributes['stroke-dasharray'] = dash.join(' ')
+    } else {
+      delete ctx.attributes['stroke-dasharray']
+    }
+    return
+  }
+
+  if (typeof ctx?.setLineDash === 'undefined' && typeof ctx?.context2D?.setLineDash === 'function') {
+    ctx.context2D.setLineDash(dash)
+  }
+}
+
+const setRenderContextFont = (ctx, font) => {
+  if (isCanvas2DContext(ctx)) {
+    ctx.font = font
+    return
+  }
+
+  if (typeof ctx?.setFont === 'function') {
+    const parsed = parseFontString(font)
+    ctx.setFont(parsed.family, parsed.size, parsed.weight, parsed.style)
+  }
+}
+
+const measureTextWithFont = (ctx, text, font, fontSize) => {
+  setRenderContextFont(ctx, font)
+  const metrics = ctx.measureText(text)
+
+  if (isCanvas2DContext(ctx)) {
+    const ascent = metrics.actualBoundingBoxAscent || metrics.fontBoundingBoxAscent || fontSize * 0.8
+    const descent = metrics.actualBoundingBoxDescent || metrics.fontBoundingBoxDescent || fontSize * 0.2
+    return {
+      width: metrics.width,
+      ascent,
+      descent,
+      height: ascent + descent,
+    }
+  }
+
+  const ascent = Math.abs(Number(metrics?.y) || 0)
+  const height = Number(metrics?.height) || fontSize
+  const descent = Math.max(0, height - ascent)
+
+  return {
+    width: Number(metrics?.width) || 0,
+    ascent,
+    descent,
+    height,
+  }
+}
+
+const fillRectOnContext = (ctx, x, y, width, height) => {
+  if (typeof ctx?.fillRect === 'function') {
+    ctx.fillRect(x, y, width, height)
+    return
+  }
+
+  ctx.beginPath()
+  ctx.rect(x, y, width, height)
+  ctx.fill()
+}
+
+const strokeRectOnContext = (ctx, x, y, width, height) => {
+  if (isCanvas2DContext(ctx)) {
+    ctx.strokeRect(x, y, width, height)
+    return
+  }
+
+  ctx.beginPath()
+  ctx.rect(x, y, width, height)
+  ctx.stroke()
+}
+
+const syncRenderedSurfaceDisplaySize = (surface, isSvgMode) => {
+  if (!surface) return
+
+  if (!isSvgMode) return
+
+  const svgElement = surface.querySelector('svg')
+  if (!svgElement) return
+
+  svgElement.style.width = '100%'
+  svgElement.style.height = '100%'
+  svgElement.style.display = 'block'
+}
+
 const drawStyledText = (ctx, {
   text,
   x,
@@ -3879,25 +4306,45 @@ const drawStyledText = (ctx, {
   if (!text) return
 
   const normalizedStyles = normalizeTextStyles(textStyles)
+  const metrics = measureTextWithFont(ctx, text, font, fontSize)
+  const textWidth = metrics.width
+  const ascent = metrics.ascent
+  const descent = metrics.descent
+  const drawX = align === 'center'
+    ? x - (textWidth / 2)
+    : (align === 'right' || align === 'end')
+      ? x - textWidth
+      : x
+  const drawY = baseline === 'top'
+    ? y + ascent
+    : baseline === 'middle'
+      ? y + ((ascent - descent) / 2)
+      : y
 
   ctx.save()
-  ctx.font = font
-  ctx.textAlign = align
-  ctx.textBaseline = baseline
-  ctx.fillStyle = color
-  ctx.fillText(text, x, y)
+  setRenderContextFont(ctx, font)
+  setRenderContextFillStyle(ctx, color)
+
+  if (isCanvas2DContext(ctx)) {
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
+  }
+
+  ctx.fillText(text, drawX, drawY)
 
   if (normalizedStyles.includes('underline') || normalizedStyles.includes('strikethrough')) {
-    const metrics = ctx.measureText(text)
-    const width = metrics.width
-    const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.8
-    const descent = metrics.actualBoundingBoxDescent || fontSize * 0.2
-    const { startX, endX } = getTextDecorationBounds(x, width, align)
-    const { underlineY, strikeY } = getTextDecorationYPositions({ y, baseline, ascent, descent, fontSize })
+    const { startX, endX } = getTextDecorationBounds(drawX, textWidth, 'left')
+    const { underlineY, strikeY } = getTextDecorationYPositions({
+      y: drawY,
+      baseline: 'alphabetic',
+      ascent,
+      descent,
+      fontSize,
+    })
 
     ctx.beginPath()
-    ctx.strokeStyle = color
-    ctx.lineWidth = Math.max(1, Math.round(fontSize / 14))
+    setRenderContextStrokeStyle(ctx, color)
+    setRenderContextLineWidth(ctx, Math.max(1, Math.round(fontSize / 14)))
 
     if (normalizedStyles.includes('underline')) {
       ctx.moveTo(startX, underlineY)
@@ -3934,51 +4381,129 @@ const drawFrameBorder = (ctx, rect) => {
   if (!rect || rect.width <= 0 || rect.height <= 0) return
 
   ctx.save()
-  ctx.strokeStyle = MARGINALIA_BORDER_COLOR
-  ctx.lineWidth = 1
-  ctx.strokeRect(rect.x, rect.y, rect.width, rect.height)
+  setRenderContextStrokeStyle(ctx, MARGINALIA_BORDER_COLOR)
+  setRenderContextLineWidth(ctx, 1)
+  strokeRectOnContext(ctx, rect.x, rect.y, rect.width, rect.height)
+  ctx.restore()
+}
+
+const drawBracketHighlight = (ctx, bracketX, topY, bottomY, {
+  color = 'rgba(34, 197, 94, 0.9)',
+  lineWidth = 2,
+  dash = [6, 4],
+  paddingX = BRACKET_HIGHLIGHT_PADDING_X,
+  paddingY = BRACKET_HIGHLIGHT_PADDING_Y,
+} = {}) => {
+  const left = bracketX - paddingX
+  const right = bracketX + paddingX
+  const top = topY - paddingY
+  const bottom = bottomY + paddingY
+
+  ctx.save()
+  setRenderContextStrokeStyle(ctx, color)
+  setRenderContextLineWidth(ctx, lineWidth)
+  setRenderContextLineDash(ctx, dash)
+  if (ctx?.attributes) {
+    ctx.attributes.fill = 'none'
+    ctx.attributes['stroke-linejoin'] = 'round'
+  } else if ('lineJoin' in ctx) {
+    ctx.lineJoin = 'round'
+  }
+  ctx.beginPath()
+  ctx.moveTo(left, top)
+  ctx.lineTo(right, top)
+  ctx.lineTo(right, bottom)
+  ctx.lineTo(left, bottom)
+  ctx.lineTo(left, top)
+  ctx.stroke()
+  setRenderContextLineDash(ctx, [])
+  ctx.restore()
+}
+
+const drawStaffHighlight = (ctx, bounds, {
+  fill = 'rgba(59, 130, 246, 0.12)',
+  stroke = 'rgba(59, 130, 246, 0.6)',
+  lineWidth = 2,
+  dash = [6, 4],
+} = {}) => {
+  if (!bounds || bounds.width <= 0 || bounds.height <= 0) return
+
+  ctx.save()
+  setRenderContextFillStyle(ctx, fill)
+  fillRectOnContext(ctx, bounds.x, bounds.y, bounds.width, bounds.height)
+  setRenderContextStrokeStyle(ctx, stroke)
+  setRenderContextLineWidth(ctx, lineWidth)
+  setRenderContextLineDash(ctx, dash)
+  if (ctx?.attributes) {
+    ctx.attributes.fill = 'none'
+    ctx.attributes['stroke-linejoin'] = 'round'
+  } else if ('lineJoin' in ctx) {
+    ctx.lineJoin = 'round'
+  }
+  ctx.beginPath()
+  ctx.moveTo(bounds.x, bounds.y)
+  ctx.lineTo(bounds.x + bounds.width, bounds.y)
+  ctx.lineTo(bounds.x + bounds.width, bounds.y + bounds.height)
+  ctx.lineTo(bounds.x, bounds.y + bounds.height)
+  ctx.lineTo(bounds.x, bounds.y)
+  ctx.stroke()
+  setRenderContextLineDash(ctx, [])
   ctx.restore()
 }
 
 const drawStaves = () => {
   const count = staffCount.value
   if (!count) {
-    resetCanvasState()
+    resetRenderSurfaceState()
     return
   }
 
   // STEP 1: Complete reset of previous state
-  resetCanvasState()
+  resetRenderSurfaceState()
   clearRegistry()
   const dimensions = paperDimensions.value
   const pagePlans = pageRenderPlans.value
-  canvasRefs.value = canvasRefs.value.slice(0, pagePlans.length)
+  surfaceRefs.value = surfaceRefs.value.slice(0, pagePlans.length)
 
   if (pagePlans.length === 0) return
 
   const primaryDisplayMode = nameDisplayMode.value
   for (const pagePlan of pagePlans) {
-    const canvas = canvasRefs.value[pagePlan.pageIndex]
-    if (!canvas) continue
+    const surface = surfaceRefs.value[pagePlan.pageIndex]
+    if (!surface) continue
+    const isSvgMode = renderMode.value === RENDER_MODES.SVG
 
     const { config, gapSequence, systemHeight, reservedTopHeight } = pagePlan.layout
 
-    canvas.width = dimensions.width
-    canvas.height = dimensions.height
+    let overlayContext = null
+    if (surface instanceof HTMLCanvasElement) {
+      surface.width = dimensions.width
+      surface.height = dimensions.height
+      overlayContext = surface.getContext('2d')
+    } else {
+      surface.replaceChildren()
+    }
 
-    const twoDContext = canvas.getContext('2d')
-    twoDContext.fillStyle = '#ffffff'
-    twoDContext.fillRect(0, 0, dimensions.width, dimensions.height)
-    twoDContext.strokeStyle = '#e5e7eb'
-    twoDContext.lineWidth = 2
-    twoDContext.strokeRect(0, 0, dimensions.width, dimensions.height)
-
-    vexflowRenderer = new Renderer(canvas, Renderer.Backends.CANVAS)
+    vexflowRenderer = new Renderer(
+      surface,
+      isSvgMode ? Renderer.Backends.SVG : Renderer.Backends.CANVAS
+    )
     vexflowRenderer.resize(dimensions.width, dimensions.height)
     const context = vexflowRenderer.getContext()
+    if (!overlayContext) overlayContext = context
+
+    overlayContext.save()
+    setRenderContextFillStyle(overlayContext, '#ffffff')
+    fillRectOnContext(overlayContext, 0, 0, dimensions.width, dimensions.height)
+    if (!isSvgMode) {
+      setRenderContextStrokeStyle(overlayContext, '#e5e7eb')
+      setRenderContextLineWidth(overlayContext, 2)
+      strokeRectOnContext(overlayContext, 0, 0, dimensions.width, dimensions.height)
+    }
+    overlayContext.restore()
 
     if (pagePlan.marginaliaLayout?.hasVisibleContent) {
-      drawMarginaliaItems(twoDContext, pagePlan.marginaliaLayout)
+      drawMarginaliaItems(overlayContext, pagePlan.marginaliaLayout)
     }
 
     const allStaffPositions = []
@@ -3988,9 +4513,9 @@ const drawStaves = () => {
 
     for (let localSystemIndex = 0; localSystemIndex < pagePlan.systemCount; localSystemIndex += 1) {
       const systemIndex = pagePlan.startSystemIndex + localSystemIndex
-      const systemGroups = systems.value[systemIndex]?.groups || systems.value[0]?.groups || []
+      const systemGroups = getSystemGroupsForIndex(systemIndex)
       const displayMode = getSystemNameDisplayMode(systemIndex, primaryDisplayMode)
-      const nameIndent = calculateNameIndent(twoDContext, displayMode, systemIndex, systemGroups)
+      const nameIndent = calculateNameIndent(overlayContext, displayMode, systemIndex, systemGroups)
       const effectiveMarginLeft = config.marginLeft + nameIndent
       const effectiveStaffWidth = config.staffWidth - nameIndent
 
@@ -4074,6 +4599,15 @@ const drawStaves = () => {
           })
         }
 
+        if (hoveredStaffFromSidebar.value === staffDef.id) {
+          drawStaffHighlight(overlayContext, {
+            x: renderedStaffLeftX - STAFF_HIT_PADDING_LEFT,
+            y: staveTop,
+            width: effectiveStaffWidth + STAFF_HIT_PADDING_LEFT,
+            height: config.staffHeight,
+          })
+        }
+
         if (showInstrumentNames.value && staves.value[index] && isStaffNameVisibleForDisplayMode(staffDef, displayMode)) {
           const displayName = getStaffDisplayName(staffDef, displayMode)
           const hasSecondLine = staffDef.secondLine && staffDef.secondLine.trim() !== ''
@@ -4082,7 +4616,9 @@ const drawStaves = () => {
             const staffCenterY = y + config.spaceAbovePx + (config.staffHeight / 2)
             const staffStartX = typeof stave.getX === 'function' ? stave.getX() : (systemLayouts[localSystemIndex]?.renderedStaffLeftX ?? effectiveMarginLeft)
             const labelAnchorX = getStaffLabelAnchorX(staffStartX, index, systemGroups)
-            const textX = labelAnchorX - getRenderedNameGapPx()
+            const staffNameOffsetX = Number.isFinite(Number(staffDef.nameOffsetX)) ? Number(staffDef.nameOffsetX) : 0
+            const staffNameOffsetY = Number.isFinite(Number(staffDef.nameOffsetY)) ? Number(staffDef.nameOffsetY) : 0
+            const textX = labelAnchorX - getRenderedNameGapPx() + staffNameOffsetX
             const mainFontString = buildCanvasFontString({
               fontFamily: nameFontFamily.value,
               fontSize: nameFontSize.value,
@@ -4093,7 +4629,7 @@ const drawStaves = () => {
               fontSize: secondLineFontSize.value,
               textStyles: secondLineTextStyleModel.value,
             })
-            twoDContext.fillStyle = '#000000'
+            setRenderContextFillStyle(overlayContext, '#000000')
 
             if (hasSecondLine && displayMode === 'full') {
               const mainLineHeight = nameFontSize.value * 1.2
@@ -4102,10 +4638,10 @@ const drawStaves = () => {
               const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
               const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
 
-              drawStyledText(twoDContext, {
+              drawStyledText(overlayContext, {
                 text: displayName,
                 x: textX,
-                y: topLineY,
+                y: topLineY + staffNameOffsetY,
                 font: mainFontString,
                 fontSize: nameFontSize.value,
                 textStyles: nameTextStyleModel.value,
@@ -4113,10 +4649,10 @@ const drawStaves = () => {
                 baseline: 'middle',
               })
 
-              drawStyledText(twoDContext, {
+              drawStyledText(overlayContext, {
                 text: staffDef.secondLine,
                 x: textX,
-                y: bottomLineY,
+                y: bottomLineY + staffNameOffsetY,
                 font: secondFontString,
                 fontSize: secondLineFontSize.value,
                 textStyles: secondLineTextStyleModel.value,
@@ -4128,10 +4664,10 @@ const drawStaves = () => {
 
               if (moveSecondLineToFirst.value) {
                 const combinedName = `${displayName} ${secondLineText}`
-                drawStyledText(twoDContext, {
+                drawStyledText(overlayContext, {
                   text: combinedName,
                   x: textX,
-                  y: staffCenterY,
+                  y: staffCenterY + staffNameOffsetY,
                   font: mainFontString,
                   fontSize: nameFontSize.value,
                   textStyles: nameTextStyleModel.value,
@@ -4145,10 +4681,10 @@ const drawStaves = () => {
                 const topLineY = staffCenterY - (totalHeight / 2) + (mainLineHeight / 2)
                 const bottomLineY = topLineY + (mainLineHeight / 2) + (secLineHeight / 2)
 
-                drawStyledText(twoDContext, {
+                drawStyledText(overlayContext, {
                   text: displayName,
                   x: textX,
-                  y: topLineY,
+                  y: topLineY + staffNameOffsetY,
                   font: mainFontString,
                   fontSize: nameFontSize.value,
                   textStyles: nameTextStyleModel.value,
@@ -4156,10 +4692,10 @@ const drawStaves = () => {
                   baseline: 'middle',
                 })
 
-                drawStyledText(twoDContext, {
+                drawStyledText(overlayContext, {
                   text: secondLineText,
                   x: textX,
-                  y: bottomLineY,
+                  y: bottomLineY + staffNameOffsetY,
                   font: secondFontString,
                   fontSize: secondLineFontSize.value,
                   textStyles: secondLineTextStyleModel.value,
@@ -4168,10 +4704,10 @@ const drawStaves = () => {
                 })
               }
             } else {
-              drawStyledText(twoDContext, {
+              drawStyledText(overlayContext, {
                 text: displayName,
                 x: textX,
-                y: staffCenterY,
+                y: staffCenterY + staffNameOffsetY,
                 font: mainFontString,
                 fontSize: nameFontSize.value,
                 textStyles: nameTextStyleModel.value,
@@ -4192,7 +4728,7 @@ const drawStaves = () => {
     if (showLeftBarline.value || showRightBarline.value) {
       for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
         const systemIndex = pagePlan.startSystemIndex + sysIdx
-        const systemGroups = systems.value[systemIndex]?.groups || systems.value[0]?.groups || []
+        const systemGroups = getSystemGroupsForIndex(systemIndex)
         const staffPositions = allStaffPositions[sysIdx] || []
         const systemLayout = systemLayouts[sysIdx]
 
@@ -4213,14 +4749,14 @@ const drawStaves = () => {
 
         if (showLeftBarline.value) {
           drawContinuousGroupBarlines(
-            twoDContext,
+            overlayContext,
             getContinuousLeftBarlineX(systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft),
             leftBarlineIntervals
           )
         }
         if (showRightBarline.value) {
           drawContinuousGroupBarlines(
-            twoDContext,
+            overlayContext,
             (systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft) + systemLayout.effectiveStaffWidth,
             rightBarlineIntervals
           )
@@ -4232,16 +4768,18 @@ const drawStaves = () => {
 
     if (pagePlan.pageIndex === 0 && isBracketsMode.value && hoveredElement.value?.bounds) {
       const hovered = hoveredElement.value
-      twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)'
-      twoDContext.fillRect(
+      setRenderContextFillStyle(overlayContext, 'rgba(59, 130, 246, 0.15)')
+      fillRectOnContext(
+        overlayContext,
         hovered.bounds.x,
         hovered.bounds.y,
         hovered.bounds.width,
         hovered.bounds.height
       )
-      twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.5)'
-      twoDContext.lineWidth = 2
-      twoDContext.strokeRect(
+      setRenderContextStrokeStyle(overlayContext, 'rgba(59, 130, 246, 0.5)')
+      setRenderContextLineWidth(overlayContext, 2)
+      strokeRectOnContext(
+        overlayContext,
         hovered.bounds.x,
         hovered.bounds.y,
         hovered.bounds.width,
@@ -4263,7 +4801,7 @@ const drawStaves = () => {
         const topY = Math.min(startPos.staveTop, endPos.staveTop)
         const bottomY = Math.max(startPos.staveBottom, endPos.staveBottom)
 
-        drawAlignedBracket(twoDContext, previewX, topY, bottomY, {
+        drawAlignedBracket(overlayContext, previewX, topY, bottomY, {
           color: 'rgba(59, 130, 246, 0.7)',
           lineWidth: 3,
           dashed: true
@@ -4273,7 +4811,7 @@ const drawStaves = () => {
 
     for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
       const systemIndex = pagePlan.startSystemIndex + sysIdx
-      const systemGroups = systems.value[systemIndex]?.groups || systems.value[0]?.groups || []
+      const systemGroups = getSystemGroupsForIndex(systemIndex)
       const staveInstances = allStaveInstances[sysIdx] || []
       const staffPositions = allStaffPositions[sysIdx] || []
       const systemLayout = systemLayouts[sysIdx]
@@ -4295,16 +4833,29 @@ const drawStaves = () => {
         const bracketX = getRenderedConnectorX(group, topStave, systemLayout.effectiveMarginLeft)
         const topY = topPos.staveTop
         const bottomY = bottomPos.staveBottom
+        const isHovered = hoveredBracket.value && hoveredBracket.value.id === id
+        const isSelected = isBracketSelected.value &&
+          selectedElement.value &&
+          selectedElement.value.id === id
+        const isHoveredFromSidebar = hoveredGroupFromSidebar.value === id
+        const activeConnectorColor = (isHovered || isSelected || isHoveredFromSidebar)
+          ? 'rgba(34, 197, 94, 0.95)'
+          : null
 
-        const connector = createConnectorRenderer({
-          connectorType,
-          connectorVariant: group.connectorVariant,
-          connectorOptions: group.connectorOptions,
-          topStave,
-          bottomStave,
-          xShift: -xOffset,
-        })
-        connector.setContext(context).draw()
+        if (!group.invisible) {
+          const connector = createConnectorRenderer({
+            connectorType,
+            connectorVariant: group.connectorVariant,
+            connectorOptions: {
+              ...(group.connectorOptions || {}),
+              ...(activeConnectorColor ? { color: activeConnectorColor } : {}),
+            },
+            topStave,
+            bottomStave,
+            xShift: -xOffset,
+          })
+          connector.setContext(context).draw()
+        }
 
         if (pagePlan.pageIndex === 0) {
           registerElement({
@@ -4319,32 +4870,25 @@ const drawStaves = () => {
           })
         }
 
-        const isHovered = hoveredBracket.value && hoveredBracket.value.id === id
         if (isHovered) {
-          const HIT_AREA_PADDING = 15
-          twoDContext.strokeStyle = 'rgba(80, 80, 80, 0.8)'
-          twoDContext.lineWidth = 2
-          twoDContext.setLineDash([4, 4])
-          twoDContext.beginPath()
-          twoDContext.rect(
-            bracketX - HIT_AREA_PADDING,
-            topY - 5,
-            HIT_AREA_PADDING * 2,
-            bottomY - topY + 10
-          )
-          twoDContext.stroke()
-          twoDContext.setLineDash([])
+          drawBracketHighlight(overlayContext, bracketX, topY, bottomY, {
+            color: 'rgba(34, 197, 94, 0.8)',
+            lineWidth: 1.75,
+            dash: [5, 4],
+          })
         }
 
-        const isSelected = isBracketSelected.value &&
-          selectedElement.value &&
-          selectedElement.value.id === id
-
         if (isSelected) {
-          twoDContext.fillStyle = '#3b82f6'
-          twoDContext.beginPath()
-          twoDContext.arc(bracketX, topY, HANDLE_RADIUS, 0, Math.PI * 2)
-          twoDContext.fill()
+          drawBracketHighlight(overlayContext, bracketX, topY, bottomY, {
+            color: 'rgba(34, 197, 94, 0.95)',
+            lineWidth: 2,
+            dash: [6, 4],
+          })
+
+          setRenderContextFillStyle(overlayContext, '#3b82f6')
+          overlayContext.beginPath()
+          overlayContext.arc(bracketX, topY, HANDLE_RADIUS, 0, Math.PI * 2)
+          overlayContext.fill()
 
           if (pagePlan.pageIndex === 0) {
             registerElement({
@@ -4356,9 +4900,9 @@ const drawStaves = () => {
             })
           }
 
-          twoDContext.beginPath()
-          twoDContext.arc(bracketX, bottomY, HANDLE_RADIUS, 0, Math.PI * 2)
-          twoDContext.fill()
+          overlayContext.beginPath()
+          overlayContext.arc(bracketX, bottomY, HANDLE_RADIUS, 0, Math.PI * 2)
+          overlayContext.fill()
 
           if (pagePlan.pageIndex === 0) {
             registerElement({
@@ -4370,18 +4914,12 @@ const drawStaves = () => {
             })
           }
 
-          twoDContext.strokeStyle = '#3b82f6'
-          twoDContext.lineWidth = 3
-          twoDContext.beginPath()
-          twoDContext.moveTo(bracketX, topY)
-          twoDContext.lineTo(bracketX, bottomY)
-          twoDContext.stroke()
-
           if (connectorType === 'BRACE') {
             const centerY = (topY + bottomY) / 2
             const HORIZ_HANDLE_SIZE = 14
-            twoDContext.fillStyle = '#f97316'
-            twoDContext.fillRect(
+            setRenderContextFillStyle(overlayContext, '#f97316')
+            fillRectOnContext(
+              overlayContext,
               bracketX - HORIZ_HANDLE_SIZE / 2,
               centerY - HORIZ_HANDLE_SIZE / 2,
               HORIZ_HANDLE_SIZE,
@@ -4400,21 +4938,12 @@ const drawStaves = () => {
           }
         }
 
-        const isHoveredFromSidebar = hoveredGroupFromSidebar.value === id
         if (isHoveredFromSidebar) {
-          const HIT_AREA_PADDING = 18
-          twoDContext.strokeStyle = 'rgba(34, 197, 94, 0.9)'
-          twoDContext.lineWidth = 3
-          twoDContext.setLineDash([6, 3])
-          twoDContext.beginPath()
-          twoDContext.rect(
-            bracketX - HIT_AREA_PADDING,
-            topY - 8,
-            HIT_AREA_PADDING * 2,
-            bottomY - topY + 16
-          )
-          twoDContext.stroke()
-          twoDContext.setLineDash([])
+          drawBracketHighlight(overlayContext, bracketX, topY, bottomY, {
+            color: 'rgba(34, 197, 94, 0.95)',
+            lineWidth: 2,
+            dash: [6, 4],
+          })
         }
 
         if (isGroupNameVisibleForDisplayMode(group, displayMode)) {
@@ -4422,13 +4951,15 @@ const drawStaves = () => {
           if (!groupDisplayName) return
 
           const centerY = (topY + bottomY) / 2
-          const textX = bracketX - getRenderedGroupNameGapPx()
+          const groupNameOffsetX = Number.isFinite(Number(group.nameOffsetX)) ? Number(group.nameOffsetX) : 0
+          const groupNameOffsetY = Number.isFinite(Number(group.nameOffsetY)) ? Number(group.nameOffsetY) : 0
+          const textX = bracketX - getRenderedGroupNameGapPx() + groupNameOffsetX
           const groupFontSize = Number.isFinite(Number(group.fontSize)) ? Number(group.fontSize) : 16
 
-          drawStyledText(twoDContext, {
+          drawStyledText(overlayContext, {
             text: groupDisplayName,
             x: textX,
-            y: centerY,
+            y: centerY + groupNameOffsetY,
             font: buildCanvasFontString({
               fontFamily: 'serif',
               fontSize: groupFontSize,
@@ -4467,18 +4998,18 @@ const drawStaves = () => {
             const bottomY = endPos.staveBottom
             const dragX = dragCurrent.value.x
 
-            twoDContext.strokeStyle = 'rgba(249, 115, 22, 0.7)'
-            twoDContext.lineWidth = 3
-            twoDContext.setLineDash([6, 4])
-            twoDContext.beginPath()
-            twoDContext.moveTo(dragX, topY)
-            twoDContext.lineTo(dragX, bottomY)
-            twoDContext.stroke()
+            setRenderContextStrokeStyle(overlayContext, 'rgba(249, 115, 22, 0.7)')
+            setRenderContextLineWidth(overlayContext, 3)
+            setRenderContextLineDash(overlayContext, [6, 4])
+            overlayContext.beginPath()
+            overlayContext.moveTo(dragX, topY)
+            overlayContext.lineTo(dragX, bottomY)
+            overlayContext.stroke()
 
-            twoDContext.fillStyle = 'rgba(249, 115, 22, 0.8)'
+            setRenderContextFillStyle(overlayContext, 'rgba(249, 115, 22, 0.8)')
             const centerY = (topY + bottomY) / 2
-            twoDContext.fillRect(dragX - 7, centerY - 7, 14, 14)
-            twoDContext.setLineDash([])
+            fillRectOnContext(overlayContext, dragX - 7, centerY - 7, 14, 14)
+            setRenderContextLineDash(overlayContext, [])
           }
         } else {
           const anchorIndex = handleType === 'TOP'
@@ -4508,8 +5039,9 @@ const drawStaves = () => {
 
             if (staffPositions[nearestIndex]) {
               const hoverPos = staffPositions[nearestIndex]
-              twoDContext.fillStyle = 'rgba(59, 130, 246, 0.15)'
-              twoDContext.fillRect(
+              setRenderContextFillStyle(overlayContext, 'rgba(59, 130, 246, 0.15)')
+              fillRectOnContext(
+                overlayContext,
                 selectedSystemLayout.effectiveMarginLeft,
                 hoverPos.staveTop,
                 selectedSystemLayout.effectiveStaffWidth,
@@ -4517,96 +5049,100 @@ const drawStaves = () => {
               )
             }
 
-            twoDContext.strokeStyle = 'rgba(59, 130, 246, 0.7)'
-            twoDContext.lineWidth = 3
-            twoDContext.setLineDash([6, 4])
-            twoDContext.beginPath()
-            twoDContext.moveTo(bracketX, anchorY)
-            twoDContext.lineTo(bracketX, dragY)
-            twoDContext.stroke()
+            setRenderContextStrokeStyle(overlayContext, 'rgba(59, 130, 246, 0.7)')
+            setRenderContextLineWidth(overlayContext, 3)
+            setRenderContextLineDash(overlayContext, [6, 4])
+            overlayContext.beginPath()
+            overlayContext.moveTo(bracketX, anchorY)
+            overlayContext.lineTo(bracketX, dragY)
+            overlayContext.stroke()
 
-            twoDContext.fillStyle = 'rgba(59, 130, 246, 0.8)'
-            twoDContext.beginPath()
-            twoDContext.arc(bracketX, dragY, 10, 0, Math.PI * 2)
-            twoDContext.fill()
-            twoDContext.setLineDash([])
+            setRenderContextFillStyle(overlayContext, 'rgba(59, 130, 246, 0.8)')
+            overlayContext.beginPath()
+            overlayContext.arc(bracketX, dragY, 10, 0, Math.PI * 2)
+            overlayContext.fill()
+            setRenderContextLineDash(overlayContext, [])
           }
         }
       }
     }
 
     if (showDebugOverlay.value) {
-      twoDContext.strokeStyle = 'rgba(255, 0, 0, 0.25)'
-      twoDContext.lineWidth = 2
-      twoDContext.setLineDash([10, 5])
+      setRenderContextStrokeStyle(overlayContext, 'rgba(255, 0, 0, 0.25)')
+      setRenderContextLineWidth(overlayContext, 2)
+      setRenderContextLineDash(overlayContext, [10, 5])
 
-      twoDContext.beginPath()
-      twoDContext.moveTo(0, config.marginTop)
-      twoDContext.lineTo(dimensions.width, config.marginTop)
-      twoDContext.stroke()
+      overlayContext.beginPath()
+      overlayContext.moveTo(0, config.marginTop)
+      overlayContext.lineTo(dimensions.width, config.marginTop)
+      overlayContext.stroke()
 
-      twoDContext.beginPath()
-      twoDContext.moveTo(0, dimensions.height - config.marginBottom)
-      twoDContext.lineTo(dimensions.width, dimensions.height - config.marginBottom)
-      twoDContext.stroke()
+      overlayContext.beginPath()
+      overlayContext.moveTo(0, dimensions.height - config.marginBottom)
+      overlayContext.lineTo(dimensions.width, dimensions.height - config.marginBottom)
+      overlayContext.stroke()
 
-      twoDContext.beginPath()
-      twoDContext.moveTo(config.marginLeft, 0)
-      twoDContext.lineTo(config.marginLeft, dimensions.height)
-      twoDContext.stroke()
+      overlayContext.beginPath()
+      overlayContext.moveTo(config.marginLeft, 0)
+      overlayContext.lineTo(config.marginLeft, dimensions.height)
+      overlayContext.stroke()
 
-      twoDContext.beginPath()
-      twoDContext.moveTo(dimensions.width - config.marginRight, 0)
-      twoDContext.lineTo(dimensions.width - config.marginRight, dimensions.height)
-      twoDContext.stroke()
+      overlayContext.beginPath()
+      overlayContext.moveTo(dimensions.width - config.marginRight, 0)
+      overlayContext.lineTo(dimensions.width - config.marginRight, dimensions.height)
+      overlayContext.stroke()
 
-      twoDContext.setLineDash([])
+      setRenderContextLineDash(overlayContext, [])
 
       for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
         const systemStaffPositions = allStaffPositions[sysIdx] || []
         const systemLayout = systemLayouts[sysIdx]
         for (let index = 0; index < systemStaffPositions.length; index += 1) {
           const y = systemStaffPositions[index].y
-          twoDContext.strokeStyle = 'rgba(255, 165, 0, 0.35)'
-          twoDContext.lineWidth = 2
-          twoDContext.setLineDash([4, 4])
-          twoDContext.strokeRect(
+          setRenderContextStrokeStyle(overlayContext, 'rgba(255, 165, 0, 0.35)')
+          setRenderContextLineWidth(overlayContext, 2)
+          setRenderContextLineDash(overlayContext, [4, 4])
+          strokeRectOnContext(
+            overlayContext,
             systemLayout?.effectiveMarginLeft ?? config.marginLeft,
             y,
             systemLayout?.effectiveStaffWidth ?? config.staffWidth,
             config.fullStaffHeight
           )
-          twoDContext.setLineDash([])
+          setRenderContextLineDash(overlayContext, [])
 
-          twoDContext.strokeStyle = 'rgba(0, 100, 255, 0.5)'
-          twoDContext.lineWidth = 1
-          twoDContext.strokeRect(
+          setRenderContextStrokeStyle(overlayContext, 'rgba(0, 100, 255, 0.5)')
+          setRenderContextLineWidth(overlayContext, 1)
+          strokeRectOnContext(
+            overlayContext,
             systemLayout?.effectiveMarginLeft ?? config.marginLeft,
             y + config.spaceAbovePx,
             systemLayout?.effectiveStaffWidth ?? config.staffWidth,
             config.staffHeight
           )
 
-          twoDContext.strokeStyle = 'rgba(0, 180, 0, 0.6)'
-          twoDContext.lineWidth = 1
-          twoDContext.beginPath()
-          twoDContext.moveTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) - 10, y + config.spaceAbovePx)
-          twoDContext.lineTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) + 20, y + config.spaceAbovePx)
-          twoDContext.stroke()
+          setRenderContextStrokeStyle(overlayContext, 'rgba(0, 180, 0, 0.6)')
+          setRenderContextLineWidth(overlayContext, 1)
+          overlayContext.beginPath()
+          overlayContext.moveTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) - 10, y + config.spaceAbovePx)
+          overlayContext.lineTo((systemLayout?.effectiveMarginLeft ?? config.marginLeft) + 20, y + config.spaceAbovePx)
+          overlayContext.stroke()
 
           const leftOffset = 24
-          twoDContext.fillStyle = 'rgba(255, 0, 0, 0.7)'
-          twoDContext.font = 'bold 16px sans-serif'
-          twoDContext.textAlign = 'right'
-          twoDContext.textBaseline = 'alphabetic'
+          setRenderContextFillStyle(overlayContext, 'rgba(255, 0, 0, 0.7)')
           const staffLabel = systemsPerPage.value > 1
             ? `${pagePlan.startSystemIndex + sysIdx + 1}.${index + 1}`
             : String(index + 1)
-          twoDContext.fillText(
-            staffLabel,
-            (systemLayout?.effectiveMarginLeft ?? config.marginLeft) - leftOffset,
-            y + config.spaceAbovePx
-          )
+          drawStyledText(overlayContext, {
+            text: staffLabel,
+            x: (systemLayout?.effectiveMarginLeft ?? config.marginLeft) - leftOffset,
+            y: y + config.spaceAbovePx,
+            font: 'normal bold 16px sans-serif',
+            fontSize: 16,
+            align: 'right',
+            baseline: 'alphabetic',
+            color: 'rgba(255, 0, 0, 0.7)',
+          })
         }
       }
 
@@ -4627,11 +5163,11 @@ const drawStaves = () => {
     }
 
     if (showMarginaliaFrameBorder.value && pagePlan.marginaliaLayout?.hasVisibleContent) {
-      drawFrameBorder(twoDContext, pagePlan.marginaliaLayout.frameRect)
+      drawFrameBorder(overlayContext, pagePlan.marginaliaLayout.frameRect)
     }
 
     if (showSystemFrameBorders.value) {
-      drawFrameBorder(twoDContext, {
+      drawFrameBorder(overlayContext, {
         x: config.marginLeft,
         y: config.marginTop + reservedTopHeight,
         width: Math.max(0, dimensions.width - config.marginLeft - config.marginRight),
@@ -4639,10 +5175,7 @@ const drawStaves = () => {
       })
     }
 
-    if (canvasDisplayWidth.value > 0 && canvasDisplayHeight.value > 0) {
-      canvas.style.width = canvasDisplayWidth.value + 'px'
-      canvas.style.height = canvasDisplayHeight.value + 'px'
-    }
+    syncRenderedSurfaceDisplaySize(surface, isSvgMode)
   }
 }
 
@@ -4654,14 +5187,12 @@ const renderStaffPaper = async () => {
   drawStaves()
   // console.log('  drawStaves complete')
   
-  // Check canvas state after drawStaves
-  // const canvas = canvasRef.value
-  // if (canvas) {
-  //   console.log('  Canvas after drawStaves:', {
-  //     'canvas.width': canvas.width,
-  //     'canvas.height': canvas.height,
-  //     'style.width': canvas.style.width,
-  //     'style.height': canvas.style.height
+  // Check surface state after drawStaves
+  // const surface = renderSurfaceRef.value
+  // if (surface) {
+  //   console.log('  Surface after drawStaves:', {
+  //     'style.width': surface.style.width,
+  //     'style.height': surface.style.height
   //   })
   // }
   
@@ -4673,13 +5204,11 @@ const renderStaffPaper = async () => {
   // console.log('  Waiting for second nextTick...')
   await nextTick()
   
-  // Check final canvas state
-  // if (canvas) {
-  //   console.log('  Canvas FINAL state:', {
-  //     'canvas.width': canvas.width,
-  //     'canvas.height': canvas.height,
-  //     'style.width': canvas.style.width,
-  //     'style.height': canvas.style.height
+  // Check final surface state
+  // if (surface) {
+  //   console.log('  Surface FINAL state:', {
+  //     'style.width': surface.style.width,
+  //     'style.height': surface.style.height
   //   })
   // }
   // console.log('%c[renderStaffPaper] END', 'color: green; font-weight: bold')
@@ -4711,6 +5240,7 @@ watch(
     verticalAlignment,
     interStaveSpacing,
     customStaffGaps,
+    renderMode,
     spatiumValue,
     spaceAboveStaffLn,
     spaceBelowStaffLn,
@@ -4766,6 +5296,10 @@ watch(hoveredBracket, async () => {
   if (isBracketsMode.value) {
     await renderStaffPaper()
   }
+})
+
+watch(hoveredStaffFromSidebar, async () => {
+  await renderStaffPaper()
 })
 
 // Watch bracketPreview to update preview during bracket creation
