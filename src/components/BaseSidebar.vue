@@ -1,20 +1,23 @@
 <template>
   <aside
     :class="[
-      'fixed right-0 top-0 z-40 flex h-screen flex-col overflow-hidden bg-white transition-transform duration-300 print-hidden',
+      'fixed right-0 top-0 z-40 flex h-screen max-h-screen flex-col overflow-hidden bg-white transition-transform duration-300 print-hidden',
       isOpen ? 'translate-x-0' : 'translate-x-full'
     ]"
-    style="width: 400px; box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
+    style="width: min(400px, calc(100vw - 16px)); box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
   >
-    <!-- Button Ribbon (Always Visible) -->
+    <div class="sidebar-header shrink-0 border-b border-gray-200 bg-white">
+      <slot name="header"></slot>
+    </div>
+
     <div
       v-if="showRibbon"
-      class="shrink-0 border-b border-gray-200 bg-white"
+      class="sidebar-tabs shrink-0 border-b border-gray-200 bg-white"
       :style="{ height: RIBBON_HEIGHT + 'px' }"
     >
-      <div 
+      <div
         ref="ribbonScroller"
-        class="flex items-center gap-2 px-4 overflow-x-auto scrollbar-thin"
+        class="flex items-center gap-1.5 overflow-x-auto px-3 scrollbar-thin"
         :style="{ height: RIBBON_HEIGHT + 'px' }"
         @pointerdown="handlePointerDown"
         @pointermove="handlePointerMove"
@@ -25,10 +28,11 @@
         <button
           v-for="mode in modes"
           :key="mode.id"
+          type="button"
           @click="handleModeClick(mode.id, $event)"
           v-tooltip="mode.tooltip || mode.label"
           :class="[
-            'flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap',
+            'flex-shrink-0 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
             currentMode === mode.id
               ? 'bg-gray-800 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -39,12 +43,23 @@
       </div>
     </div>
 
-    <!-- Content Area (Below Ribbon) -->
-    <div 
-      class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8"
-      :style="{ paddingTop: showRibbon ? '8px' : '0' }"
-    >
-      <slot></slot>
+    <div class="relative min-h-0 flex-1 overflow-hidden bg-white">
+      <div class="h-full overflow-y-auto overscroll-contain">
+        <slot></slot>
+      </div>
+
+      <div
+        v-if="$slots.drawer"
+        class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-3"
+      >
+        <div class="pointer-events-auto w-full max-w-full">
+          <slot name="drawer"></slot>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer shrink-0 border-t border-gray-200 bg-white">
+      <slot name="footer"></slot>
     </div>
   </aside>
 </template>
@@ -52,8 +67,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 
-// Height of the button ribbon in pixels
-const RIBBON_HEIGHT = 56
+const RIBBON_HEIGHT = 46
 
 const props = defineProps({
   isOpen: {
@@ -136,23 +150,26 @@ const handleModeClick = (modeId, event) => {
 </script>
 
 <style scoped>
-/* Custom thin scrollbar for the button ribbon */
 .scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: #d1d5db transparent;
   touch-action: pan-x;
   cursor: grab;
 }
+
 .scrollbar-thin::-webkit-scrollbar {
   height: 4px;
 }
+
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background-color: #d1d5db;
   border-radius: 2px;
 }
+
 .scrollbar-thin:active {
   cursor: grabbing;
 }

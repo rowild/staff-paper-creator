@@ -1,0 +1,221 @@
+<template>
+  <div class="flex items-center gap-1">
+    <button
+      type="button"
+      :disabled="decrementDisabled"
+      :class="buttonClasses(decrementDisabled)"
+      @mousedown="startRepeat(stepDown)"
+      @mouseup="stopRepeat"
+      @mouseleave="stopRepeat"
+    >
+      −
+    </button>
+
+    <input
+      v-if="editable"
+      :value="modelValue"
+      :min="min"
+      :max="max"
+      :step="step"
+      type="number"
+      :class="inputClasses"
+      @input="handleInput"
+    />
+
+    <div v-else :class="displayClasses">
+      {{ formattedDisplayValue }}
+    </div>
+
+    <button
+      type="button"
+      :disabled="incrementDisabled"
+      :class="buttonClasses(incrementDisabled)"
+      @mousedown="startRepeat(stepUp)"
+      @mouseup="stopRepeat"
+      @mouseleave="stopRepeat"
+    >
+      +
+    </button>
+
+    <span v-if="unit" class="text-xs text-gray-500">{{ unit }}</span>
+  </div>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount, ref } from 'vue'
+
+const props = defineProps({
+  buttonClass: {
+    type: String,
+    default: 'flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300',
+  },
+  decrement: {
+    type: Function,
+    default: null,
+  },
+  decrementDisabled: {
+    type: Boolean,
+    default: false,
+  },
+  displayClass: {
+    type: String,
+    default: 'w-14 rounded border border-gray-300 bg-white px-1 py-0.5 text-center text-xs font-medium text-gray-700',
+  },
+  editable: {
+    type: Boolean,
+    default: true,
+  },
+  increment: {
+    type: Function,
+    default: null,
+  },
+  incrementDisabled: {
+    type: Boolean,
+    default: false,
+  },
+  inputClass: {
+    type: String,
+    default: 'w-10 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500',
+  },
+  max: {
+    type: Number,
+    default: undefined,
+  },
+  min: {
+    type: Number,
+    default: undefined,
+  },
+  modelValue: {
+    type: Number,
+    required: true,
+  },
+  repeatDelay: {
+    type: Number,
+    default: 500,
+  },
+  repeatInterval: {
+    type: Number,
+    default: 100,
+  },
+  step: {
+    type: Number,
+    default: 1,
+  },
+  unit: {
+    type: String,
+    default: '',
+  },
+  valueFormatter: {
+    type: Function,
+    default: null,
+  },
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+const timeoutId = ref(null)
+const intervalId = ref(null)
+
+const inputClasses = computed(() => ['stepper-input', props.inputClass])
+const displayClasses = computed(() => props.displayClass)
+const formattedDisplayValue = computed(() => (
+  props.valueFormatter ? props.valueFormatter(props.modelValue) : props.modelValue
+))
+
+function clampValue(nextValue) {
+  let clamped = nextValue
+
+  if (typeof props.min === 'number') {
+    clamped = Math.max(props.min, clamped)
+  }
+
+  if (typeof props.max === 'number') {
+    clamped = Math.min(props.max, clamped)
+  }
+
+  return clamped
+}
+
+function emitValue(nextValue) {
+  emit('update:modelValue', clampValue(nextValue))
+}
+
+function stepDown() {
+  if (props.decrementDisabled) {
+    return
+  }
+
+  if (props.decrement) {
+    emitValue(props.decrement(props.modelValue))
+    return
+  }
+
+  emitValue(props.modelValue - props.step)
+}
+
+function stepUp() {
+  if (props.incrementDisabled) {
+    return
+  }
+
+  if (props.increment) {
+    emitValue(props.increment(props.modelValue))
+    return
+  }
+
+  emitValue(props.modelValue + props.step)
+}
+
+function startRepeat(callback) {
+  callback()
+  stopRepeat()
+
+  timeoutId.value = window.setTimeout(() => {
+    intervalId.value = window.setInterval(callback, props.repeatInterval)
+  }, props.repeatDelay)
+}
+
+function stopRepeat() {
+  if (timeoutId.value !== null) {
+    window.clearTimeout(timeoutId.value)
+    timeoutId.value = null
+  }
+
+  if (intervalId.value !== null) {
+    window.clearInterval(intervalId.value)
+    intervalId.value = null
+  }
+}
+
+function handleInput(event) {
+  const nextValue = Number(event.target.value)
+  if (Number.isNaN(nextValue)) {
+    return
+  }
+  emitValue(nextValue)
+}
+
+function buttonClasses(disabled) {
+  return [
+    props.buttonClass,
+    disabled ? 'cursor-not-allowed opacity-50' : '',
+  ]
+}
+
+onBeforeUnmount(() => {
+  stopRepeat()
+})
+</script>
+
+<style scoped>
+.stepper-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+</style>

@@ -2,6 +2,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Rock+Salt&display=swap');
 @import "tailwindcss";
 
+@layer components {
+  .sidebar-input {
+    @apply rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500;
+  }
+
+  .sidebar-input-compact {
+    @apply rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500;
+  }
+
+  .sidebar-input-centered {
+    @apply text-center;
+  }
+}
+
 html,
 body,
 #app {
@@ -248,4 +262,58 @@ button:disabled {
   height: 100%;
   border: none;
   outline: none;
+}
+
+.sidebar-action-button {
+  display: inline-flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  box-shadow: 0 10px 25px -18px rgba(15, 23, 42, 0.45);
+}
+
+.sidebar-action-button-primary {
+  border-color: #059669;
+  background: #059669;
+  color: #ffffff;
+}
+
+.sidebar-action-button-primary:hover {
+  background: #047857;
+  border-color: #047857;
+}
+
+.sidebar-action-button-secondary:hover {
+  background: #f9fafb;
+}
+
+.sidebar-footer-button {
+  display: inline-flex;
+  height: 2rem;
+  width: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.sidebar-utility-drawer {
+  max-height: min(16rem, calc(100vh - 10rem));
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 1023px) {
+  .sidebar-utility-drawer {
+    max-height: min(15rem, calc(100vh - 8rem));
+  }
 }

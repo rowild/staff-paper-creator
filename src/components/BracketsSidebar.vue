@@ -13,6 +13,7 @@
           <button
             type="button"
             class="flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 text-[11px] font-semibold text-gray-500 transition-colors hover:border-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            style="line-height: initial;"
             aria-label="Show bracket help"
             v-tooltip="'Show bracket help'"
             @click="isHelpModalOpen = true"
@@ -543,7 +544,7 @@
                   @mousedown="startHoldAdjust(() => adjustGroupSpaceAfter(group, -5))"
                   @mouseup="stopHoldAdjust"
                   @mouseleave="stopHoldAdjust"
-                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300"
                   :disabled="!hasFollowingStaff(group) || getGroupSpaceAfter(group) <= 0"
                   :class="{ 'opacity-50 cursor-not-allowed': !hasFollowingStaff(group) || getGroupSpaceAfter(group) <= 0 }"
                 >
@@ -557,7 +558,7 @@
                   @mousedown="startHoldAdjust(() => adjustGroupSpaceAfter(group, 5))"
                   @mouseup="stopHoldAdjust"
                   @mouseleave="stopHoldAdjust"
-                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs text-gray-700 transition-colors hover:bg-gray-300"
+                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300"
                   :disabled="!hasFollowingStaff(group) || getGroupSpaceAfter(group) >= 200"
                   :class="{ 'opacity-50 cursor-not-allowed': !hasFollowingStaff(group) || getGroupSpaceAfter(group) >= 200 }"
                 >

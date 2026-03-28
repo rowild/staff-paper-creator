@@ -1,5 +1,75 @@
 # VexFlow Knowledge Base
 
+## Sidebar Architecture (v0.2.0)
+
+The sidebar is no longer a single ad hoc stack of controls. It now uses a stable shell:
+
+- fixed header for document actions
+- fixed tab bar for mode switching
+- scrollable content body
+- fixed footer for utility drawers
+
+The mode content is split into dedicated components:
+
+- `src/components/SidebarConfigPanel.vue`
+- `src/components/SidebarMarginaliaPanel.vue`
+- `src/components/SidebarPresetsPanel.vue`
+
+`src/components/SidebarPanelContent.vue` is now just the mode switch. Shared state is injected through:
+
+- `src/composables/sidebarPanelContext.js`
+
+The main reason for this split is not only file size reduction. It also keeps each sidebar screen testable and allows repeated UI structures to be centralized without pushing everything back into `App.vue`.
+
+### Reusable Sidebar UI Pieces
+
+The sidebar now relies on a set of small focused building blocks:
+
+- `SidebarAccordionSection.vue`
+- `SidebarFieldRow.vue`
+- `SidebarToggleRow.vue`
+- `StepperControl.vue`
+- `DirectionalMarginControl.vue`
+- `AxisOffsetRow.vue`
+- `StaffSymbolsPanel.vue`
+- `StaffPresetPicker.vue`
+- `StaffAssignmentCard.vue`
+- `NameSymbolButtonRow.vue`
+
+Use these when changing sidebar UI before introducing new one-off inline patterns.
+
+### Shared Sidebar Inputs
+
+Repeated sidebar input styling was moved into `src/css/app.css`:
+
+- `.sidebar-input`
+- `.sidebar-input-compact`
+- `.sidebar-input-centered`
+
+Prefer those classes over repeating long Tailwind input strings when the visual treatment is meant to match the sidebar system.
+
+## Preset Serialization Safety
+
+Saving a preset uses IndexedDB and therefore requires fully serializable data. The preset snapshot must not pass live Vue-managed arrays or proxies directly into `structuredClone()`.
+
+The save bug fixed in `v0.2.0` came from storing:
+
+- `staves.value`
+- `systems.value`
+- `legacyCustomStaffGaps.value`
+
+directly in the preset snapshot.
+
+The correct pattern is:
+
+```javascript
+staves: cloneValue(staves.value),
+systems: cloneValue(systems.value),
+customStaffGaps: cloneValue(legacyCustomStaffGaps.value),
+```
+
+If preset saving breaks again with a clone/IndexedDB error, inspect the snapshot boundary first.
+
 ## Critical Findings: Staff Line Spacing (Spatium)
 
 ### The Problem

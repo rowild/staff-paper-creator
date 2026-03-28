@@ -5,6 +5,25 @@
 ### Current Workspace
 - [x] Release documentation for external template structure and connector architecture
 
+### v0.2.0
+- [x] Sidebar rebuilt as a full-height shell with fixed header, fixed tab bar, scrollable panel body, and fixed footer
+- [x] Save, print, and debug actions moved into the sidebar header
+- [x] Zoom and render-mode controls moved into mutually exclusive footer drawers
+- [x] Single fixed sidebar toggle retained on the main page across open and closed states
+- [x] Sidebar sizing and spacing tuned for cleaner desktop and mobile presentation
+- [x] Footer drawers and utility buttons visually tightened and de-rounded for a more compact UI
+- [x] Canvas / SVG selector condensed into the new sidebar utility workflow
+- [x] Reusable sidebar components added for accordions, field rows, toggle rows, steppers, directional margin controls, offset rows, staff symbol panels, staff preset pickers, and staff assignment cards
+- [x] `SidebarPanelContent` split into dedicated `Config`, `Marginalia`, and `Presets` panel components
+- [x] Shared sidebar input utility classes added to remove repeated Tailwind input styling
+- [x] Marginalia field editors converted into a single-open accordion matching the configuration accordion styling
+- [x] Staff-side preset search, staff-symbol editing, and axis-offset controls extracted into focused child components
+- [x] Page-margin editor normalized onto shared directional controls with unified button/input sizing
+- [x] Native number-input spinner controls removed from custom stepper workflows
+- [x] Debug frame borders updated to orange dashed outlines for consistency with other debug rendering
+- [x] Modal close control switched from a font glyph to an SVG icon
+- [x] Saved preset snapshot serialization fixed by cloning staff/system arrays before IndexedDB persistence
+
 ### v0.1.7
 - [x] Per-staff clef support rendered directly on VexFlow staves
 - [x] Per-staff clef selection, annotation, X/Y offset, and scale controls in the UI
