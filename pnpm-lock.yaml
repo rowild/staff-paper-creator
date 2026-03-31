@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@xstate/vue':
         specifier: ^5.0.0
-        version: 5.0.0(vue@3.5.31)(xstate@5.29.0)
+        version: 5.0.0(vue@3.5.31)(xstate@5.30.0)
       tailwindcss:
         specifier: ^4.1.14
         version: 4.2.2
@@ -24,8 +24,8 @@ importers:
         specifier: ^3.5.13
         version: 3.5.31
       xstate:
-        specifier: ^5.25.0
-        version: 5.29.0
+        specifier: ^5.30.0
+        version: 5.30.0
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.1.14
@@ -1073,8 +1073,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  xstate@5.29.0:
-    resolution: {integrity: sha512-p0hiOPhhBgXn29t18zDScaN95+y1MAu1Pz5Z2IduCuOUh+d3RqJO7fmexbuQ6rlwFNgYFeXvFsFeiuiAiH3mhg==}
+  xstate@5.30.0:
+    resolution: {integrity: sha512-mIzIuMjtYVkqXq9dUzYQoag7b/dF1CBS/yhliuPLfR0FwKPC18HiUivb/crcqY2gknhR8gJEhnppLg6ubQ0gGw==}
 
 snapshots:
 
@@ -1476,11 +1476,11 @@ snapshots:
       js-beautify: 1.15.4
       vue-component-type-helpers: 2.2.12
 
-  '@xstate/vue@5.0.0(vue@3.5.31)(xstate@5.29.0)':
+  '@xstate/vue@5.0.0(vue@3.5.31)(xstate@5.30.0)':
     dependencies:
       vue: 3.5.31
     optionalDependencies:
-      xstate: 5.29.0
+      xstate: 5.30.0
 
   abbrev@2.0.0: {}
 
@@ -1908,4 +1908,4 @@ snapshots:
 
   ws@8.20.0: {}
 
-  xstate@5.29.0: {}
+  xstate@5.30.0: {}
