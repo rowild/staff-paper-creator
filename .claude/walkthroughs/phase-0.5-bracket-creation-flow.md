@@ -10,7 +10,7 @@ Implemented complete bracket creation: click first stave, see preview while hove
 
 | File | Changes |
 |------|---------|
-| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/App.vue) | Added bracket creation, preview, VexFlow StaveConnector rendering |
+| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue) | Added bracket creation, preview, VexFlow StaveConnector rendering |
 
 ## Key Features
 

@@ -10,7 +10,7 @@ Implemented bracket selection with visual handles and deletion via keyboard.
 
 | File | Changes |
 |------|---------|
-| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/App.vue) | Bracket registration, selection handles, deletion handling |
+| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue) | Bracket registration, selection handles, deletion handling |
 
 ## Key Features
 

@@ -3,7 +3,7 @@
 Accessed: 2026-03-26
 
 Project context:
-- App under study: `paper-formats-vexflow`
+- App under study: `staff-paper-creator`
 - Installed VexFlow version in this repo: `5.0.0`
 - Main local implementation file: `src/App.vue`
 

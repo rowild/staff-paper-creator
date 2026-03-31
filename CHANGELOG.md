@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-03-31
+
+### Changed
+- Renamed project from `paper-formats-vexflow` to `staff-paper-creator` across all documentation, configuration, and internal references.
+- Updated IndexedDB database name from `paper-formats-vexflow` to `staff-paper-creator`.
+
 ## [0.1.4] - 2026-03-27
 
 ### Added
@@ -290,4 +296,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[0.0.1]: https://github.com/rowild/paper-formats-with-css/releases/tag/v0.0.1
+[0.0.1]: https://github.com/rowild/staff-paper-creator/releases/tag/v0.0.1

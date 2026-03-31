@@ -10,13 +10,13 @@ Implemented mouse, touch, and keyboard event handling for interactive bracket pl
 
 | File | Description |
 |------|-------------|
-| [useCanvasEvents.js](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/composables/useCanvasEvents.js) | Canvas event handling composable |
+| [useCanvasEvents.js](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/composables/useCanvasEvents.js) | Canvas event handling composable |
 
 ### Modified Files
 
 | File | Changes |
 |------|---------|
-| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/App.vue) | Added hover highlight drawing, hoveredElement watcher, canvas events initialization |
+| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue) | Added hover highlight drawing, hoveredElement watcher, canvas events initialization |
 
 ## Key Features
 

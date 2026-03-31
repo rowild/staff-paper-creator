@@ -1,4 +1,4 @@
-# paper-formats-vexflow
+# staff-paper-creator
 
 Printable music staff paper generator built with Vue 3, Vite, VexFlow, Tailwind CSS, and XState.
 
@@ -54,7 +54,7 @@ pnpm test
 pnpm test:watch
 ```
 
-The Vite root is [`src/index.html`](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/index.html), so the app runs from the `src` directory rather than the repository root.
+The Vite root is [`src/index.html`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/index.html), so the app runs from the `src` directory rather than the repository root.
 
 ## Project Structure
 
@@ -85,7 +85,7 @@ Vitest specs live alongside the source under `src/`.
 
 - VexFlow 5 uses camelCase option names such as `spacingBetweenLinesPx`
 - The application is JavaScript-only; there is no TypeScript setup
-- IndexedDB preset storage uses the project key `paper-formats-vexflow`
+- IndexedDB preset storage uses the project key `staff-paper-creator`
 - The main UI font is Rajdhani, with controls and tooltips using the same typeface
 - The page itself does not scroll during editing; canvas overflow is contained inside `#staff-container`
 - Oversized canvas layouts can be panned by dragging inside the staff viewport
@@ -127,9 +127,9 @@ VexFlow's native brace is not configurable through a public API. In the installe
 
 ### Where It Lives
 
-- Connector registry and renderers: [src/utils/connectors.js](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/utils/connectors.js)
-- Group defaults and template usage: [src/utils/builtInPresets.js](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/utils/builtInPresets.js)
-- Group normalization and canvas dispatch: [src/App.vue](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/App.vue)
+- Connector registry and renderers: [src/utils/connectors.js](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/utils/connectors.js)
+- Group defaults and template usage: [src/utils/builtInPresets.js](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/utils/builtInPresets.js)
+- Group normalization and canvas dispatch: [src/App.vue](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue)
 
 ### How It Works
 
@@ -464,6 +464,6 @@ The only requirement is that your `connectors.js` file exports the same registry
 
 ## Related Docs
 
-- [`CLAUDE.md`](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/CLAUDE.md)
-- [`FEATURES.md`](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/FEATURES.md)
-- [`Knowledgebase.md`](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/Knowledgebase.md)
+- [`CLAUDE.md`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/CLAUDE.md)
+- [`FEATURES.md`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/FEATURES.md)
+- [`Knowledgebase.md`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/Knowledgebase.md)

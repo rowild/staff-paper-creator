@@ -66,7 +66,7 @@ Repo rules:
 
 ## Styling Rules
 
-- Always inspect both template classes and [`src/css/app.css`](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/css/app.css) before changing visuals
+- Always inspect both template classes and [`src/css/app.css`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/css/app.css) before changing visuals
 - Prefer Tailwind utility classes when practical
 - Remove redundant hard-coded CSS when a Tailwind equivalent is clearer
 
@@ -89,6 +89,6 @@ Current verified baseline:
 
 ## Project Context
 
-- IndexedDB preset storage uses the key `paper-formats-vexflow`
+- IndexedDB preset storage uses the key `staff-paper-creator`
 - Multi-system rendering and bracket-group editing are already present in the codebase
 - Session-specific branch notes and task status should live in `.claude/` plans, not in this file

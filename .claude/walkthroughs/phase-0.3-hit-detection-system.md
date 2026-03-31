@@ -10,14 +10,14 @@ Implemented the hit detection infrastructure for interactive bracket placement i
 
 | File | Description |
 |------|-------------|
-| [useHitDetection.js](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/composables/useHitDetection.js) | Element registry and hit detection composable |
-| [useHitDetection.spec.js](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/composables/useHitDetection.spec.js) | 10 unit tests for hit detection |
+| [useHitDetection.js](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/composables/useHitDetection.js) | Element registry and hit detection composable |
+| [useHitDetection.spec.js](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/composables/useHitDetection.spec.js) | 10 unit tests for hit detection |
 
 ### Modified Files
 
 | File | Changes |
 |------|---------|
-| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/App.vue) | Import hit detection, clear registry in drawStaves(), register staves |
+| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue) | Import hit detection, clear registry in drawStaves(), register staves |
 
 ## Key Implementation Details
 
@@ -40,4 +40,4 @@ Tests       54 passed
 
 App loads without errors. Mode switching between Configuration and Brackets works correctly.
 
-![Browser verification recording](/Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/.claude/walkthroughs/phase-0.3-hit-detection-verification.webp)
+![Browser verification recording](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/.claude/walkthroughs/phase-0.3-hit-detection-verification.webp)

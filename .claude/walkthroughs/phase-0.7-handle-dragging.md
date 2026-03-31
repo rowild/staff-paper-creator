@@ -8,9 +8,9 @@ Implemented handle dragging to resize brackets with stave snapping.
 
 | File | Changes |
 |------|---------|
-| [useAppMode.js](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/composables/useAppMode.js) | Added `dragCurrent`, `activeHandle` exports |
-| [useCanvasEvents.js](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/composables/useCanvasEvents.js) | Added `onDragEnd` callback, stores active handle during drag |
-| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_PAPER-FORMAT/paper-formats-vexflow/src/App.vue) | Added `handleDragEnd` callback with stave snap calculation |
+| [useAppMode.js](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/composables/useAppMode.js) | Added `dragCurrent`, `activeHandle` exports |
+| [useCanvasEvents.js](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/composables/useCanvasEvents.js) | Added `onDragEnd` callback, stores active handle during drag |
+| [App.vue](file:///Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue) | Added `handleDragEnd` callback with stave snap calculation |
 
 ## Key Challenge
 

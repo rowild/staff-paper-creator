@@ -1,4 +1,4 @@
-const DB_NAME = 'paper-formats-vexflow'
+const DB_NAME = 'staff-paper-creator'
 const DB_VERSION = 1
 const STORE_NAME = 'staff-paper-presets'
 
