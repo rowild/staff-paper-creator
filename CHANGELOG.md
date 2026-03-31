@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-03-31
+
+### Added
+- Quick-format bar between the sidebar header and tab ribbon with one-click buttons for A3, A4, A5, B3, B4, B5, Letter, Legal, and Tabloid paper sizes.
+- B3, B4, and B5 paper sizes added to `PAPER_SIZES` in `paperUtils.js`.
+- Orientation toggle icon button in the sidebar header (leftmost position) — switches between portrait and landscape with a tooltip indicating the current state.
+- `QuickFormatBar` component that injects `selectedPaperSize` from the sidebar panel context.
+- `#format-bar` named slot in `BaseSidebar` for injecting the quick-format bar between header and tabs.
+- Presets panel accessible via a tab-styled "Presets" button in the sidebar footer (left side, separated from zoom/render controls by `justify-between`).
+- `strokeDashedRect` helper that draws a rectangle as four explicit path segments so that `stroke-dasharray` is respected in VexFlow's SVG context.
+
+### Changed
+- Removed "Presets" from the tab ribbon; it now lives as a toggle button in the footer.
+- Debug overlay and frame border rects now use `strokeDashedRect` instead of `strokeRectOnContext`, fixing a bug where dashes were silently ignored in SVG render mode.
+- Debug overlay staff-height rect colour changed from solid blue to dashed orange, consistent with the page margin and system border style.
+
+### Fixed
+- Dashed orange style not appearing on debug overlay and frame border rects in SVG mode — `strokeRect` on VexFlow's SVG context creates a `<rect>` element that bypasses `stroke-dasharray`; replaced with explicit path drawing.
+
 ## [0.2.2] - 2026-03-31
 
 ### Changed

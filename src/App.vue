@@ -7,9 +7,33 @@
       :modes="sidebarModes"
       @mode-change="handleSidebarModeChange"
     >
+      <template #format-bar>
+        <QuickFormatBar />
+      </template>
+
       <template #header>
         <div class="flex items-center justify-start gap-2 px-3 py-2">
-          <button 
+          <button
+            type="button"
+            @click="selectedOrientation = selectedOrientation === 'portrait' ? 'landscape' : 'portrait'"
+            v-tooltip="selectedOrientation === 'portrait' ? 'Switch to landscape' : 'Switch to portrait'"
+            :aria-label="selectedOrientation === 'portrait' ? 'Switch to landscape' : 'Switch to portrait'"
+            class="sidebar-action-button sidebar-action-button-secondary"
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect v-if="selectedOrientation === 'portrait'" x="3" y="1" width="10" height="14" rx="1" />
+              <rect v-else x="1" y="3" width="14" height="10" rx="1" />
+            </svg>
+          </button>
+          <button
             type="button"
             @click="showDebugOverlay = !showDebugOverlay"
             v-tooltip="showDebugOverlay ? 'Hide debug overlay' : 'Show debug overlay'" :class="[
@@ -105,7 +129,23 @@
       </template>
 
       <template #footer>
-        <div class="flex items-center justify-end gap-2 px-3 py-2">
+        <div class="flex items-center justify-between gap-2 px-3 py-2">
+          <button
+            type="button"
+            @click="sidebarMode = sidebarMode === 'presets' ? 'config' : 'presets'"
+            v-tooltip="sidebarMode === 'presets' ? 'Close presets' : 'Browse built-in and saved presets'"
+            :aria-label="sidebarMode === 'presets' ? 'Close presets' : 'Open presets'"
+            :class="[
+              'shrink-0 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+              sidebarMode === 'presets'
+                ? 'bg-gray-800 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            ]"
+          >
+            Presets
+          </button>
+
+          <div class="flex items-center gap-2">
           <button type="button" @click="toggleSidebarUtilityDrawer('zoom')" v-tooltip="'Zoom controls'" :class="[
             'sidebar-footer-button',
             activeSidebarUtilityDrawer === 'zoom' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -123,6 +163,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 15l3 3-3 3" />
             </svg>
           </button>
+          </div>
         </div>
       </template>
     </BaseSidebar>
@@ -241,6 +282,7 @@ import {
 import { alignSystemStaveModifiers, applyStaffModifiersToStave } from './utils/staveModifiers.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
 import BaseSidebar from './components/BaseSidebar.vue'
+import QuickFormatBar from './components/QuickFormatBar.vue'
 import SavePresetDialog from './components/SavePresetDialog.vue'
 import SidebarPanelContent from './components/SidebarPanelContent.vue'
 import { sidebarPanelContextKey } from './composables/sidebarPanelContext.js'
@@ -1258,7 +1300,6 @@ watch(snapshot, (newSnapshot) => {
 const sidebarModes = Object.freeze([
   { id: 'config', label: 'Configuration', tooltip: 'Open page and staff layout controls' },
   { id: 'marginalia', label: 'Marginalia', tooltip: 'Edit title, subtitle, and credits' },
-  { id: 'presets', label: 'Presets', tooltip: 'Browse built-in and saved presets' },
 ])
 const sidebarMode = ref('config')
 const handleSidebarModeChange = (modeId) => {
@@ -2996,6 +3037,16 @@ const drawMarginaliaItems = (ctx, marginaliaLayout) => {
   }
 }
 
+const strokeDashedRect = (ctx, x, y, width, height) => {
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + width, y)
+  ctx.lineTo(x + width, y + height)
+  ctx.lineTo(x, y + height)
+  ctx.lineTo(x, y)
+  ctx.stroke()
+}
+
 const drawFrameBorder = (ctx, rect) => {
   if (!rect || rect.width <= 0 || rect.height <= 0) return
 
@@ -3003,7 +3054,7 @@ const drawFrameBorder = (ctx, rect) => {
   setRenderContextStrokeStyle(ctx, 'rgba(249, 115, 22, 0.9)')
   setRenderContextLineWidth(ctx, 1.5)
   setRenderContextLineDash(ctx, [6, 4])
-  strokeRectOnContext(ctx, rect.x, rect.y, rect.width, rect.height)
+  strokeDashedRect(ctx, rect.x, rect.y, rect.width, rect.height)
   setRenderContextLineDash(ctx, [])
   ctx.restore()
 }
@@ -3737,10 +3788,10 @@ const drawStaves = () => {
           const position = systemStaffPositions[index]
           const y = position.y
           const metrics = position.metrics ?? pagePlan.layout.staffMetrics?.[index]
-          setRenderContextStrokeStyle(overlayContext, 'rgba(255, 165, 0, 0.35)')
+          setRenderContextStrokeStyle(overlayContext, 'rgba(249, 115, 22, 0.35)')
           setRenderContextLineWidth(overlayContext, 2)
           setRenderContextLineDash(overlayContext, [4, 4])
-          strokeRectOnContext(
+          strokeDashedRect(
             overlayContext,
             systemLayout?.effectiveMarginLeft ?? config.marginLeft,
             y,
@@ -3749,15 +3800,17 @@ const drawStaves = () => {
           )
           setRenderContextLineDash(overlayContext, [])
 
-          setRenderContextStrokeStyle(overlayContext, 'rgba(0, 100, 255, 0.5)')
-          setRenderContextLineWidth(overlayContext, 1)
-          strokeRectOnContext(
+          setRenderContextStrokeStyle(overlayContext, 'rgba(249, 115, 22, 0.7)')
+          setRenderContextLineWidth(overlayContext, 1.5)
+          setRenderContextLineDash(overlayContext, [6, 4])
+          strokeDashedRect(
             overlayContext,
             systemLayout?.effectiveMarginLeft ?? config.marginLeft,
             y + (metrics?.spaceAbovePx ?? 0),
             systemLayout?.effectiveStaffWidth ?? config.staffWidth,
             metrics?.staffHeight ?? 0
           )
+          setRenderContextLineDash(overlayContext, [])
 
           setRenderContextStrokeStyle(overlayContext, 'rgba(0, 180, 0, 0.6)')
           setRenderContextLineWidth(overlayContext, 1)

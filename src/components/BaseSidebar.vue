@@ -10,6 +10,10 @@
       <slot name="header"></slot>
     </div>
 
+    <div v-if="$slots['format-bar']" class="shrink-0 border-b border-gray-200 bg-white">
+      <slot name="format-bar"></slot>
+    </div>
+
     <div
       v-if="showRibbon"
       class="sidebar-tabs shrink-0 border-b border-gray-200 bg-white"
