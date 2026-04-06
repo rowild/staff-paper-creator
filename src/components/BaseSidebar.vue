@@ -36,7 +36,7 @@
           @click="handleModeClick(mode.id, $event)"
           v-tooltip="mode.tooltip || mode.label"
           :class="[
-            'flex-shrink-0 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+            'shrink-0 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
             currentMode === mode.id
               ? 'bg-gray-800 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
