@@ -5,6 +5,16 @@
 ### Current Workspace
 - [x] Release documentation for external template structure and connector architecture
 
+### v0.2.4
+- [x] Preset install/uninstall system: built-in templates can be removed from the sidebar and reinstalled via a modal
+- [x] IndexedDB `preset-installations` store for tracking installed presets (database version 2)
+- [x] Auto-install all built-in presets on first load when no installations exist
+- [x] `ConfirmModal` component based on `BaseModal` for uninstall confirmation
+- [x] `InstallPresetModal` component with per-item "Install" and "Install All" buttons
+- [x] Trash icon on built-in preset cards (gray, red on hover) for uninstalling presets
+- [x] "Install presets" button in presets header (hidden when all presets installed)
+- [x] Default startup configuration: 12 staves, spread-evenly layout
+
 ### v0.2.0
 - [x] Sidebar rebuilt as a full-height shell with fixed header, fixed tab bar, scrollable panel body, and fixed footer
 - [x] Save, print, and debug actions moved into the sidebar header
@@ -220,4 +230,4 @@
 - External templates should prefer `staves[].gapAfter` and `groups[].spaceAfter` over raw `layout.customStaffGaps`
 
 ---
-Last Updated: 2026-03-28
+Last Updated: 2026-04-06

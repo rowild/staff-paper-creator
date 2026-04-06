@@ -3,7 +3,9 @@
     "allow": [
       "Bash(pnpm *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(rm *)",
+      "Bash(rmdir *)"
     ]
   },
   "$version": 3

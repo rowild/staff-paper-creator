@@ -12,6 +12,7 @@ This app renders configurable blank staff paper for print. The current codebase 
 - Multiple systems per page with configurable system spacing
 - Instrument names and preset storage
 - Bracket and brace grouping workflows
+- Built-in preset install/uninstall system (hide templates, reinstall from modal)
 - Browser print output
 - Icon-first action controls with JS tooltips
 - Viewport-constrained canvas area with internal drag-to-pan for oversized pages

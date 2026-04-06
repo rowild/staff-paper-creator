@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-04-06
+
+### Added
+- Preset install/uninstall system: built-in templates can be hidden from the sidebar and reinstalled via a modal.
+- `ConfirmModal` component based on `BaseModal` for uninstall confirmation dialogs.
+- `InstallPresetModal` component listing uninstalled presets with per-item "Install" and "Install All" buttons.
+- Trash icon button on each built-in preset card (gray, turns red on hover) to uninstall presets.
+- "Install presets" button in the presets panel header (hidden when all presets are installed).
+- IndexedDB `preset-installations` store to track which built-in presets are installed (database version bumped to 2).
+- Auto-install all built-in presets on first load when no installations are recorded.
+
+### Changed
+- Default startup configuration changed from 4 staves to **12 staves** with spread-evenly layout enabled.
+- Added `12` to the staff count preset options.
+- Built-in preset folders now only show presets that are currently installed.
+- Uninstalling an active preset clears the active preset selection while keeping the rendered staff data.
+- `CHANGELOG.md` now documents the preset handling and install/uninstall workflow.
+
+### Changed (technical)
+- Database version bumped from `1` to `2` with automatic migration for existing installations.
+- New utility functions in `presetStorage.js`: `getInstalledPresetIds`, `installPreset`, `uninstallPreset`, `installAllPresets`.
+- Preset install/uninstall state provided through sidebar panel context.
+
 ## [0.2.3] - 2026-03-31
 
 ### Added
