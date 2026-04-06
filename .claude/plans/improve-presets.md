@@ -44,7 +44,7 @@
 - [x] 1.4 Add `installPreset(presetId)` — adds entry to `preset-installations` store
 - [x] 1.5 Export all four functions
 - [x] 1.6 **Test**: Open browser console, call functions manually, verify IndexedDB state
-- [ ] ✅ **Commit**: `feat(presets): add install/uninstall tracking in IndexedDB`
+- [x] ✅ **Commit**: `feat(presets): add install/uninstall tracking in IndexedDB`
 
 ### Checkpoint 2 — Default install all built-in presets on first run
 
@@ -54,7 +54,7 @@
 - [x] 2.2 If empty, install all `BUILT_IN_PRESETS` IDs in a single transaction
 - [x] 2.3 Store installed IDs in a reactive `ref` — `installedPresetIds`
 - [x] 2.4 **Test**: Clear IndexedDB, reload app, verify all presets appear as before
-- [ ] ✅ **Commit**: `feat(presets): auto-install all built-in presets on first load`
+- [x] ✅ **Commit**: `feat(presets): auto-install all built-in presets on first load`
 
 ### Checkpoint 3 — Change default staff count to 12
 
@@ -63,7 +63,7 @@
 - [x] 3.1 Add `12` to `staffPresetOptions` array in `App.vue` (keep sorted: `[4, 7, 10, 12, 13, 16, 19, 22, 24]`)
 - [x] 3.2 Change `selectedStaffOption` initial value from `String(staffPresetOptions[0])` to `'12'`
 - [x] 3.3 **Test**: Clear localStorage/IndexedDB, reload, verify 12 staves appear
-- [ ] ✅ **Commit**: `feat(presets): change default staff count to 12`
+- [x] ✅ **Commit**: `feat(presets): change default staff count to 12`
 
 ### Checkpoint 4 — Filter preset folders by installed status
 
@@ -73,7 +73,7 @@
 - [x] 4.2 Only filter built-in folders (`isSaved: false`); user-saved presets are unaffected
 - [x] 4.3 Update folder item count display to reflect filtered count
 - [x] 4.4 **Test**: Manually uninstall a preset via console, reload, verify it disappears from its folder
-- [ ] ✅ **Commit**: `feat(presets): filter built-in folders by installed status`
+- [x] ✅ **Commit**: `feat(presets): filter built-in folders by installed status`
 
 ### Checkpoint 5 — Delete (uninstall) button on preset cards
 
@@ -87,7 +87,7 @@
   - Closes the folder if it becomes empty
 - [x] 5.4 Add a `confirm()` dialog before uninstall (simple browser confirm)
 - [x] 5.5 **Test**: Click delete on a preset, confirm it disappears, reload to verify persistence
-- [ ] ✅ **Commit**: `feat(presets): add uninstall button to built-in preset cards`
+- [x] ✅ **Commit**: `feat(presets): add uninstall button to built-in preset cards`
 
 ### Checkpoint 6 — Install Preset Modal component
 
@@ -112,7 +112,7 @@
   - Install All button uses same primary button style
   - Cancel button uses same secondary button style (`rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700`)
 - [x] 6.6 **Test**: Open modal manually, verify it shows correct items
-- [ ] ✅ **Commit**: `feat(presets): create InstallPresetModal component`
+- [x] ✅ **Commit**: `feat(presets): create InstallPresetModal component`
 
 ### Checkpoint 7 — Wire up Install Modal in App.vue
 
@@ -124,7 +124,7 @@
 - [x] 7.4 Wire `@install` → call `installPreset()` → update `installedPresetIds` → close modal if all installed
 - [x] 7.5 Wire `@installAll` → install all uninstalled IDs in batch → update `installedPresetIds` → close modal
 - [x] 7.6 **Test**: Open modal, install one preset, verify it appears in sidebar folder. Uninstall all, then "Install All", verify all reappear.
-- [ ] ✅ **Commit**: `feat(presets): wire InstallPresetModal in App.vue`
+- [x] ✅ **Commit**: `feat(presets): wire InstallPresetModal in App.vue`
 
 ### Checkpoint 8 — Cleanup & edge cases
 
@@ -135,14 +135,14 @@
 - [x] 8.3 If user uninstalls a preset that is currently active (`activePresetId`), clear the active preset or leave data as-is (data stays, only removes from list)
 - [x] 8.4 Add tooltip to uninstall button: "Remove from sidebar (can reinstall anytime)"
 - [x] 8.5 **Test**: Full flow — uninstall all → install all → uninstall one → reload → verify state persists
-- [ ] ✅ **Commit**: `feat(presets): handle edge cases and polish UX`
+- [x] ✅ **Commit**: `feat(presets): handle edge cases and polish UX`
 
 ### Checkpoint 9 — Run full test suite & build
 
 - [x] 9.1 Run `pnpm test` — ensure all existing tests pass
 - [x] 9.2 Run `pnpm build` — ensure production build succeeds
 - [x] 9.3 Fix any failures
-- [ ] ✅ **Commit**: `chore: pass tests and build` (if changes needed)
+- [x] ✅ **Commit**: `chore: pass tests and build` (if changes needed)
 
 ---
 
