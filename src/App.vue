@@ -263,7 +263,7 @@ import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
 import { createConnectorRenderer, normalizeConnectorOptions, normalizeConnectorVariant } from './utils/connectors.js'
 import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
 import { NAME_SYMBOL_OPTIONS, insertTextAtInputSelection } from './utils/nameSymbols.js'
-import { listStaffPaperPresets, saveStaffPaperPreset } from './utils/presetStorage.js'
+import { listStaffPaperPresets, saveStaffPaperPreset, getInstalledPresetIds, installAllPresets, installPreset, uninstallPreset } from './utils/presetStorage.js'
 import {
   buildBaseGapOverrides,
   buildGroupGapExtras,
@@ -737,7 +737,7 @@ const renderModeOptions = Object.freeze([
   { value: RENDER_MODES.SVG, label: 'SVG' },
 ])
 
-const staffPresetOptions = Object.freeze([4, 7, 10, 13, 16, 19, 22, 24])
+const staffPresetOptions = Object.freeze([4, 7, 10, 12, 13, 16, 19, 22, 24])
 const SIDEBAR_WIDTH = 400
 const SIDEBAR_OVERLAY_BREAKPOINT = 1024
 
@@ -748,7 +748,7 @@ const activeSidebarUtilityDrawer = ref(null)
 
 const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
-const selectedStaffOption = ref(String(staffPresetOptions[0]))
+const selectedStaffOption = ref('12')
 const customStaffCountInput = ref('')
 const RIGHT_BARLINE_SPAN_MODES = Object.freeze({
   GROUPS_ONLY: 'groups-only',
@@ -757,8 +757,8 @@ const RIGHT_BARLINE_SPAN_MODES = Object.freeze({
 const showLeftBarline = ref(false)
 const showRightBarline = ref(false)
 const rightBarlineSpanMode = ref(RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY)
-const verticalAlignment = ref('top') // 'spread' or 'top'
-const interStaveSpacing = ref(0) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
+const verticalAlignment = ref('spread') // 'spread' or 'top'
+const interStaveSpacing = ref(-1) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
 const legacyCustomStaffGaps = ref([])
 const showDebugOverlay = ref(false) // Debug visualization toggle
 const renderMode = ref(RENDER_MODES.SVG)
@@ -1326,6 +1326,7 @@ const builtInPresets = BUILT_IN_PRESETS
 const savedPresets = ref([])
 const presetsLoading = ref(false)
 const presetsError = ref('')
+const installedPresetIds = ref(new Set())
 const activePresetId = ref(null)
 const openPresetFolderId = ref(null)
 const activePresetSearchStaffId = ref(null)
@@ -1388,7 +1389,10 @@ const presetFolders = computed(() =>
     ...folder,
     items: folder.isSaved
       ? savedPresets.value
-      : (folder.presetIds || []).map((id) => builtInPresetMap.get(id)).filter(Boolean),
+      : (folder.presetIds || [])
+          .map((id) => builtInPresetMap.get(id))
+          .filter(Boolean)
+          .filter((preset) => installedPresetIds.value.has(preset.id)),
     isLoading: folder.isSaved ? presetsLoading.value : false,
     metaLabel: folder.isSaved
       ? (preset) => `Saved ${formatPresetTimestamp(preset.updatedAt)}`
@@ -1398,6 +1402,39 @@ const presetFolders = computed(() =>
 
 const togglePresetFolder = (folderId) => {
   openPresetFolderId.value = openPresetFolderId.value === folderId ? null : folderId
+}
+
+const handleUninstallPreset = async (presetId) => {
+  if (!confirm('Remove this preset from the sidebar? You can reinstall it anytime.')) return
+  try {
+    await uninstallPreset(presetId)
+    installedPresetIds.value = new Set(
+      [...installedPresetIds.value].filter((id) => id !== presetId)
+    )
+    if (activePresetId.value === presetId) {
+      activePresetId.value = null
+    }
+  } catch (err) {
+    console.error('Failed to uninstall preset:', err)
+  }
+}
+
+const handleInstallPreset = async (presetId) => {
+  try {
+    await installPreset(presetId)
+    installedPresetIds.value = new Set([...installedPresetIds.value, presetId])
+  } catch (err) {
+    console.error('Failed to install preset:', err)
+  }
+}
+
+const handleInstallAllPresets = async (presetIds) => {
+  try {
+    await installAllPresets(presetIds)
+    installedPresetIds.value = new Set([...installedPresetIds.value, ...presetIds])
+  } catch (err) {
+    console.error('Failed to install presets:', err)
+  }
 }
 
 // Font family options
@@ -2546,7 +2583,21 @@ const loadSavedPresets = async () => {
   presetsError.value = ''
 
   try {
-    savedPresets.value = await listStaffPaperPresets()
+    const [saved, installed] = await Promise.all([
+      listStaffPaperPresets(),
+      getInstalledPresetIds(),
+    ])
+
+    savedPresets.value = saved
+
+    // Auto-install all built-in presets on first load (no installations recorded)
+    if (installed.size === 0) {
+      const allIds = builtInPresets.map((p) => p.id)
+      await installAllPresets(allIds)
+      installedPresetIds.value = new Set(allIds)
+    } else {
+      installedPresetIds.value = installed
+    }
   } catch (error) {
     presetsError.value = error instanceof Error ? error.message : 'Failed to load presets.'
   } finally {
@@ -4191,6 +4242,10 @@ provide(sidebarPanelContextKey, {
   togglePresetFolder,
   toggleMarginaliaField,
   toggleStaffCardCollapse,
+  handleUninstallPreset,
+  handleInstallPreset,
+  handleInstallAllPresets,
+  installedPresetIds,
   updateAbbreviationFromFullName,
   useSecondLineInAbbr,
   verticalAlignment,
