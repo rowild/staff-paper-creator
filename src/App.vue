@@ -249,6 +249,15 @@
 
     <SavePresetDialog :is-open="isSavePresetDialogOpen" :is-saving="isSavingPreset" :default-name="defaultPresetName"
       :error-message="savePresetError" @close="closeSavePresetDialog" @save="saveCurrentPreset" />
+    <InstallPresetModal
+      :is-open="showInstallPresetModal"
+      :installed-ids="installedPresetIds"
+      :built-in-presets="builtInPresets"
+      :folder-definitions="PRESET_FOLDER_DEFINITIONS"
+      @close="showInstallPresetModal = false"
+      @install="handleInstallSingle"
+      @install-all="handleInstallAllFromModal"
+    />
   </div>
 </template>
 
@@ -284,6 +293,7 @@ import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolve
 import BaseSidebar from './components/BaseSidebar.vue'
 import QuickFormatBar from './components/QuickFormatBar.vue'
 import SavePresetDialog from './components/SavePresetDialog.vue'
+import InstallPresetModal from './components/InstallPresetModal.vue'
 import SidebarPanelContent from './components/SidebarPanelContent.vue'
 import { sidebarPanelContextKey } from './composables/sidebarPanelContext.js'
 import packageJson from '../package.json'
@@ -1328,6 +1338,7 @@ const presetsLoading = ref(false)
 const presetsError = ref('')
 const installedPresetIds = ref(new Set())
 const activePresetId = ref(null)
+const showInstallPresetModal = ref(false)
 const openPresetFolderId = ref(null)
 const activePresetSearchStaffId = ref(null)
 let presetSearchCloseTimeoutId = null
@@ -1405,7 +1416,6 @@ const togglePresetFolder = (folderId) => {
 }
 
 const handleUninstallPreset = async (presetId) => {
-  if (!confirm('Remove this preset from the sidebar? You can reinstall it anytime.')) return
   try {
     await uninstallPreset(presetId)
     installedPresetIds.value = new Set(
@@ -1435,6 +1445,15 @@ const handleInstallAllPresets = async (presetIds) => {
   } catch (err) {
     console.error('Failed to install presets:', err)
   }
+}
+
+const handleInstallSingle = async (presetId) => {
+  await handleInstallPreset(presetId)
+}
+
+const handleInstallAllFromModal = async (presetIds) => {
+  await handleInstallAllPresets(presetIds)
+  showInstallPresetModal.value = false
 }
 
 // Font family options
@@ -4161,6 +4180,7 @@ provide(sidebarPanelContextKey, {
   assignInstrumentsAccordionOpen,
   autoIndentForNames,
   bracketsAccordionOpen,
+  builtInPresets,
   closePresetSearchSoon,
   currentBracketType,
   customStaffCountInput,
@@ -4176,13 +4196,17 @@ provide(sidebarPanelContextKey, {
   handleFullNameInput,
   handleHoverGroupFromSidebar,
   handleHoverStaffFromSidebar,
+  handleInstallAllPresets,
+  handleInstallPreset,
   handlePresetChange,
+  handleUninstallPreset,
   handleUpdateGroup,
   handleUpdateGroupSpaceAfter,
   hasFollowingStaff,
   hasValidStaffCount,
   hoveredStaffFromSidebar,
   insertStaffNameSymbol,
+  installedPresetIds,
   instrumentNamesAccordionOpen,
   instrumentPresetQueries,
   interStaveSpacing,
@@ -4221,6 +4245,7 @@ provide(sidebarPanelContextKey, {
   setInstrumentPresetQuery,
   setSpreadSpacingEnabled,
   setStaffTextInputRef,
+  showInstallPresetModal,
   showInstrumentNames,
   showLeftBarline,
   showMarginalia,
@@ -4242,10 +4267,6 @@ provide(sidebarPanelContextKey, {
   togglePresetFolder,
   toggleMarginaliaField,
   toggleStaffCardCollapse,
-  handleUninstallPreset,
-  handleInstallPreset,
-  handleInstallAllPresets,
-  installedPresetIds,
   updateAbbreviationFromFullName,
   useSecondLineInAbbr,
   verticalAlignment,
