@@ -1,6 +1,7 @@
 const DB_NAME = 'staff-paper-creator'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const STORE_NAME = 'staff-paper-presets'
+const INSTALL_STORE_NAME = 'preset-installations'
 
 function openDatabase() {
   if (typeof indexedDB === 'undefined') {
@@ -13,13 +14,22 @@ function openDatabase() {
     request.onerror = () => reject(request.error || new Error('Failed to open preset database.'))
     request.onsuccess = () => resolve(request.result)
 
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const db = request.result
+      const oldVersion = event.oldVersion
 
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
-        store.createIndex('name', 'name', { unique: false })
-        store.createIndex('updatedAt', 'updatedAt', { unique: false })
+      if (oldVersion < 1) {
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
+          store.createIndex('name', 'name', { unique: false })
+          store.createIndex('updatedAt', 'updatedAt', { unique: false })
+        }
+      }
+
+      if (oldVersion < 2) {
+        if (!db.objectStoreNames.contains(INSTALL_STORE_NAME)) {
+          db.createObjectStore(INSTALL_STORE_NAME, { keyPath: 'id' })
+        }
       }
     }
   })
@@ -73,6 +83,79 @@ export async function listStaffPaperPresets() {
       )
       resolve(results)
     }
+  }).finally(() => {
+    db.close()
+  })
+}
+
+// --- Built-in preset installation tracking ---
+
+export async function getInstalledPresetIds() {
+  const db = await openDatabase()
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(INSTALL_STORE_NAME, 'readonly')
+    const store = transaction.objectStore(INSTALL_STORE_NAME)
+    const request = store.getAllKeys()
+
+    request.onerror = () => reject(request.error || new Error('Failed to load installed preset IDs.'))
+    request.onsuccess = () => {
+      resolve(new Set(request.result || []))
+    }
+  }).finally(() => {
+    db.close()
+  })
+}
+
+export async function installPreset(presetId) {
+  const db = await openDatabase()
+
+  return new Promise((resolve, reject) => {
+    const timestamp = new Date().toISOString()
+    const transaction = db.transaction(INSTALL_STORE_NAME, 'readwrite')
+    const store = transaction.objectStore(INSTALL_STORE_NAME)
+    const payload = { id: presetId, installedAt: timestamp }
+
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error || new Error('Failed to install preset.'))
+    transaction.onabort = () => reject(transaction.error || new Error('Preset installation was aborted.'))
+
+    store.put(payload)
+  }).finally(() => {
+    db.close()
+  })
+}
+
+export async function uninstallPreset(presetId) {
+  const db = await openDatabase()
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(INSTALL_STORE_NAME, 'readwrite')
+    const store = transaction.objectStore(INSTALL_STORE_NAME)
+    const request = store.delete(presetId)
+
+    request.onerror = () => reject(request.error || new Error('Failed to uninstall preset.'))
+    request.onsuccess = () => resolve()
+  }).finally(() => {
+    db.close()
+  })
+}
+
+export async function installAllPresets(presetIds) {
+  const db = await openDatabase()
+
+  return new Promise((resolve, reject) => {
+    const timestamp = new Date().toISOString()
+    const transaction = db.transaction(INSTALL_STORE_NAME, 'readwrite')
+    const store = transaction.objectStore(INSTALL_STORE_NAME)
+
+    for (const presetId of presetIds) {
+      store.put({ id: presetId, installedAt: timestamp })
+    }
+
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error || new Error('Failed to install presets.'))
+    transaction.onabort = () => reject(transaction.error || new Error('Preset installation was aborted.'))
   }).finally(() => {
     db.close()
   })
