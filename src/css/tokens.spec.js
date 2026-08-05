@@ -8,19 +8,31 @@ import { contrastRatio } from '../utils/contrast.js'
 
 const css = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8')
 
-/** Extract the body of the first brace-balanced block following `opener`. */
+/** Strip CSS comments from source to avoid matching them during block parsing. */
+const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '')
+
+/** Extract the body of the first brace-balanced block following `opener`.
+ *  Searches for the opener as a CSS rule at line start (after whitespace only),
+ *  anchored to avoid matching substrings in other contexts (e.g., @custom-variant dark).
+ */
 export const readTokenBlock = (source, opener) => {
-  const start = source.indexOf(opener)
-  if (start === -1) throw new Error(`tokens.css is missing the "${opener}" block`)
+  const uncommented = stripComments(source)
 
-  const open = source.indexOf('{', start)
-  let depth = 0
+  // Build a regex that finds the opener as a CSS rule/at-rule at line start
+  // For @theme, match "@theme" at line start; for .dark, match ".dark" at line start
+  const pattern = new RegExp(`^\\s*${opener.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{`, 'm')
+  const match = uncommented.match(pattern)
+  if (!match) throw new Error(`tokens.css is missing the "${opener}" block`)
 
-  for (let index = open; index < source.length; index += 1) {
-    if (source[index] === '{') depth += 1
-    else if (source[index] === '}') {
+  const start = match.index
+  const open = start + match[0].length - 1  // Position of the {
+  let depth = 1  // We're already inside one brace
+
+  for (let index = open + 1; index < uncommented.length; index += 1) {
+    if (uncommented[index] === '{') depth += 1
+    else if (uncommented[index] === '}') {
       depth -= 1
-      if (depth === 0) return source.slice(open + 1, index)
+      if (depth === 0) return uncommented.slice(open + 1, index)
     }
   }
 
@@ -83,5 +95,26 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (themeName, tokens
 describe('theme separation', () => {
   it('renders white paper against a distinctly darker canvas in dark mode', () => {
     expect(contrastRatio('#ffffff', dark['surface-sunken'])).toBeGreaterThan(15)
+  })
+})
+
+describe('regression: parser robustness', () => {
+  it('light theme surface is white, not dark', () => {
+    expect(light.surface).toBe('#ffffff')
+  })
+
+  it('dark theme surface is dark, not white', () => {
+    expect(dark.surface).toBe('#171a21')
+  })
+
+  it('light and dark theme token sets are not identical', () => {
+    expect(JSON.stringify(light)).not.toBe(JSON.stringify(dark))
+  })
+
+  it('light theme has distinctly lighter values than dark theme', () => {
+    // Verify at least one representative token differs meaningfully
+    expect(light['text-strong']).toBe('#0f172a')
+    expect(dark['text-strong']).toBe('#f1f5f9')
+    expect(light['text-strong']).not.toBe(dark['text-strong'])
   })
 })
