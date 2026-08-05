@@ -6,40 +6,8 @@
  * 3:1 on control boundaries in both themes.
  *
  * `@theme` (not `@theme inline`) is deliberate: it compiles utilities to
- * var() references, so the CSS block below can override the same names.
+ * var() references, so the .dark block below can override the same names.
  */
-
-.dark {
-  --color-surface: #171a21;
-  --color-surface-muted: #1e222b;
-  --color-surface-sunken: #0e1014;
-
-  --color-border-hairline: #282d38;
-  --color-border-control: #6e7686;
-  --color-control: #2a303b;
-
-  --color-text-strong: #f1f5f9;
-  --color-text-body: #cbd5e1;
-  --color-text-subtle: #aab6c6;
-  --color-text-muted: #95a1b2;
-
-  /*
-   * Night mode needs different fills, not lightness-mirrored ones. The light
-   * danger fill (#b91c1c) reads at only 2.69:1 on this surface.
-   */
-  --color-accent: #7dabf8;
-  --color-accent-fill: #2563eb;
-  --color-success: #34d399;
-  --color-success-fill: #047857;
-  --color-danger: #fca5a5;
-  --color-danger-fill: #dc2626;
-  --color-neutral-solid: #cbd5e1;
-
-  --color-on-accent: #ffffff;
-  --color-on-success: #ffffff;
-  --color-on-danger: #ffffff;
-  --color-on-neutral: #0e1014;
-}
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -74,4 +42,36 @@
   --color-on-success: #ffffff;
   --color-on-danger: #ffffff;
   --color-on-neutral: #ffffff;
+}
+
+.dark {
+  --color-surface: #171a21;
+  --color-surface-muted: #1e222b;
+  --color-surface-sunken: #0e1014;
+
+  --color-border-hairline: #282d38;
+  --color-border-control: #6e7686;
+  --color-control: #2a303b;
+
+  --color-text-strong: #f1f5f9;
+  --color-text-body: #cbd5e1;
+  --color-text-subtle: #aab6c6;
+  --color-text-muted: #95a1b2;
+
+  /*
+   * Dark needs different fills, not lightness-mirrored ones. The light
+   * danger fill (#b91c1c) reads at only 2.69:1 on this surface.
+   */
+  --color-accent: #7dabf8;
+  --color-accent-fill: #2563eb;
+  --color-success: #34d399;
+  --color-success-fill: #047857;
+  --color-danger: #fca5a5;
+  --color-danger-fill: #dc2626;
+  --color-neutral-solid: #cbd5e1;
+
+  --color-on-accent: #ffffff;
+  --color-on-success: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-on-neutral: #0e1014;
 }
