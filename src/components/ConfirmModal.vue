@@ -5,20 +5,20 @@
     @close="$emit('close')"
   >
     <template #main>
-      <p class="text-sm text-gray-700">{{ message }}</p>
+      <p class="text-sm text-text-body">{{ message }}</p>
     </template>
 
     <template #footer>
       <button
         type="button"
-        class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+        class="rounded-md border border-border-control px-4 py-2 text-sm text-text-body transition-colors hover:bg-surface-muted"
         @click="$emit('close')"
       >
         Cancel
       </button>
       <button
         type="button"
-        class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+        class="rounded-md bg-danger-fill px-4 py-2 text-sm font-medium text-on-danger transition-colors hover:opacity-90"
         @click="$emit('confirm')"
       >
         {{ confirmLabel }}

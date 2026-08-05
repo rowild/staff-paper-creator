@@ -6,16 +6,16 @@
       aria-modal="true"
       role="dialog"
     >
-      <div class="flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
-        <header class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4">
+      <div class="flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
+        <header class="flex items-center justify-between gap-4 border-b border-border-hairline px-5 py-4">
           <div class="min-w-0 flex-1">
             <slot name="header">
-              <h2 class="text-lg font-semibold text-gray-900">{{ title }}</h2>
+              <h2 class="text-lg font-semibold text-text-strong">{{ title }}</h2>
             </slot>
           </div>
           <button
             type="button"
-            class="flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            class="flex h-8 w-8 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-muted hover:text-text-subtle"
             aria-label="Close modal"
             @click="$emit('close')"
           >
@@ -33,7 +33,7 @@
 
         <footer
           v-if="$slots.footer"
-          class="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4"
+          class="flex items-center justify-end gap-3 border-t border-border-hairline px-5 py-4"
         >
           <slot name="footer" />
         </footer>

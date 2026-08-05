@@ -6,33 +6,33 @@
   >
     <template #main>
       <div class="mb-4">
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-text-subtle">
           Add templates back to the sidebar. Already installed presets are hidden here.
         </p>
       </div>
 
-      <div v-if="uninstalledPresets.length === 0" class="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
-        <svg class="h-5 w-5 shrink-0 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div v-if="uninstalledPresets.length === 0" class="flex items-center gap-2 rounded-lg border border-success bg-surface-muted px-4 py-3">
+        <svg class="h-5 w-5 shrink-0 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>
-        <span class="text-sm font-medium text-green-800">All presets installed</span>
+        <span class="text-sm font-medium text-success">All presets installed</span>
       </div>
 
       <div v-else class="flex flex-col gap-3">
         <div v-for="folder in uninstalledByFolder" :key="folder.label" class="flex flex-col gap-2">
-          <span class="text-xs font-medium text-gray-500">{{ folder.label }}</span>
+          <span class="text-xs font-medium text-text-muted">{{ folder.label }}</span>
           <div
             v-for="preset in folder.presets"
             :key="preset.id"
-            class="flex items-center justify-between gap-3 rounded border border-gray-200 bg-white px-3 py-2"
+            class="flex items-center justify-between gap-3 rounded border border-border-hairline bg-surface px-3 py-2"
           >
             <div class="min-w-0 flex-1">
-              <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
+              <div class="text-sm font-medium text-text-strong">{{ preset.name }}</div>
             </div>
             <button
               type="button"
               @click="$emit('install', preset.id)"
-              class="shrink-0 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700"
+              class="shrink-0 rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-on-accent transition-colors hover:opacity-90"
             >
               Install
             </button>
@@ -44,14 +44,14 @@
     <template #footer>
       <button
         type="button"
-        class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+        class="rounded-md border border-border-control px-4 py-2 text-sm text-text-body transition-colors hover:bg-surface-muted"
         @click="$emit('close')"
       >
         Close
       </button>
       <button
         type="button"
-        class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+        class="rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="uninstalledPresets.length === 0"
         @click="$emit('install-all', uninstalledPresets.map(p => p.id))"
       >

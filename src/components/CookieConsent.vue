@@ -2,20 +2,20 @@
   <Teleport to="body">
     <section
       v-if="showBanner"
-      class="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-4 shadow-2xl print-hidden"
+      class="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-2xl rounded-xl border border-border-hairline bg-surface p-4 shadow-2xl print-hidden"
       aria-label="Analytics consent"
       role="dialog"
     >
       <div class="space-y-3">
-        <div class="text-sm text-slate-700">
-          <h2 class="font-semibold text-slate-900">Your privacy settings</h2>
+        <div class="text-sm text-text-body">
+          <h2 class="font-semibold text-text-strong">Your privacy settings</h2>
           <p class="mt-1">Choose whether this app may use optional analytics. Matomo starts only after you opt in.</p>
         </div>
 
         <ConsentSettings v-model="analyticsEnabled" :disabled="doNotTrack" />
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" class="text-xs font-medium text-slate-600 underline hover:text-slate-900" @click="isDetailsOpen = true">
+          <button type="button" class="text-xs font-medium text-text-subtle underline hover:text-text-strong" @click="isDetailsOpen = true">
             Privacy and cookie details
           </button>
           <button type="button" class="consent-save-button" @click="saveChoices">
@@ -30,7 +30,7 @@
   <button
     v-if="!showBanner"
     type="button"
-    class="cookie-settings-trigger bg-transparent p-0 font-medium text-gray-500 underline underline-offset-2 hover:text-gray-900 print-hidden"
+    class="cookie-settings-trigger bg-transparent p-0 font-medium text-text-muted underline underline-offset-2 hover:text-text-strong print-hidden"
     @click="isDetailsOpen = true"
   >
     Cookies
@@ -38,7 +38,7 @@
 
   <BaseModal :is-open="isDetailsOpen" title="Privacy and cookie settings" @close="isDetailsOpen = false">
     <template #main>
-      <div class="space-y-4 text-sm text-gray-700">
+      <div class="space-y-4 text-sm text-text-body">
         <p>
           <strong>Current status:</strong>
           {{ statusText }}
@@ -47,18 +47,18 @@
         <ConsentSettings v-model="analyticsEnabled" :disabled="doNotTrack" />
 
         <section>
-          <h3 class="font-semibold text-gray-900">Who processes the data?</h3>
+          <h3 class="font-semibold text-text-strong">Who processes the data?</h3>
           <p>
             The controller is Robert Wildling, rowild. digital studio, Vienna, Austria.
             Privacy requests can be sent to
-            <a class="underline hover:text-gray-900" href="mailto:hello@rowild.at">hello@rowild.at</a>.
+            <a class="underline hover:text-text-strong" href="mailto:hello@rowild.at">hello@rowild.at</a>.
             Analytics is processed with a self-hosted Matomo installation at
             <span class="break-all">matomo.rowild.at</span> for this site (site ID 8).
           </p>
         </section>
 
         <section>
-          <h3 class="font-semibold text-gray-900">Purpose, data, and legal basis</h3>
+          <h3 class="font-semibold text-text-strong">Purpose, data, and legal basis</h3>
           <p>
             With your consent, usage statistics are collected to understand page visits and outbound or download links and to improve the app.
             Matomo may process the visited URL and page title, referrer, approximate device and browser information, a visitor identifier, and the IP address received by the server.
@@ -67,7 +67,7 @@
         </section>
 
         <section>
-          <h3 class="font-semibold text-gray-900">Storage</h3>
+          <h3 class="font-semibold text-text-strong">Storage</h3>
           <p>
             The strictly necessary local-storage entry <code>{{ consentKey }}</code> records only your accepted/rejected choice for up to six months.
             If accepted, Matomo may set first-party <code>_pk_id</code> and <code>_pk_ses</code> cookies; the configured visitor-cookie lifetime is up to 13 months and session cookies normally last 30 minutes.
@@ -75,15 +75,15 @@
         </section>
 
         <section>
-          <h3 class="font-semibold text-gray-900">Your choices and rights</h3>
+          <h3 class="font-semibold text-text-strong">Your choices and rights</h3>
           <p>
             Consent is optional and can be withdrawn here at any time without affecting the app. Withdrawal stops future analytics and requests deletion of Matomo cookies.
             You may request access, correction, deletion, restriction, or portability of personal data and object where applicable. You may also complain to the
-            <a class="underline hover:text-gray-900" href="https://www.dsb.gv.at/" target="_blank" rel="noopener noreferrer">Austrian Data Protection Authority</a>.
+            <a class="underline hover:text-text-strong" href="https://www.dsb.gv.at/" target="_blank" rel="noopener noreferrer">Austrian Data Protection Authority</a>.
           </p>
         </section>
 
-        <p v-if="doNotTrack" class="rounded-md bg-blue-50 p-3 text-blue-900">
+        <p v-if="doNotTrack" class="rounded-md bg-surface-muted p-3 text-accent">
           Your browser sends a Do Not Track signal. Analytics remains disabled regardless of the saved choice.
         </p>
       </div>

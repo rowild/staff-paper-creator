@@ -5,7 +5,7 @@
     @close="$emit('close')"
   >
     <template #main>
-      <div class="space-y-4 text-sm text-gray-700">
+      <div class="space-y-4 text-sm text-text-body">
         <slot />
       </div>
     </template>
@@ -13,7 +13,7 @@
     <template #footer>
       <button
         type="button"
-        class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+        class="rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:opacity-90"
         @click="$emit('close')"
       >
         {{ closeLabel }}

@@ -6,13 +6,13 @@
   >
     <template #main>
       <div class="mb-4">
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-text-subtle">
           Store the current staff-paper configuration in this browser.
         </p>
       </div>
 
       <form @submit.prevent="submit">
-        <label class="block text-sm font-medium text-gray-700" for="preset-name">
+        <label class="block text-sm font-medium text-text-body" for="preset-name">
           Preset name
         </label>
         <input
@@ -22,17 +22,17 @@
           type="text"
           maxlength="100"
           placeholder="String orchestra paper"
-          class="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="mt-2 w-full rounded-md border border-border-control px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
 
-        <p v-if="errorMessage" class="mt-3 text-sm text-red-600">{{ errorMessage }}</p>
+        <p v-if="errorMessage" class="mt-3 text-sm text-danger">{{ errorMessage }}</p>
       </form>
     </template>
 
     <template #footer>
       <button
         type="button"
-        class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+        class="rounded-md border border-border-control px-4 py-2 text-sm text-text-body transition-colors hover:bg-surface-muted"
         @click="$emit('close')"
         :disabled="isSaving"
       >
@@ -40,7 +40,7 @@
       </button>
       <button
         type="button"
-        class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+        class="rounded-md bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="isSaving || !presetName.trim()"
         @click="submit"
       >

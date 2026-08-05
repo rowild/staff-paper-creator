@@ -76,6 +76,14 @@ export const MIGRATED_FILES = [
   'src/components/StaffAssignmentCard.vue',
   'src/components/StaffPresetPicker.vue',
   'src/components/BracketsSidebar.vue',
+  'src/components/BaseModal.vue',
+  'src/components/ConfirmModal.vue',
+  'src/components/InfoModal.vue',
+  'src/components/InstallPresetModal.vue',
+  'src/components/SavePresetDialog.vue',
+  'src/components/CookieConsent.vue',
+  'src/components/ConsentSettings.vue',
+  'src/css/app.css',
 ]
 
 // src/css/tokens.css is the token *source* — hex belongs there and it is
