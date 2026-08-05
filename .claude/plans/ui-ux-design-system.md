@@ -65,6 +65,7 @@ on a `.dark` class, not a per-utility `dark:` variant.
 | `accent` | `#1d4ed8` | 6.70:1 as text and as button fill with white label |
 | `success` | `#047857` | 5.48:1 with white label — replaces the failing `emerald-600` |
 | `danger` | `#b91c1c` | 6.47:1 both directions |
+| `warning` | `#92400e` | 7.09 on surface, 6.66 on muted, 6.03 on sunken |
 | `neutral-solid` | `#1e293b` | Active mode tab, 14.63:1 with white label |
 
 ### Dark
@@ -87,6 +88,7 @@ on a `.dark` class, not a per-utility `dark:` variant.
 | `accent` | `#7dabf8` text, `#2563eb` fill | 7.51 AAA as text; 5.17 AA with white label |
 | `success` | `#34d399` text, `#047857` fill | 9.06 AAA as text; 5.48 AA with white label |
 | `danger` | `#fca5a5` text, `#dc2626` fill | 9.17 AAA as text; fill is 3.61 vs surface with a 4.83 white label |
+| `warning` | `#fcd34d` | 12.07 on surface, 11.04 on muted, 13.21 on sunken |
 | `neutral-solid` | `#cbd5e1` | 12.82:1 with `#0e1014` label |
 
 ### Two-tier border rule
