@@ -285,6 +285,7 @@ import {
   setRenderContextStrokeStyle,
 } from './utils/renderContext.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
+import { ZOOM_MAX, ZOOM_MIN, clampZoom, formatDocumentSummary, stepZoom } from './utils/viewportControls.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import CookieConsent from './components/CookieConsent.vue'
 import QuickFormatBar from './components/QuickFormatBar.vue'
@@ -1929,6 +1930,12 @@ const staffCount = computed(() => {
   return parseInt(selectedStaffOption.value, 10)
 })
 
+const documentSummary = computed(() => formatDocumentSummary({
+  paperSize: selectedPaperSize.value,
+  orientation: selectedOrientation.value,
+  staffCount: staffCount.value,
+}))
+
 const hasValidStaffCount = computed(() => typeof staffCount.value === 'number' && staffCount.value > 0)
 
 const hasStaffUsingGlobalSpatium = computed(() => {
@@ -2760,12 +2767,11 @@ const calculateContainerSize = () => {
 }
 
 const setCanvasZoom = (percent) => {
-  zoomPercent.value = percent
+  zoomPercent.value = clampZoom(percent)
 }
 
 const handleCanvasWheel = (event) => {
-  const delta = event.deltaY < 0 ? 10 : -10
-  zoomPercent.value = Math.min(1000, Math.max(10, zoomPercent.value + delta))
+  zoomPercent.value = stepZoom(zoomPercent.value, event.deltaY < 0 ? 1 : -1)
 }
 
 const getTextDecorationBounds = (anchorX, width, align = 'left') => {
