@@ -5,7 +5,7 @@
         <select
           id="paper-size"
           v-model="selectedPaperSize"
-          class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <option v-for="size in paperSizeOptions" :key="size.value" :value="size.value">
             {{ size.label }}
@@ -17,7 +17,7 @@
         <select
           id="orientation"
           v-model="selectedOrientation"
-          class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+          class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <option v-for="option in orientationOptions" :key="option.value" :value="option.value">
             {{ option.label }}
@@ -26,7 +26,7 @@
       </SidebarFieldRow>
 
       <div>
-        <p class="mb-2 text-xs text-gray-600">Page margins</p>
+        <p class="mb-2 text-xs text-text-subtle">Page margins</p>
         <div class="grid grid-cols-9 gap-3">
           <DirectionalMarginControl
             v-model="marginTop"
@@ -65,7 +65,7 @@
         </div>
       </div>
 
-      <SidebarFieldRow label="Number of Systems" row-class="flex items-center justify-between gap-2 border-t border-gray-200 pt-2">
+      <SidebarFieldRow label="Number of Systems" row-class="flex items-center justify-between gap-2 border-t border-border-hairline pt-2">
         <VerticalSliderControl
           v-model="systemsPerPage"
           aria-label="Number of systems"
@@ -76,8 +76,8 @@
 
       <div v-if="systemsPerPage > 1" class="flex items-center justify-between gap-3">
         <div>
-          <span class="text-xs text-gray-600">System spacing</span>
-          <p v-if="isSystemSpacingConstrained" class="text-xs text-red-600">
+          <span class="text-xs text-text-subtle">System spacing</span>
+          <p v-if="isSystemSpacingConstrained" class="text-xs text-danger">
             {{ systemSpacingStatusText }}
           </p>
         </div>
@@ -96,16 +96,16 @@
       <SidebarFieldRow label="System indentations" row-class="flex items-center justify-between gap-2">
         <div class="flex items-center justify-end gap-1 text-right">
           <template v-if="groups.length === 0">
-            <span class="text-xs text-gray-500">Add a bracket first</span>
+            <span class="text-xs text-text-muted">Add a bracket first</span>
           </template>
           <template v-else>
-            <span class="text-xs text-gray-400">configured below</span>
+            <span class="text-xs text-text-muted">configured below</span>
           </template>
         </div>
       </SidebarFieldRow>
 
       <div v-if="groups.length > 0" class="ml-4 flex flex-col gap-2">
-        <SidebarFieldRow label="Auto-indent" row-class="flex items-center justify-between" label-class="text-xs text-gray-600">
+        <SidebarFieldRow label="Auto-indent" row-class="flex items-center justify-between" label-class="text-xs text-text-subtle">
           <div class="flex items-center gap-1">
             <div class="w-14 select-none rounded border border-transparent px-1 py-0.5 text-center text-xs font-medium text-transparent">
               00
@@ -119,7 +119,7 @@
           </div>
         </SidebarFieldRow>
 
-        <SidebarFieldRow label="1st system" row-class="flex items-center justify-between" label-class="text-xs text-gray-600">
+        <SidebarFieldRow label="1st system" row-class="flex items-center justify-between" label-class="text-xs text-text-subtle">
           <VerticalSliderControl
             v-model="nameDistanceSpatium"
             aria-label="First system indentation"
@@ -130,7 +130,7 @@
           />
         </SidebarFieldRow>
 
-        <SidebarFieldRow label="Other systems" row-class="flex items-center justify-between" label-class="text-xs text-gray-600">
+        <SidebarFieldRow label="Other systems" row-class="flex items-center justify-between" label-class="text-xs text-text-subtle">
           <VerticalSliderControl
             v-model="repeatedNameDistanceSpatium"
             aria-label="Other system indentations"
@@ -145,7 +145,7 @@
 
     <SidebarAccordionSection v-model:open="stavesAccordionOpen" title="Staves">
       <div class="flex items-center justify-between gap-3">
-        <span class="text-xs text-gray-600">Staves per page</span>
+        <span class="text-xs text-text-subtle">Staves per page</span>
         <VerticalSliderControl
           :model-value="staffCount || 12"
           aria-label="Staves per page"
@@ -157,8 +157,8 @@
 
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-xs text-gray-600">Spatium</span>
-          <p :class="['text-xs', isSpatiumConstrained ? 'text-red-600' : 'text-gray-400']">
+          <span class="text-xs text-text-subtle">Spatium</span>
+          <p :class="['text-xs', isSpatiumConstrained ? 'text-danger' : 'text-text-muted']">
             {{ spatiumStatusText }}
           </p>
         </div>
@@ -176,8 +176,8 @@
 
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-xs text-gray-600">Space above staff</span>
-          <p class="text-xs text-gray-400">Ledger lines, stems</p>
+          <span class="text-xs text-text-subtle">Space above staff</span>
+          <p class="text-xs text-text-muted">Ledger lines, stems</p>
         </div>
         <VerticalSliderControl
           v-model="spaceAboveStaffLn"
@@ -190,8 +190,8 @@
 
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-xs text-gray-600">Space below staff</span>
-          <p class="text-xs text-gray-400">Lyrics, annotations</p>
+          <span class="text-xs text-text-subtle">Space below staff</span>
+          <p class="text-xs text-text-muted">Lyrics, annotations</p>
         </div>
         <VerticalSliderControl
           v-model="spaceBelowStaffLn"
@@ -204,19 +204,19 @@
 
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-xs text-gray-600">Space between staves</span>
+          <span class="text-xs text-text-subtle">Space between staves</span>
           <button
             type="button"
             @click="interStaveSpacing = -1"
             :class="[
               'block text-left text-xs! leading-normal hover:underline',
-              interStaveSpacing < 0 ? 'cursor-default text-gray-400' : 'text-blue-600 hover:text-blue-800',
+              interStaveSpacing < 0 ? 'cursor-default text-text-muted' : 'text-accent hover:text-accent',
             ]"
             :disabled="interStaveSpacing < 0"
           >
             Set to auto
           </button>
-          <p v-if="isInterStaveSpacingConstrained" class="text-xs text-red-600">
+          <p v-if="isInterStaveSpacingConstrained" class="text-xs text-danger">
             {{ interStaveSpacingStatusText }}
           </p>
         </div>
@@ -236,13 +236,13 @@
         :model-value="verticalAlignment === 'spread'"
         label="Spread staves evenly"
         row-class="flex items-center justify-between gap-3"
-        label-class="text-xs text-gray-600"
+        label-class="text-xs text-text-subtle"
         wrapper-class="flex flex-col gap-1"
         @update:model-value="setSpreadSpacingEnabled"
       >
         <template #description>
-          <p class="text-xs text-gray-400 italic leading-tight">This will set 'Space between staves' to 'auto'!</p>
-          <p class="text-xs text-gray-400 italic leading-tight">
+          <p class="text-xs text-text-muted italic leading-tight">This will set 'Space between staves' to 'auto'!</p>
+          <p class="text-xs text-text-muted italic leading-tight">
             Explicit “Space after staff/group” values are preserved and the remaining space is distributed automatically.
           </p>
         </template>
@@ -252,7 +252,7 @@
         <button
           type="button"
           @click="resetAllCustomSpacing"
-          class="text-xs! text-blue-600 hover:text-blue-800 hover:underline"
+          class="text-xs! text-accent hover:text-accent hover:underline"
         >
           Reset all “Space after staff/group” values to 0
         </button>
@@ -262,10 +262,10 @@
         <SidebarToggleRow v-model="showLeftBarline" label="Left barline" />
         <SidebarToggleRow v-model="showRightBarline" label="Right barline" />
         <div v-if="showRightBarline" class="flex items-center gap-2">
-          <span class="w-1/3 text-xs text-gray-600">Right barline span</span>
+          <span class="w-1/3 text-xs text-text-subtle">Right barline span</span>
           <select
             v-model="rightBarlineSpanMode"
-            class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+            class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <option :value="RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY">Groups only</option>
             <option :value="RIGHT_BARLINE_SPAN_MODES.FULL_SCORE">Full score</option>
@@ -291,19 +291,19 @@
 
     <SidebarAccordionSection v-model:open="instrumentNamesAccordionOpen" title="Instrument Names">
       <div class="flex items-center justify-between">
-        <span class="w-1/3 text-xs text-gray-600">Show names</span>
+        <span class="w-1/3 text-xs text-text-subtle">Show names</span>
         <div class="flex w-2/3 justify-end">
           <button
             type="button"
             @click="showInstrumentNames = !showInstrumentNames"
             :class="[
               'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
-              showInstrumentNames ? 'bg-blue-600' : 'bg-gray-300',
+              showInstrumentNames ? 'bg-accent-fill' : 'bg-control',
             ]"
           >
             <span
               :class="[
-                'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+                'inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform',
                 showInstrumentNames ? 'translate-x-5' : 'translate-x-1',
               ]"
             ></span>
@@ -319,84 +319,84 @@
           content-class="mt-2 flex flex-col gap-2 pl-2"
         >
           <div class="flex items-center gap-2">
-            <span class="w-1/3 text-xs text-gray-600">Display</span>
+            <span class="w-1/3 text-xs text-text-subtle">Display</span>
             <select
               v-model="nameDisplayMode"
-              class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+              class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <option value="full">Full names</option>
               <option value="abbreviated">Abbreviated</option>
             </select>
           </div>
-          <p class="text-xs text-gray-400 leading-tight">
+          <p class="text-xs text-text-muted leading-tight">
             Only the first system may use full names. All following systems use abbreviations automatically.
           </p>
 
-          <div class="mt-1 rounded border border-gray-300 p-2">
-            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600">First Line</p>
+          <div class="mt-1 rounded border border-border-control p-2">
+            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-text-subtle">First Line</p>
 
             <div class="mb-1 flex items-center gap-1">
               <select
                 v-model="nameFontFamily"
-                class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <option v-for="opt in fontFamilyOptions" :key="opt.value" :value="opt.value">
                   {{ opt.label }}
                 </option>
               </select>
-              <span class="text-xs text-gray-500">Size</span>
+              <span class="text-xs text-text-muted">Size</span>
               <input
                 v-model.number="nameFontSize"
                 type="number"
                 min="8"
                 max="32"
-                class="w-12 rounded border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                class="w-12 rounded border border-border-control bg-surface px-2 py-1 text-center text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
-              <span class="text-xs text-gray-400">px</span>
+              <span class="text-xs text-text-muted">px</span>
             </div>
 
             <div class="flex items-center gap-1">
-              <span class="w-10 text-xs text-gray-500">Style</span>
+              <span class="w-10 text-xs text-text-muted">Style</span>
               <TextStyleToggleGroup v-model="nameTextStyleModel" />
             </div>
           </div>
 
-          <div class="rounded border border-gray-300 p-2">
-            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-gray-600">Second Line</p>
+          <div class="rounded border border-border-control p-2">
+            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-text-subtle">Second Line</p>
 
             <div class="mb-1 flex items-center gap-1">
               <select
                 v-model="secondLineFontFamily"
-                class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <option v-for="opt in fontFamilyOptions" :key="opt.value" :value="opt.value">
                   {{ opt.label }}
                 </option>
               </select>
-              <span class="text-xs text-gray-500">Size</span>
+              <span class="text-xs text-text-muted">Size</span>
               <input
                 v-model.number="secondLineFontSize"
                 type="number"
                 min="8"
                 max="24"
-                class="w-12 rounded border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                class="w-12 rounded border border-border-control bg-surface px-2 py-1 text-center text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
-              <span class="text-xs text-gray-400">px</span>
+              <span class="text-xs text-text-muted">px</span>
             </div>
 
             <div class="mb-2 flex items-center gap-1">
-              <span class="w-10 text-xs text-gray-500">Style</span>
+              <span class="w-10 text-xs text-text-muted">Style</span>
               <TextStyleToggleGroup v-model="secondLineTextStyleModel" />
             </div>
 
-            <p class="mb-1 text-xs italic text-gray-500">In abbreviated mode:</p>
+            <p class="mb-1 text-xs italic text-text-muted">In abbreviated mode:</p>
 
             <div class="flex items-center gap-3">
-              <label class="flex items-center gap-1 text-xs text-gray-600">
+              <label class="flex items-center gap-1 text-xs text-text-subtle">
                 <input v-model="useSecondLineInAbbr" type="checkbox" class="h-3 w-3" />
                 show/hide
               </label>
-              <label class="flex items-center gap-1 text-xs text-gray-600">
+              <label class="flex items-center gap-1 text-xs text-text-subtle">
                 <input v-model="moveSecondLineToFirst" type="checkbox" class="h-3 w-3" />
                 move to first line
               </label>

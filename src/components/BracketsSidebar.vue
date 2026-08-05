@@ -2,17 +2,17 @@
   <div :class="embedded ? 'p-0' : 'p-6'">
     <!-- Header -->
     <div v-if="!embedded" class="flex items-center justify-between gap-2 mb-6">
-      <h2 class="text-xl font-bold text-gray-800">Add Brackets | Braces</h2>
+      <h2 class="text-xl font-bold text-text-strong">Add Brackets | Braces</h2>
     </div>
 
     <!-- Bracket Type Selection -->
-    <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
+    <div class="mb-4 rounded-lg border border-border-hairline bg-surface-muted p-3">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-1.5">
-          <h3 class="text-[11px] font-medium uppercase tracking-wide text-gray-500">Select Bracket Type</h3>
+          <h3 class="text-[11px] font-medium uppercase tracking-wide text-text-muted">Select Bracket Type</h3>
           <button
             type="button"
-            class="flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 text-[11px] font-semibold text-gray-500 transition-colors hover:border-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            class="flex h-5 w-5 items-center justify-center rounded-full border border-border-control text-[11px] font-semibold text-text-muted transition-colors hover:border-border-control hover:bg-surface-muted hover:text-text-body"
             style="line-height: initial;"
             aria-label="Show bracket help"
             v-tooltip="'Show bracket help'"
@@ -24,7 +24,7 @@
         <button
           @click="clearSelection"
           class="text-lg font-bold px-2 py-0.5 rounded transition-colors"
-          :class="selectedType ? 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer' : 'invisible'"
+          :class="selectedType ? 'text-text-muted hover:text-text-subtle hover:bg-surface-muted cursor-pointer' : 'invisible'"
           title="Clear selection"
         >
           ×
@@ -37,8 +37,8 @@
           class="flex h-14 items-center justify-center rounded-lg cursor-pointer transition-colors border"
           :class="[
             selectedType === type.value
-              ? 'bg-blue-50 ring-2 ring-blue-500 border-blue-500'
-              : 'hover:bg-gray-50 border-gray-200'
+              ? 'bg-surface-muted ring-2 ring-accent border-accent'
+              : 'hover:bg-surface-muted border-border-hairline'
           ]"
           v-tooltip="getBracketTypeTooltip(type)"
         >
@@ -54,23 +54,23 @@
     </div>
 
     <!-- Status -->
-    <div v-if="isSelectingEnd" class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-      <p class="text-sm text-yellow-800">
-        <strong>Click the ending staff</strong> to complete the bracket, or press <kbd class="px-1 py-0.5 bg-yellow-100 rounded text-xs">Esc</kbd> to cancel.
+    <div v-if="isSelectingEnd" class="rounded-lg border border-accent bg-surface-muted p-3 mb-4">
+      <p class="text-sm text-accent">
+        <strong>Click the ending staff</strong> to complete the bracket, or press <kbd class="rounded border border-border-control bg-control px-1 py-0.5 text-xs">Esc</kbd> to cancel.
       </p>
     </div>
 
     <!-- Existing Groups List -->
-    <div v-if="groups.length > 0" class="rounded-lg border border-gray-200 bg-gray-50 p-3">
+    <div v-if="groups.length > 0" class="rounded-lg border border-border-hairline bg-surface-muted p-3">
       <div class="mb-3 flex items-center justify-between gap-3">
-        <h3 class="text-[11px] font-medium uppercase tracking-wide text-gray-500">Existing Groups</h3>
-        <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-gray-500">{{ groups.length }}</span>
+        <h3 class="text-[11px] font-medium uppercase tracking-wide text-text-muted">Existing Groups</h3>
+        <span class="rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-text-muted">{{ groups.length }}</span>
       </div>
       <div class="space-y-3">
         <div
           v-for="(group, index) in groups"
           :key="group.id"
-          class="rounded-lg border border-gray-200 bg-gray-50 transition-colors cursor-pointer hover:border-blue-300 hover:bg-blue-50/50"
+          class="rounded-lg border border-border-hairline bg-surface-muted transition-colors cursor-pointer hover:border-accent hover:bg-surface-muted"
           @mouseenter="$emit('hover-group', group.id)"
           @mouseleave="$emit('hover-group', null)"
         >
@@ -80,10 +80,10 @@
               class="flex min-w-0 flex-1 items-center gap-2 text-left"
               @click="toggleGroupCollapse(group.id)"
             >
-              <span class="text-xl leading-none text-gray-700">{{ getIconForType(group.connectorType) }}</span>
-              <span class="truncate text-xs font-medium text-gray-700">Group {{ index + 1 }}</span>
+              <span class="text-xl leading-none text-text-body">{{ getIconForType(group.connectorType) }}</span>
+              <span class="truncate text-xs font-medium text-text-body">Group {{ index + 1 }}</span>
               <svg
-                :class="['h-3.5 w-3.5 text-gray-400 transition-transform', isGroupCollapsed(group.id) ? '' : 'rotate-180']"
+                :class="['h-3.5 w-3.5 text-text-muted transition-transform', isGroupCollapsed(group.id) ? '' : 'rotate-180']"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -93,7 +93,7 @@
             </button>
             <button
               @click.stop="$emit('delete-group', group.id)"
-              class="ml-2 flex-shrink-0 p-1 text-red-500 hover:text-red-700"
+              class="ml-2 flex-shrink-0 p-1 text-danger hover:text-danger"
               aria-label="Delete group"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,7 +102,7 @@
             </button>
           </div>
 
-          <div v-show="!isGroupCollapsed(group.id)" class="border-t border-gray-200 px-3 pb-3 pt-2">
+          <div v-show="!isGroupCollapsed(group.id)" class="border-t border-border-hairline px-3 pb-3 pt-2">
             <div class="mb-2 flex items-start gap-2">
               <span class="text-xl flex-shrink-0">{{ getIconForType(group.connectorType) }}</span>
               <div class="flex flex-1 gap-1">
@@ -112,7 +112,7 @@
                   :ref="(el) => setGroupTextInputRef(group.id, 'name', el)"
                   @input="updateGroupName(group, $event.target.value)"
                   placeholder="Full name..."
-                  class="w-2/3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="w-2/3 text-sm font-medium text-text-body bg-surface border border-border-control rounded px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 <input
                   type="text"
@@ -120,7 +120,7 @@
                   :ref="(el) => setGroupTextInputRef(group.id, 'abbreviation', el)"
                   @input="updateGroupAbbreviation(group, $event.target.value)"
                   placeholder="Abbr."
-                  class="w-1/3 text-xs text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="w-1/3 text-xs text-text-body bg-surface border border-border-control rounded px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
             </div>
@@ -131,7 +131,7 @@
                   :key="`group-name-${group.id}-${symbol.value}`"
                   type="button"
                   :title="symbol.title"
-                  class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                  class="rounded border border-border-control bg-surface px-1.5 py-0.5 text-[11px] text-text-subtle transition-colors hover:border-accent hover:bg-surface-muted hover:text-accent"
                   @mousedown.prevent="insertGroupNameSymbol(group, 'name', symbol.value)"
                 >
                   {{ symbol.label }}
@@ -143,7 +143,7 @@
                   :key="`group-abbr-${group.id}-${symbol.value}`"
                   type="button"
                   :title="symbol.title"
-                  class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                  class="rounded border border-border-control bg-surface px-1.5 py-0.5 text-[11px] text-text-subtle transition-colors hover:border-accent hover:bg-surface-muted hover:text-accent"
                   @mousedown.prevent="insertGroupNameSymbol(group, 'abbreviation', symbol.value)"
                 >
                   {{ symbol.label }}
@@ -152,7 +152,7 @@
             </div>
 
             <div class="flex items-center justify-between">
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-text-muted">
                 {{ group.startStaffIndex === group.endStaffIndex
                   ? `Staff ${group.startStaffIndex + 1}`
                   : `Staves ${group.startStaffIndex + 1} – ${group.endStaffIndex + 1}` }}
@@ -160,11 +160,11 @@
             </div>
             <div class="mt-2 grid grid-cols-2 gap-2">
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-gray-600">Beginning staff</span>
+                <span class="text-xs text-text-subtle">Beginning staff</span>
                 <select
                   :value="group.startStaffIndex"
                   @change="updateGroupStartStaff(group, $event.target.value)"
-                  class="rounded border border-gray-300 bg-white px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  class="rounded border border-border-control bg-surface px-2 py-1 text-xs text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <option
                     v-for="staffIndex in getGroupStartStaffOptions(group)"
@@ -176,11 +176,11 @@
                 </select>
               </label>
               <label class="flex flex-col gap-1">
-                <span class="text-xs text-gray-600">End staff</span>
+                <span class="text-xs text-text-subtle">End staff</span>
                 <select
                   :value="group.endStaffIndex"
                   @change="updateGroupEndStaff(group, $event.target.value)"
-                  class="rounded border border-gray-300 bg-white px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  class="rounded border border-border-control bg-surface px-2 py-1 text-xs text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <option
                     v-for="staffIndex in getGroupEndStaffOptions(group)"
@@ -192,13 +192,13 @@
                 </select>
               </label>
             </div>
-            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-subtle">
               <label class="flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   :checked="group.showGroupFullName"
                   @change="updateGroupShowFullName(group, $event.target.checked)"
-                  class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  class="w-3.5 h-3.5 rounded border-border-control text-accent focus:ring-accent"
                 />
                 Display Full Name
               </label>
@@ -207,7 +207,7 @@
                   type="checkbox"
                   :checked="group.showGroupAbbreviatedName"
                   @change="updateGroupShowAbbreviatedName(group, $event.target.checked)"
-                  class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  class="w-3.5 h-3.5 rounded border-border-control text-accent focus:ring-accent"
                 />
                 Display Abbreviated Name
               </label>
@@ -216,13 +216,13 @@
                   type="checkbox"
                   :checked="getGroupInvisible(group)"
                   @change="updateGroupInvisible(group, $event.target.checked)"
-                  class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  class="w-3.5 h-3.5 rounded border-border-control text-accent focus:ring-accent"
                 />
                 Invisible Bracket
               </label>
             </div>
             <div class="mt-2 flex items-center gap-2">
-              <span class="text-xs text-gray-600 w-20">Text size</span>
+              <span class="text-xs text-text-subtle w-20">Text size</span>
               <input
                 type="number"
                 :value="getGroupFontSize(group)"
@@ -230,43 +230,43 @@
                 min="1"
                 max="72"
                 step="0.5"
-                class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
-              <span class="text-xs text-gray-400">px</span>
+              <span class="text-xs text-text-muted">px</span>
             </div>
             <div class="mt-2 flex items-center gap-2">
-              <span class="text-xs text-gray-600 w-20">Label offset</span>
+              <span class="text-xs text-text-subtle w-20">Label offset</span>
               <div class="flex items-center gap-1">
-                <span class="text-[11px] text-gray-400">X</span>
+                <span class="text-[11px] text-text-muted">X</span>
                 <input
                   type="number"
                   :value="getGroupNameOffsetX(group)"
                   @input="updateGroupNameOffsetX(group, $event.target.value)"
                   step="1"
-                  class="w-16 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  class="w-16 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
               <div class="flex items-center gap-1">
-                <span class="text-[11px] text-gray-400">Y</span>
+                <span class="text-[11px] text-text-muted">Y</span>
                 <input
                   type="number"
                   :value="getGroupNameOffsetY(group)"
                   @input="updateGroupNameOffsetY(group, $event.target.value)"
                   step="1"
-                  class="w-16 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  class="w-16 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
-              <span class="text-xs text-gray-400">px</span>
+              <span class="text-xs text-text-muted">px</span>
             </div>
             <div class="mt-2 flex items-center gap-2">
-              <span class="text-xs text-gray-600 w-20">Text style</span>
+              <span class="text-xs text-text-subtle w-20">Text style</span>
               <TextStyleToggleGroup
                 :model-value="group.textStyles || []"
                 @update:model-value="updateGroupTextStyles(group, $event)"
               />
             </div>
             <div class="mt-2 flex items-center gap-2">
-              <span class="text-xs text-gray-600 w-20">X offset</span>
+              <span class="text-xs text-text-subtle w-20">X offset</span>
               <input
                 type="number"
                 :value="getGroupBracketXOffset(group)"
@@ -274,17 +274,17 @@
                 min="-50"
                 max="50"
                 step="1"
-                class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
-              <span class="text-xs text-gray-400">px</span>
+              <span class="text-xs text-text-muted">px</span>
             </div>
             <div v-if="getConnectorVariantOptions(group).length > 0" class="mt-3 space-y-2">
               <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-600 w-20">Bracket Type</span>
+                <span class="text-xs text-text-subtle w-20">Bracket Type</span>
                 <select
                   :value="getGroupConnectorVariant(group)"
                   @change="updateGroupConnectorVariant(group, $event.target.value)"
-                  class="flex-1 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  class="flex-1 rounded border border-border-control bg-surface px-2 py-1 text-xs text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   v-tooltip="getConnectorVariantTooltip(group)"
                 >
                   <option
@@ -298,7 +298,7 @@
               </div>
               <template v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACE_V1">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Width</span>
+                  <span class="text-xs text-text-subtle w-20">Width</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'width', 6)"
@@ -306,12 +306,12 @@
                     min="1"
                     max="30"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Thickness</span>
+                  <span class="text-xs text-text-subtle w-20">Thickness</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'lineWidth', 1.4)"
@@ -319,12 +319,12 @@
                     min="0.5"
                     max="12"
                     step="0.1"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Flare</span>
+                  <span class="text-xs text-text-subtle w-20">Flare</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'flare', 0.82)"
@@ -332,11 +332,11 @@
                     min="0"
                     max="2"
                     step="0.01"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Waist</span>
+                  <span class="text-xs text-text-subtle w-20">Waist</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'waist', 0.12)"
@@ -344,11 +344,11 @@
                     min="0"
                     max="1"
                     step="0.01"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Inset</span>
+                  <span class="text-xs text-text-subtle w-20">Inset</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'inset', 2)"
@@ -356,17 +356,17 @@
                     min="0"
                     max="20"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-subtle">
                   <label class="flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="checkbox"
                       :checked="getConnectorBooleanOption(group, 'fill', true)"
                       @change="updateConnectorBooleanOption(group, 'fill', $event.target.checked)"
-                      class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      class="w-3.5 h-3.5 rounded border-border-control text-accent focus:ring-accent"
                     />
                     Fill
                   </label>
@@ -375,7 +375,7 @@
                       type="checkbox"
                       :checked="getConnectorBooleanOption(group, 'stroke', true)"
                       @change="updateConnectorBooleanOption(group, 'stroke', $event.target.checked)"
-                      class="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      class="w-3.5 h-3.5 rounded border-border-control text-accent focus:ring-accent"
                     />
                     Stroke
                   </label>
@@ -383,7 +383,7 @@
               </template>
               <template v-if="isCustomBracketVariant(getGroupConnectorVariant(group))">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Thickness</span>
+                  <span class="text-xs text-text-subtle w-20">Thickness</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'lineWidth', 4)"
@@ -391,12 +391,12 @@
                     min="0.5"
                     max="12"
                     step="0.1"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Inset</span>
+                  <span class="text-xs text-text-subtle w-20">Inset</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'inset', 0)"
@@ -404,12 +404,12 @@
                     min="0"
                     max="20"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Wing width</span>
+                  <span class="text-xs text-text-subtle w-20">Wing width</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'hookWidth', 8)"
@@ -417,12 +417,12 @@
                     min="0"
                     max="24"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Wing depth</span>
+                  <span class="text-xs text-text-subtle w-20">Wing depth</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'hookDepth', 6)"
@@ -430,12 +430,12 @@
                     min="0"
                     max="24"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Wing offset</span>
+                  <span class="text-xs text-text-subtle w-20">Wing offset</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'hookVerticalOffset', 2)"
@@ -443,12 +443,12 @@
                     min="0"
                     max="24"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Stem length</span>
+                  <span class="text-xs text-text-subtle w-20">Stem length</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'hookStemLength', 10)"
@@ -456,14 +456,14 @@
                     min="0"
                     max="40"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
               </template>
               <template v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_SINGLE_V1">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Thickness</span>
+                  <span class="text-xs text-text-subtle w-20">Thickness</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'lineWidth', 2.35)"
@@ -471,12 +471,12 @@
                     min="0.5"
                     max="12"
                     step="0.1"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Staff offset</span>
+                  <span class="text-xs text-text-subtle w-20">Staff offset</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'staffOffset', 6)"
@@ -484,14 +484,14 @@
                     min="0"
                     max="40"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
               </template>
               <template v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_DOUBLE_V1">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Thickness</span>
+                  <span class="text-xs text-text-subtle w-20">Thickness</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'lineWidth', 2.35)"
@@ -499,12 +499,12 @@
                     min="0.5"
                     max="12"
                     step="0.1"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Line gap</span>
+                  <span class="text-xs text-text-subtle w-20">Line gap</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'lineGap', 2.35)"
@@ -512,12 +512,12 @@
                     min="0"
                     max="20"
                     step="0.1"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-600 w-20">Staff offset</span>
+                  <span class="text-xs text-text-subtle w-20">Staff offset</span>
                   <input
                     type="number"
                     :value="getConnectorNumericOption(group, 'staffOffset', 6)"
@@ -525,16 +525,16 @@
                     min="0"
                     max="40"
                     step="0.5"
-                    class="w-20 rounded border border-gray-300 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-xs text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
-                  <span class="text-xs text-gray-400">px</span>
+                  <span class="text-xs text-text-muted">px</span>
                 </div>
               </template>
             </div>
             <div class="mt-3 flex items-center justify-between gap-3">
               <div>
-                <p class="text-xs text-gray-600">Space after group</p>
-                <p class="text-xs text-gray-400">
+                <p class="text-xs text-text-subtle">Space after group</p>
+                <p class="text-xs text-text-muted">
                   {{ hasFollowingStaff(group) ? `After staff ${group.endStaffIndex + 1}` : 'No following staff in this system' }}
                 </p>
               </div>
@@ -555,7 +555,7 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else class="text-center py-8 text-gray-500">
+    <div v-else class="text-center py-8 text-text-muted">
       <p class="text-sm">No groups defined yet.</p>
       <p class="text-xs mt-1">Click on staves to create your first bracket.</p>
     </div>
@@ -576,7 +576,7 @@
         <li>Drag the handles after creation to refine the position.</li>
       </ol>
       <p>
-        Press <kbd class="rounded bg-gray-100 px-1 py-0.5 text-xs">Esc</kbd> at any time to cancel the current placement.
+        Press <kbd class="rounded bg-surface-muted px-1 py-0.5 text-xs">Esc</kbd> at any time to cancel the current placement.
       </p>
     </InfoModal>
   </div>

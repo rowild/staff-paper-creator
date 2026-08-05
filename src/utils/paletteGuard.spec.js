@@ -69,6 +69,13 @@ export const MIGRATED_FILES = [
   'src/components/TextStyleToggleGroup.vue',
   'src/components/NameSymbolButtonRow.vue',
   'src/components/SidebarPanelContent.vue',
+  'src/components/SidebarConfigPanel.vue',
+  'src/components/SidebarMarginaliaPanel.vue',
+  'src/components/SidebarPresetsPanel.vue',
+  'src/components/StaffSymbolsPanel.vue',
+  'src/components/StaffAssignmentCard.vue',
+  'src/components/StaffPresetPicker.vue',
+  'src/components/BracketsSidebar.vue',
 ]
 
 // src/css/tokens.css is the token *source* — hex belongs there and it is

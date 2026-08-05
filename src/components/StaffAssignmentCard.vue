@@ -1,7 +1,7 @@
 <template>
   <div
-    class="rounded border border-gray-200 bg-gray-50 transition-colors"
-    :class="isHovered ? 'border-blue-300 bg-blue-50/50' : ''"
+    class="rounded border border-border-hairline bg-surface-muted transition-colors"
+    :class="isHovered ? 'border-accent bg-surface-muted' : ''"
     @mouseenter="onHover(staff.id)"
     @mouseleave="onHover(null)"
   >
@@ -10,9 +10,9 @@
       class="flex w-full items-center justify-between px-2 py-2 text-left"
       @click="toggleCollapse(staff.id)"
     >
-      <span class="text-xs font-medium text-gray-600">Staff {{ index + 1 }}</span>
+      <span class="text-xs font-medium text-text-subtle">Staff {{ index + 1 }}</span>
       <svg
-        :class="['h-3.5 w-3.5 text-gray-400 transition-transform', isCollapsed ? '' : 'rotate-180']"
+        :class="['h-3.5 w-3.5 text-text-muted transition-transform', isCollapsed ? '' : 'rotate-180']"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -35,7 +35,7 @@
         :staff-id="staff.id"
       />
 
-      <div class="mb-1 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+      <div class="mb-1 text-[11px] font-medium uppercase tracking-wide text-text-muted">
         ...or choose custom name
       </div>
 
@@ -104,12 +104,12 @@
         @insert-symbol="insertNameSymbolForField"
       />
 
-      <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
+      <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-subtle">
         <label class="flex cursor-pointer items-center gap-1.5">
           <input
             v-model="staff.showFullName"
             type="checkbox"
-            class="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            class="h-3.5 w-3.5 rounded border-border-control text-accent focus:ring-accent"
           />
           Show Full Name
         </label>
@@ -117,7 +117,7 @@
           <input
             v-model="staff.showAbbreviatedName"
             type="checkbox"
-            class="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            class="h-3.5 w-3.5 rounded border-border-control text-accent focus:ring-accent"
           />
           Show Abbreviated Name
         </label>
@@ -140,8 +140,8 @@
 
       <div class="mt-2 flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs text-gray-600">Space after staff</p>
-          <p class="text-xs text-gray-400">
+          <p class="text-xs text-text-subtle">Space after staff</p>
+          <p class="text-xs text-text-muted">
             {{ hasFollowingStaff ? `Between staff ${index + 1} and ${index + 2}` : 'No following staff in this system' }}
           </p>
         </div>

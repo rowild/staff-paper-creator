@@ -1,8 +1,8 @@
 <template>
   <div class="flex flex-col gap-4 px-3 py-2">
     <header>
-      <h2 class="text-xl font-bold text-gray-800">Presets</h2>
-      <p class="mt-1 text-xs text-gray-500">Built-in templates and your saved presets.</p>
+      <h2 class="text-xl font-bold text-text-strong">Presets</h2>
+      <p class="mt-1 text-xs text-text-muted">Built-in templates and your saved presets.</p>
     </header>
 
     <div v-if="uninstalledCount > 0" class="flex items-center gap-2">
@@ -10,28 +10,28 @@
         type="button"
         @click="openInstallModal"
         v-tooltip="'Install presets that are not currently shown'"
-        class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
+        class="inline-flex items-center gap-1.5 rounded-md border border-border-control px-2.5 py-1.5 text-xs font-medium text-text-body transition-colors hover:bg-surface-muted"
       >
         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m0-16l-6 6m6-6l6 6M4 17h16" />
         </svg>
         Install presets
       </button>
-      <span class="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+      <span class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-accent">
         {{ uninstalledCount }} hidden
       </span>
     </div>
 
-    <p v-if="presetsError" class="text-xs text-red-600">{{ presetsError }}</p>
+    <p v-if="presetsError" class="text-xs text-danger">{{ presetsError }}</p>
     <div class="flex flex-col gap-2">
-      <div v-for="folder in presetFolders" :key="folder.id" class="rounded-lg border border-gray-200 bg-gray-50">
+      <div v-for="folder in presetFolders" :key="folder.id" class="rounded-lg border border-border-hairline bg-surface-muted">
         <button
           type="button"
           class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left"
           @click="togglePresetFolder(folder.id)"
         >
           <span class="flex min-w-0 items-center gap-2">
-            <svg class="h-4 w-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-4 w-4 shrink-0 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -39,14 +39,14 @@
                 d="M3 7.5A2.5 2.5 0 015.5 5H10l2 2h6.5A2.5 2.5 0 0121 9.5v7A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5v-9z"
               />
             </svg>
-            <span class="truncate text-xs font-medium text-gray-700">{{ folder.label }}</span>
+            <span class="truncate text-xs font-medium text-text-body">{{ folder.label }}</span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
-            <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-gray-500">
+            <span class="rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-text-muted">
               {{ folder.items.length }}
             </span>
             <svg
-              :class="['h-3.5 w-3.5 text-gray-400 transition-transform', openPresetFolderId === folder.id ? 'rotate-180' : '']"
+              :class="['h-3.5 w-3.5 text-text-muted transition-transform', openPresetFolderId === folder.id ? 'rotate-180' : '']"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -56,9 +56,9 @@
           </span>
         </button>
 
-        <div v-show="openPresetFolderId === folder.id" class="border-t border-gray-200 px-3 pb-3 pt-2">
-          <p v-if="folder.isLoading" class="text-xs text-gray-500">Loading presets…</p>
-          <p v-else-if="folder.items.length === 0" class="text-xs text-gray-500">
+        <div v-show="openPresetFolderId === folder.id" class="border-t border-border-hairline px-3 pb-3 pt-2">
+          <p v-if="folder.isLoading" class="text-xs text-text-muted">Loading presets…</p>
+          <p v-else-if="folder.items.length === 0" class="text-xs text-text-muted">
             {{ folder.emptyMessage }}
           </p>
           <div v-else class="flex flex-col gap-2">
@@ -70,13 +70,13 @@
               :class="[
                 'flex w-full items-center justify-between gap-2 rounded border px-3 py-2 text-left transition-colors',
                 activePresetId === preset.id
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/40',
+                  ? 'border-accent bg-surface-muted'
+                  : 'border-border-hairline bg-surface hover:border-accent hover:bg-surface-muted',
               ]"
             >
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-medium text-gray-800">{{ preset.name }}</div>
-                <div class="mt-1 text-xs text-gray-500">
+                <div class="text-sm font-medium text-text-strong">{{ preset.name }}</div>
+                <div class="mt-1 text-xs text-text-muted">
                   {{ folder.metaLabel(preset) }}
                 </div>
               </div>
@@ -85,7 +85,7 @@
                 type="button"
                 @click.stop="requestUninstall(preset.id, preset.name)"
                 v-tooltip="'Remove from sidebar (can reinstall anytime)'"
-                class="shrink-0 rounded p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                class="shrink-0 rounded p-1 text-text-muted transition-colors hover:bg-surface-muted hover:text-danger"
                 aria-label="Remove preset"
               >
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
