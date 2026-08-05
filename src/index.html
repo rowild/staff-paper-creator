@@ -5,8 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Paper Creator</title>
     <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <script>
+      // Runs before first paint so a dark-preference user never sees a light flash.
+      // Mirrors resolveTheme() in src/utils/themeStorage.js — keep the two in sync.
+      (function () {
+        try {
+          var stored = localStorage.getItem('staff-paper-creator:theme')
+          var preference = ['system', 'light', 'dark'].indexOf(stored) === -1 ? 'system' : stored
+          var dark = preference === 'dark' || (
+            preference === 'system' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          )
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (error) {
+          /* storage unavailable — fall through to the light theme */
+        }
+      })()
+    </script>
   </head>
-  <body class="bg-gray-50">
+  <body class="bg-surface-sunken">
     <div id="app"></div>
     <script type="module" src="/main.js"></script>
   </body>
