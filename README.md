@@ -24,13 +24,18 @@ This app renders configurable blank staff paper for print. The current codebase 
 - A reusable `custom-brace-v1` connector with per-group geometry options
 - Reusable custom `SINGLE` and `DOUBLE` vertical-line connectors with explicit thickness, gap, and offset control
 - Human-facing spacing controls through `gapAfter` on staves and `spaceAfter` on groups
+- Adaptive vertical fitting that preserves requested stave and system counts across every paper size and orientation
+- Linked requested/effective layout controls that visibly report page-constrained spacing
+- Fixed popover sliders for compact, immediate numeric layout editing
+- A narrow, icon-first Quick Presets drawer for orientation, paper size, and stave count
 - Separate full-name and abbreviated-name visibility toggles for both instrument and group labels
 - Built-in keyboard, vocal, piano, and orchestral templates with template-specific connector geometry
+- Consent-gated, self-hosted Matomo analytics with equal accept/reject choices and a persistent withdrawal control
 
 ## Stack
 
 - Vue 3 with Composition API
-- Vite 7
+- Vite 8
 - VexFlow 5
 - Tailwind CSS 4
 - XState 5
@@ -55,7 +60,7 @@ pnpm test
 pnpm test:watch
 ```
 
-The Vite root is [`src/index.html`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/index.html), so the app runs from the `src` directory rather than the repository root.
+The Vite root is [`src/index.html`](src/index.html), so the app runs from the `src` directory rather than the repository root.
 
 ## Project Structure
 
@@ -65,9 +70,9 @@ src/
   components/                Sidebar and dialog UI
   composables/               Canvas events, hit detection, app mode
   css/app.css                Tailwind entrypoint and custom CSS
-  js/paperUtils.js           Paper size and staff layout calculations
+  js/paperUtils.js           Paper-size and margin calculations
   machines/                  XState interaction machine
-  utils/                     Geometry, presets, instruments, storage helpers
+  utils/                     Staff fitting, geometry, presets, consent, and storage helpers
 public/                      Static assets
 dist/                        Production build output
 .claude/                     Local plans, agents, and project notes
@@ -77,7 +82,7 @@ dist/                        Production build output
 
 Current baseline:
 
-- `pnpm test` passes with 65 tests
+- `pnpm test` passes with 120 tests across 11 test files (verified 2026-08-05)
 - `pnpm build` succeeds
 
 Vitest specs live alongside the source under `src/`.
@@ -87,7 +92,7 @@ Vitest specs live alongside the source under `src/`.
 - VexFlow 5 uses camelCase option names such as `spacingBetweenLinesPx`
 - The application is JavaScript-only; there is no TypeScript setup
 - IndexedDB preset storage uses the project key `staff-paper-creator`
-- The main UI font is Rajdhani, with controls and tooltips using the same typeface
+- The UI uses a local system-font stack and makes no pre-consent font request to a third party
 - The page itself does not scroll during editing; canvas overflow is contained inside `#staff-container`
 - Oversized canvas layouts can be panned by dragging inside the staff viewport
 - Text formatting supports multi-select bold, italic, underline, and strike-through styling
@@ -96,6 +101,13 @@ Vitest specs live alongside the source under `src/`.
 - Spread-evenly mode now preserves explicit staff/group gaps and distributes only the remaining vertical space
 - Staff and group names now follow the rendered system indentation instead of remaining page-anchored
 - Clicking the same staff twice in Brackets mode creates a single-staff connector
+- Both the Quick Presets drawer and the configuration drawer start closed to keep the paper preview unobstructed
+
+## Privacy and Analytics
+
+Matomo site ID 8 is loaded from `https://matomo.rowild.at/` only after explicit analytics consent. Before consent or after rejection, no Matomo script, tracking request, or analytics cookie is used. The banner gives accept and reject equal prominence, Do Not Track is respected, and the saved preference expires after six months. The **Cookies** link in the configuration drawer footer reopens the consent dialog so analytics consent can be withdrawn at any time.
+
+The implementation lives in [CookieConsent.vue](src/components/CookieConsent.vue) and [analyticsConsent.js](src/utils/analyticsConsent.js). The full visitor-facing disclosure is available from the consent dialog. Production operators must also keep the Matomo server's IP-anonymisation, access controls, and report-retention settings aligned with that disclosure.
 
 ## Built-in Templates
 
@@ -128,9 +140,9 @@ VexFlow's native brace is not configurable through a public API. In the installe
 
 ### Where It Lives
 
-- Connector registry and renderers: [src/utils/connectors.js](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/utils/connectors.js)
-- Group defaults and template usage: [src/utils/builtInPresets.js](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/utils/builtInPresets.js)
-- Group normalization and canvas dispatch: [src/App.vue](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/src/App.vue)
+- Connector registry and renderers: [src/utils/connectors.js](src/utils/connectors.js)
+- Group defaults and template usage: [src/utils/builtInPresets.js](src/utils/builtInPresets.js)
+- Group normalization and canvas dispatch: [src/App.vue](src/App.vue)
 
 ### How It Works
 
@@ -465,6 +477,6 @@ The only requirement is that your `connectors.js` file exports the same registry
 
 ## Related Docs
 
-- [`CLAUDE.md`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/CLAUDE.md)
-- [`FEATURES.md`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/FEATURES.md)
-- [`Knowledgebase.md`](/Users/robertwildling/Desktop/_WWW/_STAFF-PAPER-CREATOR/staff-paper-creator/Knowledgebase.md)
+- [`AGENTS.md`](AGENTS.md)
+- [`FEATURES.md`](FEATURES.md)
+- [`Knowledgebase.md`](Knowledgebase.md)

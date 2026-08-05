@@ -17,8 +17,6 @@ import { createMachine, assign } from 'xstate'
  *   - selectingEnd: First stave selected, waiting for end stave
  *   - bracketSelected: A bracket is selected (show handles)
  *   - draggingHandle: Resizing a bracket via handle
- * - textMode: (future) Text box editing
- * - annotationsMode: (future) Annotations
  */
 export const interactionMachine = createMachine({
   id: 'interaction',
@@ -244,24 +242,6 @@ export const interactionMachine = createMachine({
             }
           }
         }
-      }
-    },
-    
-    // ═══════════════════════════════════════════════════════════════════
-    // TEXT MODE - (Future) Text box editing
-    // ═══════════════════════════════════════════════════════════════════
-    textMode: {
-      on: {
-        EXIT_MODE: 'configMode'
-      }
-    },
-    
-    // ═══════════════════════════════════════════════════════════════════
-    // ANNOTATIONS MODE - (Future) Annotations
-    // ═══════════════════════════════════════════════════════════════════
-    annotationsMode: {
-      on: {
-        EXIT_MODE: 'configMode'
       }
     }
   }

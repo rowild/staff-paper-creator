@@ -39,7 +39,7 @@
                 d="M3 7.5A2.5 2.5 0 015.5 5H10l2 2h6.5A2.5 2.5 0 0121 9.5v7A2.5 2.5 0 0118.5 19h-13A2.5 2.5 0 013 16.5v-9z"
               />
             </svg>
-            <span class="truncate text-sm font-medium text-gray-700">{{ folder.label }}</span>
+            <span class="truncate text-xs font-medium text-gray-700">{{ folder.label }}</span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
             <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-gray-500">

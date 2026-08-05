@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-08-05
+
+### Added
+- Explicit, consent-gated Matomo tracking for site ID 8 with equal accept/reject choices, Do Not Track support, six-month preference renewal, and a persistent withdrawal/settings control.
+- Visitor-facing analytics, cookie, data-processing, and rights information in the consent dialog.
+- Unit coverage proving that Matomo is not loaded before consent and that withdrawal requests cookie deletion.
+- A narrow, icon-first Quick Presets drawer for orientation, paper size, and a 1–40 stave-count control, with the app version rotated at the drawer base.
+- Reusable fixed popover vertical sliders that update the preview immediately without reflowing the surrounding drawer layout.
+- Requested-versus-rendered feedback for page-constrained spatium, system spacing, and inter-stave spacing.
+
+### Changed
+- Updated all direct dependencies and development dependencies to their latest compatible releases, including Vue 3.5.41, Tailwind CSS 4.3.3, XState 5.32.5, Vitest 4.1.10, and Vite 8.2.0.
+- Converted the Vite and Vitest configuration files to explicit ESM and updated the Vite path resolution for native config-loader compatibility.
+- Replaced compact plus/input/minus controls with vertical sliders for stave count, systems, system spacing, spatium, staff headroom/footroom, and inter-stave spacing; page margins retain directional steppers.
+- Increased staff headroom and footroom controls to a maximum of 30 line units.
+- Made vertical layout parameters respond bidirectionally through reversible requested and effective values, preserving user intent when constraints later relax.
+- Changed page fitting to preserve the requested number of staves and systems on every supported format and orientation by compressing gaps first and staff geometry only when required.
+- Moved the Quick Presets toggle beside the app title, made both drawers initially closed, constrained the mobile configuration drawer to 80% of the viewport, and moved the renamed **Cookies** link into its lower-right footer.
+- Normalized compact text sizing and right alignment across action buttons, accordion headings, select fields, modal headings, configuration rows, and responsive header/footer controls.
+- Restored consistent square icon controls and flex-centered plus/minus glyphs while keeping readable regular-sized field values.
+- Simplified zoom and render-option popovers and gave the active render choices their own button state without a surrounding group border.
+- Removed dead paper and geometry helpers, unreachable interaction states, unused composable APIs, stale watchers, debug logging, and redundant connector controls.
+- Consolidated serializable cloning, marginalia defaults, coordinate conversion, render-context adapters, connector defaults, and stepper hold-repeat behavior.
+- Simplified print CSS, removed obsolete HTML metadata, and replaced external Google Fonts with a local system-font stack.
+- Removed the unused Vue Test Utils dependency and its 48-package transitive dependency chain.
+
+### Fixed
+- Prevented A5, B-series, Letter, Legal, Tabloid, and other constrained layouts from silently dropping requested staves or letting the final stave collide with the page edge.
+- Clarified that `0px` inter-stave spacing means no extra gap beyond each stave's requested headroom and footroom, which still contribute visible separation.
+- Kept effective layout values synchronized after changing stave count, system count, page format, orientation, margins, or related spacing controls.
+- Prevented slider popovers from displacing nearby fields and corrected mobile header/footer rules that stacked buttons or allowed the Cookies control to cover view utilities.
+- Aligned Number of Systems and System indentations values with the other right-aligned configuration controls and normalized spacing below the inter-stave label.
+
+### Security
+- Removed tracked machine-specific settings, an obsolete settings backup, and a plaintext MCP credential file; local versions of those files are now ignored.
+- Removed pre-consent requests to Google Fonts and prevented Matomo script or tracking requests before explicit opt-in.
+
 ## [0.2.4] - 2026-04-06
 
 ### Added

@@ -145,13 +145,13 @@
             {{ hasFollowingStaff ? `Between staff ${index + 1} and ${index + 2}` : 'No following staff in this system' }}
           </p>
         </div>
-        <StepperControl
+        <VerticalSliderControl
           :model-value="staffGapOverride"
-          :editable="false"
-          :decrement-disabled="!hasFollowingStaff || staffGapOverride <= 0"
-          :increment-disabled="!hasFollowingStaff || staffGapOverride >= 200"
-          :decrement="(value) => value - 5"
-          :increment="(value) => value + 5"
+          :aria-label="`Space after staff ${index + 1}`"
+          :min="0"
+          :max="200"
+          :step="5"
+          :disabled="!hasFollowingStaff"
           :value-formatter="() => hasFollowingStaff ? `${staffGapOverride}px` : 'n/a'"
           @update:model-value="(value) => updateGapOverride(index, value - staffGapOverride)"
         />
@@ -164,9 +164,9 @@
 import { computed } from 'vue'
 import AxisOffsetRow from './AxisOffsetRow.vue'
 import NameSymbolButtonRow from './NameSymbolButtonRow.vue'
-import StepperControl from './StepperControl.vue'
 import StaffPresetPicker from './StaffPresetPicker.vue'
 import StaffSymbolsPanel from './StaffSymbolsPanel.vue'
+import VerticalSliderControl from './VerticalSliderControl.vue'
 
 const props = defineProps({
   activePresetSearchStaffId: {

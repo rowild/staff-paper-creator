@@ -1,5 +1,5 @@
-export const TEXT_STYLE_ORDER = Object.freeze(['bold', 'italic', 'underline', 'strikethrough'])
-export const TEXT_DECORATION_STYLES = Object.freeze(['underline', 'strikethrough'])
+const TEXT_STYLE_ORDER = Object.freeze(['bold', 'italic', 'underline', 'strikethrough'])
+const TEXT_DECORATION_STYLES = Object.freeze(['underline', 'strikethrough'])
 
 export const TEXT_STYLE_OPTIONS = Object.freeze([
   { value: 'bold', label: 'Bold', tooltip: 'Bold' },

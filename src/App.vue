@@ -7,32 +7,8 @@
       :modes="sidebarModes"
       @mode-change="handleSidebarModeChange"
     >
-      <template #format-bar>
-        <QuickFormatBar />
-      </template>
-
       <template #header>
         <div class="flex items-center justify-start gap-2 px-3 py-2">
-          <button
-            type="button"
-            @click="selectedOrientation = selectedOrientation === 'portrait' ? 'landscape' : 'portrait'"
-            v-tooltip="selectedOrientation === 'portrait' ? 'Switch to landscape' : 'Switch to portrait'"
-            :aria-label="selectedOrientation === 'portrait' ? 'Switch to landscape' : 'Switch to portrait'"
-            class="sidebar-action-button sidebar-action-button-secondary"
-          >
-            <svg
-              class="h-3.5 w-3.5"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect v-if="selectedOrientation === 'portrait'" x="3" y="1" width="10" height="14" rx="1" />
-              <rect v-else x="1" y="3" width="14" height="10" rx="1" />
-            </svg>
-          </button>
           <button
             type="button"
             @click="showDebugOverlay = !showDebugOverlay"
@@ -81,7 +57,7 @@
         <div v-if="activeSidebarUtilityDrawer"
           class="sidebar-utility-drawer rounded-lg border border-gray-200 bg-white shadow-2xl">
           <div class="flex items-center justify-between border-b border-gray-200 px-3 py-2">
-            <div class="text-xs font-semibold uppercase tracking-wide text-gray-700">
+            <div class="sidebar-mode-label font-medium text-gray-700">
               {{ activeSidebarUtilityDrawer === 'zoom' ? 'Zoom' : 'Render mode' }}
             </div>
             <button type="button" @click="closeSidebarUtilityDrawer"
@@ -113,13 +89,13 @@
           </div>
 
           <div v-else class="p-3">
-            <div class="grid grid-cols-2 gap-1.5 rounded-md border border-gray-200 bg-gray-50 p-1">
+            <div class="grid grid-cols-2 gap-1.5">
               <button v-for="option in renderModeOptions" :key="option.value" type="button"
                 @click="renderMode = option.value" :aria-label="`Use ${option.label} rendering`" :class="[
-                  'inline-flex h-8 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-1 focus:ring-blue-500',
+                  'inline-flex h-8 items-center justify-center rounded-md border px-1.5 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-1 focus:ring-blue-500',
                   renderMode === option.value
-                    ? 'bg-slate-800 text-white shadow-sm'
-                    : 'text-gray-600 hover:bg-white hover:text-gray-900'
+                    ? 'border-slate-800 bg-slate-800 text-white shadow-sm'
+                    : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900'
                 ]">
                 {{ option.label }}
               </button>
@@ -130,21 +106,6 @@
 
       <template #footer>
         <div class="flex items-center justify-between gap-2 px-3 py-2">
-          <button
-            type="button"
-            @click="sidebarMode = sidebarMode === 'presets' ? 'config' : 'presets'"
-            v-tooltip="sidebarMode === 'presets' ? 'Close presets' : 'Browse built-in and saved presets'"
-            :aria-label="sidebarMode === 'presets' ? 'Close presets' : 'Open presets'"
-            :class="[
-              'shrink-0 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
-              sidebarMode === 'presets'
-                ? 'bg-gray-800 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            ]"
-          >
-            Presets
-          </button>
-
           <div class="flex items-center gap-2">
           <button type="button" @click="toggleSidebarUtilityDrawer('zoom')" v-tooltip="'Zoom controls'" :class="[
             'sidebar-footer-button',
@@ -164,9 +125,12 @@
             </svg>
           </button>
           </div>
+          <CookieConsent />
         </div>
       </template>
     </BaseSidebar>
+
+    <QuickFormatBar :is-open="isQuickPresetsOpen" :version="version" />
 
     <!-- Main Content Area -->
     <main class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300"
@@ -186,21 +150,28 @@
       </div>
 
       <!-- Header -->
-      <header class="mb-1 px-2 pb-4 pt-3 pr-10 print-hidden">
+      <header class="mb-1 flex items-center gap-2 px-2 pb-2 pt-3 pr-10 print-hidden">
+        <button
+          type="button"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 shadow-sm hover:border-slate-400 hover:text-slate-900"
+          :aria-expanded="isQuickPresetsOpen"
+          aria-controls="quick-presets-drawer"
+          :aria-label="isQuickPresetsOpen ? 'Close quick presets' : 'Open quick presets'"
+          v-tooltip="isQuickPresetsOpen ? 'Close quick presets' : 'Open quick presets'"
+          @click="isQuickPresetsOpen = !isQuickPresetsOpen"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path v-if="isQuickPresetsOpen" d="m10 3-5 5 5 5" />
+            <path v-else d="m6 3 5 5-5 5" />
+          </svg>
+        </button>
         <h1 class="text-[1.55rem] font-bold leading-none text-gray-800">
           Staff paper creator
-          <span class="ml-2 text-xs font-normal leading-none text-gray-500">v{{ version }}</span>
         </h1>
       </header>
 
       <!-- Canvas Section -->
       <section class="flex min-h-0 min-w-0 flex-1 flex-col px-2">
-        <div class="mb-3 -mt-1 flex flex-wrap items-start justify-between gap-3 text-sm text-gray-600 print-hidden">
-          <div class="flex flex-col gap-0.5 leading-tight">
-            <span>Format: {{ selectedPaperSize }} {{ selectedOrientation }} ({{ displayPaperSize }})</span>
-            <span>Staves: {{ staffCountText }}</span>
-          </div>
-        </div>
         <div ref="staffContainerRef" id="staff-container" :class="[
           'flex min-h-0 flex-1 min-w-0 w-full items-stretch justify-center overflow-auto',
           isViewportPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
@@ -226,10 +197,15 @@
                     class="print-hidden text-xs font-medium uppercase tracking-wide text-gray-500">
                     Page {{ page.pageIndex + 1 }}
                   </div>
-                  <div class="staff-page-frame bg-white shadow-lg" :style="{
+                  <div class="staff-page-frame relative bg-white shadow-lg" :style="{
                     width: canvasDisplayWidth + 'px',
                     height: canvasDisplayHeight + 'px'
                   }">
+                    <div class="paper-format-label print-hidden">
+                      <span>{{ selectedPaperSize }} · {{ selectedOrientation }} · {{ displayPaperSize }}</span>
+                      <span class="paper-format-divider" aria-hidden="true">/</span>
+                      <span>{{ staffCountText }} staves</span>
+                    </div>
                     <component :is="renderMode === RENDER_MODES.CANVAS ? 'canvas' : 'div'"
                       :ref="(element) => setSurfaceRef(element, page.pageIndex)" class="staff-page-surface"
                       :data-render-width="paperDimensions.width" :data-render-height="paperDimensions.height" :style="{
@@ -262,23 +238,33 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, provide, ref, toRaw, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, provide, ref, toRaw, watch } from 'vue'
 import { Renderer, Stave, Barline } from 'vexflow'
 import { PAPER_SIZES, calculatePaperDimensions } from './js/paperUtils.js'
 import { useAppMode } from './composables/useAppMode.js'
-import { useHitDetection, ELEMENT_TYPES, clearRegistry, registerElement } from './composables/useHitDetection.js'
+import { ELEMENT_TYPES, clearRegistry, findElementAt, registerElement } from './composables/useHitDetection.js'
 import { useCanvasEvents } from './composables/useCanvasEvents.js'
 import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
-import { createConnectorRenderer, normalizeConnectorOptions, normalizeConnectorVariant } from './utils/connectors.js'
+import {
+  createConnectorRenderer,
+  getDefaultConnectorVariantForType,
+  normalizeConnectorOptions,
+  normalizeConnectorVariant,
+} from './utils/connectors.js'
+import { cloneSerializable } from './utils/clone.js'
+import { getRenderCoordinates } from './utils/coordinates.js'
 import { INSTRUMENT_PRESETS, findInstrumentPresetByName, getDefaultClefForInstrument, matchesInstrumentQuery } from './utils/instruments.js'
+import { createMarginaliaState, MARGINALIA_FIELD_SPECS } from './utils/marginalia.js'
 import { NAME_SYMBOL_OPTIONS, insertTextAtInputSelection } from './utils/nameSymbols.js'
 import { listStaffPaperPresets, saveStaffPaperPreset, getInstalledPresetIds, installAllPresets, installPreset, uninstallPreset } from './utils/presetStorage.js'
 import {
   buildBaseGapOverrides,
   buildGroupGapExtras,
   buildZeroGapOverrides,
+  calculateGapCompressionScale,
   createStaffGapSequence,
-  fitGapSequenceToHeight,
+  fitStaffLayoutToHeight,
+  fitSystemSpacingToHeight,
   getNormalizedStaffGapAfter,
   normalizeGapOverrides,
   resolveSystemSpacing,
@@ -286,11 +272,21 @@ import {
 import {
   buildStaffMetrics,
   calculateTotalStaffHeight,
+  getMinimumEffectiveGlobalSpatium,
   resolveStaffClefScale,
 } from './utils/staffMetrics.js'
 import { alignSystemStaveModifiers, applyStaffModifiersToStave } from './utils/staveModifiers.js'
+import {
+  isCanvas2DContext,
+  setRenderContextFillStyle,
+  setRenderContextFont,
+  setRenderContextLineDash,
+  setRenderContextLineWidth,
+  setRenderContextStrokeStyle,
+} from './utils/renderContext.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
 import BaseSidebar from './components/BaseSidebar.vue'
+import CookieConsent from './components/CookieConsent.vue'
 import QuickFormatBar from './components/QuickFormatBar.vue'
 import SavePresetDialog from './components/SavePresetDialog.vue'
 import InstallPresetModal from './components/InstallPresetModal.vue'
@@ -298,71 +294,9 @@ import SidebarPanelContent from './components/SidebarPanelContent.vue'
 import { sidebarPanelContextKey } from './composables/sidebarPanelContext.js'
 import packageJson from '../package.json'
 
-const currentInstance = getCurrentInstance()
-
-if (!currentInstance) {
-  throw new Error('App setup instance is not available.')
-}
-
 const version = packageJson.version
 const DPI = 150
 const MARGINALIA_FRAME_GAP = 24
-const MARGINALIA_BORDER_COLOR = '#666666'
-const MARGINALIA_FIELD_SPECS = Object.freeze({
-  title: {
-    label: 'Title',
-    placeholder: 'Title',
-    defaultAlign: 'left',
-    defaultFontFamily: 'Georgia, serif',
-    defaultFontSize: 28,
-    fontWeight: '700',
-    fontStyle: 'normal',
-    gapAfter: 4,
-  },
-  subtitle: {
-    label: 'Subtitle',
-    placeholder: 'Subtitle',
-    defaultAlign: 'left',
-    defaultFontFamily: 'Georgia, serif',
-    defaultFontSize: 16,
-    fontWeight: 'normal',
-    fontStyle: 'italic',
-    gapAfter: 18,
-  },
-  lyricist: {
-    label: 'Lyricist',
-    placeholder: 'lyricist: name',
-    defaultAlign: 'left',
-    defaultFontFamily: 'Georgia, serif',
-    defaultFontSize: 14,
-    fontWeight: 'normal',
-    fontStyle: 'normal',
-    gapAfter: 0,
-    prefix: 'lyricist',
-  },
-  composer: {
-    label: 'Composer',
-    placeholder: 'composer: name',
-    defaultAlign: 'right',
-    defaultFontFamily: 'Georgia, serif',
-    defaultFontSize: 14,
-    fontWeight: 'normal',
-    fontStyle: 'normal',
-    gapAfter: 8,
-    prefix: 'composer',
-  },
-  arranger: {
-    label: 'Arranger',
-    placeholder: 'arranger: name',
-    defaultAlign: 'right',
-    defaultFontFamily: 'Georgia, serif',
-    defaultFontSize: 14,
-    fontWeight: 'normal',
-    fontStyle: 'normal',
-    gapAfter: 0,
-    prefix: 'arranger',
-  },
-})
 const MARGINALIA_RIGHT_ORDER = Object.freeze(['composer', 'arranger'])
 const MARGINALIA_SIDEBAR_ORDER = Object.freeze(['title', 'subtitle', 'composer', 'lyricist', 'arranger'])
 const marginaliaFieldOptions = Object.freeze(
@@ -379,60 +313,12 @@ const MARGINALIA_ALIGNMENT_OPTIONS = Object.freeze([
   { value: 'right', label: 'Right' },
 ])
 
-const createMarginaliaField = (fieldKey, content = '') => {
-  const spec = MARGINALIA_FIELD_SPECS[fieldKey]
-  const defaultTextStyles = resolveTextStyles({
-    fontWeight: spec.fontWeight,
-    fontStyle: spec.fontStyle,
-  })
-
-  return {
-    content,
-    x: 0,
-    y: 0,
-    fontFamily: spec.defaultFontFamily,
-    fontSize: spec.defaultFontSize,
-    textStyles: [...defaultTextStyles],
-    align: spec.defaultAlign,
-    prefixText: spec.prefix || '',
-    prefixX: 0,
-    prefixY: 0,
-    prefixFontFamily: spec.defaultFontFamily,
-    prefixFontSize: spec.defaultFontSize,
-    prefixTextStyles: [...defaultTextStyles],
-  }
-}
-
-const createMarginaliaState = (input = {}) => ({
-  title: {
-    ...createMarginaliaField('title'),
-    ...(input.title || {}),
-  },
-  subtitle: {
-    ...createMarginaliaField('subtitle'),
-    ...(input.subtitle || {}),
-  },
-  lyricist: {
-    ...createMarginaliaField('lyricist'),
-    ...(input.lyricist || {}),
-  },
-  composer: {
-    ...createMarginaliaField('composer'),
-    ...(input.composer || {}),
-  },
-  arranger: {
-    ...createMarginaliaField('arranger'),
-    ...(input.arranger || {}),
-  },
-})
-
 // Layout constants
 const CANVAS_CONTAINER_HORIZONTAL_PADDING = 32
 const CANVAS_CONTAINER_VERTICAL_PADDING = 32
 const CANVAS_PAGE_GAP = 24
 const BRACKET_STAFF_GAP_SPATIUM = 0.5
 const BRACKET_EXTRA_LEFT_PX = 1
-const NAME_TO_CONNECTOR_SPATIUM = 2
 const HANDLE_RADIUS = 8
 const STAFF_HIT_PADDING_LEFT = 32
 const BRACKET_HIGHLIGHT_PADDING_X = 18
@@ -752,7 +638,8 @@ const SIDEBAR_WIDTH = 400
 const SIDEBAR_OVERLAY_BREAKPOINT = 1024
 
 // UI state
-const drawerOpen = ref(true) // Side drawer open by default
+const drawerOpen = ref(false)
+const isQuickPresetsOpen = ref(false)
 const isSidebarOverlay = ref(false)
 const activeSidebarUtilityDrawer = ref(null)
 
@@ -760,6 +647,20 @@ const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
 const selectedStaffOption = ref('12')
 const customStaffCountInput = ref('')
+const setStaffCount = (value) => {
+  const numericValue = Number(value)
+  if (!Number.isFinite(numericValue)) return
+
+  const nextCount = Math.min(200, Math.max(1, Math.round(numericValue)))
+  if (staffPresetOptions.includes(nextCount)) {
+    selectedStaffOption.value = String(nextCount)
+    customStaffCountInput.value = ''
+    return
+  }
+
+  customStaffCountInput.value = String(nextCount)
+  selectedStaffOption.value = 'custom'
+}
 const RIGHT_BARLINE_SPAN_MODES = Object.freeze({
   GROUPS_ONLY: 'groups-only',
   FULL_SCORE: 'full-score',
@@ -829,18 +730,6 @@ const getSurfaceRenderSize = (surface) => {
   }
 }
 
-const toSurfaceCoords = (event, surface) => {
-  const rect = surface.getBoundingClientRect()
-  const { width, height } = getSurfaceRenderSize(surface)
-  const scaleX = width / rect.width
-  const scaleY = height / rect.height
-
-  return {
-    x: (event.clientX - rect.left) * scaleX,
-    y: (event.clientY - rect.top) * scaleY,
-  }
-}
-
 const canPanViewport = (element) => {
   if (!element) return false
   return element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight
@@ -853,7 +742,7 @@ const isInteractiveCanvasTarget = (event) => {
   if (!activeSurface) return false
   if (event.target !== activeSurface && !activeSurface.contains(event.target)) return false
 
-  const coords = toSurfaceCoords(event, activeSurface)
+  const coords = getRenderCoordinates(event, activeSurface, getSurfaceRenderSize)
   return Boolean(findElementAt(coords.x, coords.y))
 }
 
@@ -1001,9 +890,9 @@ const closeSidebarUtilityDrawer = () => {
 }
 
 const handleGlobalKeydown = (event) => {
-  if (event.key === 'Escape' && activeSidebarUtilityDrawer.value) {
-    closeSidebarUtilityDrawer()
-  }
+  if (event.key !== 'Escape') return
+  if (activeSidebarUtilityDrawer.value) closeSidebarUtilityDrawer()
+  else if (isQuickPresetsOpen.value) isQuickPresetsOpen.value = false
 }
 
 const isStaffCardCollapsed = (staffId) => collapsedStaffCards.value[staffId] !== false
@@ -1040,7 +929,6 @@ const setStaffTextInputRef = (staffId, field, element) => {
 
 // Initialize the app mode composable (XState integration)
 const {
-  isConfigMode,
   isBracketsMode,
   isSelectingEnd,
   isBracketSelected,
@@ -1062,7 +950,7 @@ const {
 // Handle bracket resize on drag end
 const handleDragEnd = (handle, position) => {
   const bracketId = handle.bracketId
-  const group = cloneValue(groups.value.find(g => g.id === bracketId))
+  const group = cloneSerializable(toRaw(groups.value.find(g => g.id === bracketId)))
 
   if (!group) return
 
@@ -1113,19 +1001,8 @@ const handleDragEnd = (handle, position) => {
     const dragDelta = handle.center.x - position.x  // Positive = dragged left
     const newOffset = currentOffset + dragDelta
 
-    console.log('[HORIZONTAL DRAG END] Debug info:')
-    console.log('  handle.center.x:', handle.center.x)
-    console.log('  position.x (mouse release):', position.x)
-    console.log('  currentOffset:', currentOffset)
-    console.log('  dragDelta:', dragDelta)
-    console.log('  newOffset (before clamp):', newOffset)
-
     // Limit offset to reasonable range (0 to 50 pixels left)
     group.xOffset = Math.max(0, Math.min(50, newOffset))
-
-    console.log('  group.xOffset (after clamp):', group.xOffset)
-    console.log('  group.id:', group.id)
-
   }
 
   syncGroupsAcrossSystems(
@@ -1177,7 +1054,7 @@ function syncGroupsAcrossSystems(sourceGroups = []) {
 
   systems.value = systems.value.map(system => ({
     ...system,
-    groups: cloneValue(normalizedGroups),
+    groups: cloneSerializable(toRaw(normalizedGroups)),
   }))
 }
 
@@ -1189,7 +1066,7 @@ watch(systemsPerPage, (newCount, oldCount) => {
       systems.value.push({
         id: `system-${Date.now()}-${i}`,
         measureRange: null,
-        groups: cloneValue(toRaw(getSystemGroupsForIndex(0))),
+        groups: cloneSerializable(toRaw(getSystemGroupsForIndex(0))),
       })
     }
   } else if (newCount < oldCount) {
@@ -1250,13 +1127,6 @@ const handleUpdateGroupSpaceAfter = ({ groupId, value }) => {
   setGroupSpaceAfter(groupId, value)
 }
 
-const getDefaultConnectorVariantForType = (connectorType) => {
-  if (connectorType === 'BRACKET') return 'custom-bracket-v1'
-  if (connectorType === 'SINGLE') return 'custom-single-v1'
-  if (connectorType === 'DOUBLE') return 'custom-double-v1'
-  return 'native'
-}
-
 // Create a new bracket group and apply it to all rendered systems.
 const createBracketGroup = (startIndex, endIndex, connectorType) => {
   const resolvedConnectorType = connectorType || currentBracketType.value
@@ -1284,7 +1154,6 @@ const createBracketGroup = (startIndex, endIndex, connectorType) => {
     ...getSystemGroupsForIndex(selectedSystemIndex.value),
     group,
   ])
-  console.log('[Brackets] Created group across all systems:', group)
 }
 
 // Track previous state to detect transitions
@@ -1310,6 +1179,7 @@ watch(snapshot, (newSnapshot) => {
 const sidebarModes = Object.freeze([
   { id: 'config', label: 'Configuration', tooltip: 'Open page and staff layout controls' },
   { id: 'marginalia', label: 'Marginalia', tooltip: 'Edit title, subtitle, and credits' },
+  { id: 'presets', label: 'Presets', tooltip: 'Browse built-in and saved presets' },
 ])
 const sidebarMode = ref('config')
 const handleSidebarModeChange = (modeId) => {
@@ -1629,19 +1499,25 @@ const groupGapExtras = computed(() =>
 
 const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight = 0) => {
   const margins = getCurrentMargins()
-  const minimumSystemSpacing = Math.max(0, Number(systemSpacing.value) || 0)
-  const totalSystemSpacing = Math.max(0, systemsOnPage - 1) * minimumSystemSpacing
+  const requestedSystemSpacing = Math.max(0, Number(systemSpacing.value) || 0)
   const availablePageHeight = Math.max(
     0,
     dimensions.height - margins.top - margins.bottom - reservedTopHeight
   )
+  const naturalStaffMetrics = buildCurrentStaffMetrics(staffCount.value ?? 0)
+  const naturalStaffHeight = calculateTotalStaffHeight(naturalStaffMetrics)
+  const minimumSystemSpacing = fitSystemSpacingToHeight({
+    systemsOnPage,
+    requestedSpacing: requestedSystemSpacing,
+    availableHeight: availablePageHeight,
+    naturalSystemHeight: naturalStaffHeight,
+  })
+  const totalSystemSpacing = Math.max(0, systemsOnPage - 1) * minimumSystemSpacing
   const slotUsableHeight = Math.max(
     0,
     availablePageHeight - totalSystemSpacing
   )
   const perSystemUsableHeight = systemsOnPage > 0 ? slotUsableHeight / systemsOnPage : 0
-  const staffMetrics = buildCurrentStaffMetrics(staffCount.value ?? 0)
-  const totalStaffHeight = calculateTotalStaffHeight(staffMetrics)
   const usableWidth = Math.max(0, dimensions.width - margins.left - margins.right)
   const config = {
     staffCount: staffCount.value ?? 0,
@@ -1676,19 +1552,19 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
           0,
           (
             perSystemUsableHeight
-            - totalStaffHeight
+            - naturalStaffHeight
             - explicitSum
             - extraSum
           ) / unspecifiedCount
         )
         : 0
     } else {
-      const averageStaffHeight = config.staffCount > 0 ? totalStaffHeight / config.staffCount : 0
+      const averageStaffHeight = config.staffCount > 0 ? naturalStaffHeight / config.staffCount : 0
       const preferredGap = Math.max(20, averageStaffHeight * 0.5)
       const maxGapToFit = unspecifiedCount > 0
         ? (
           perSystemUsableHeight
-          - totalStaffHeight
+          - naturalStaffHeight
           - explicitSum
           - extraSum
         ) / unspecifiedCount
@@ -1697,17 +1573,24 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
     }
   }
 
-  const gapSequence = createStaffGapSequence(
+  const requestedGapSequence = createStaffGapSequence(
     config.staffCount,
     resolvedBaseGap,
     explicitGapOverrides,
     extraGroupGaps
   )
-  const maxTotalGapHeight = Math.max(
-    0,
-    perSystemUsableHeight - totalStaffHeight
+  const fittedLayout = fitStaffLayoutToHeight(
+    naturalStaffMetrics,
+    requestedGapSequence,
+    perSystemUsableHeight
   )
-  const fittedGapSequence = fitGapSequenceToHeight(gapSequence, maxTotalGapHeight)
+  const staffMetrics = fittedLayout.staffMetrics
+  const fittedGapSequence = fittedLayout.gapSequence
+  const gapCompressionScale = calculateGapCompressionScale(
+    requestedGapSequence,
+    fittedGapSequence
+  )
+  const totalStaffHeight = calculateTotalStaffHeight(staffMetrics)
   const systemHeight = totalStaffHeight + fittedGapSequence.reduce((sum, gap) => sum + gap, 0)
   const resolvedSystemSpacing = resolveSystemSpacing({
     systemsOnPage,
@@ -1724,7 +1607,10 @@ const calculateSystemRenderPlan = (dimensions, systemsOnPage, reservedTopHeight 
     },
     staffMetrics,
     gapSequence: fittedGapSequence,
+    gapCompressionScale,
     systemHeight,
+    effectiveMinimumSystemSpacing: minimumSystemSpacing,
+    requestedSystemSpacing,
     resolvedSystemSpacing,
     availableHeight: perSystemUsableHeight,
     reservedTopHeight,
@@ -2007,31 +1893,6 @@ const calculateNameIndent = (ctx, displayMode, systemIndex = 0, systemGroups = [
   return maxRequiredIndent
 }
 
-// Hold-to-increment functionality
-let holdIntervalId = null
-let holdTimeoutId = null
-
-const startHoldIncrement = (callback, initialDelay = 500, repeatInterval = 100) => {
-  // Execute once immediately on click
-  callback()
-
-  // Wait for initialDelay before starting auto-repeat
-  holdTimeoutId = setTimeout(() => {
-    holdIntervalId = setInterval(callback, repeatInterval)
-  }, initialDelay)
-}
-
-const stopHoldIncrement = () => {
-  if (holdTimeoutId) {
-    clearTimeout(holdTimeoutId)
-    holdTimeoutId = null
-  }
-  if (holdIntervalId) {
-    clearInterval(holdIntervalId)
-    holdIntervalId = null
-  }
-}
-
 // Debounce utility for resize handler
 const debounce = (func, wait) => {
   let timeoutId = null
@@ -2070,6 +1931,110 @@ const staffCount = computed(() => {
 
 const hasValidStaffCount = computed(() => typeof staffCount.value === 'number' && staffCount.value > 0)
 
+const hasStaffUsingGlobalSpatium = computed(() => {
+  if (!hasValidStaffCount.value) return false
+
+  return Array.from({ length: staffCount.value }, (_, index) => {
+    const override = Number(staves.value[index]?.spatiumOverride ?? 0)
+    return !Number.isFinite(override) || override <= 0
+  }).some(Boolean)
+})
+
+const effectiveSpatiumValue = computed(() => {
+  if (!hasStaffUsingGlobalSpatium.value) return null
+
+  const renderedValue = getMinimumEffectiveGlobalSpatium(
+    pageRenderPlans.value.map((pagePlan) => pagePlan.layout.staffMetrics),
+    staves.value,
+    staffCount.value
+  )
+
+  return renderedValue ?? spatiumValue.value
+})
+
+const roundEffectiveValue = (value) => Number(Number(value).toFixed(2))
+const spatiumControlValue = computed({
+  get: () => roundEffectiveValue(effectiveSpatiumValue.value ?? spatiumValue.value),
+  set: (value) => {
+    const numericValue = Number(value)
+    if (Number.isFinite(numericValue)) spatiumValue.value = numericValue
+  },
+})
+
+const isSpatiumConstrained = computed(() => {
+  if (!hasValidStaffCount.value) return false
+  if (!hasStaffUsingGlobalSpatium.value) return true
+
+  return effectiveSpatiumValue.value < spatiumValue.value - 0.01
+})
+
+const formatSpatiumValue = (value) => roundEffectiveValue(value).toString()
+const spatiumStatusText = computed(() => {
+  if (!hasStaffUsingGlobalSpatium.value && hasValidStaffCount.value) {
+    return 'No effect: every staff uses an individual spatium'
+  }
+
+  if (isSpatiumConstrained.value) {
+    return `Requested ${formatSpatiumValue(spatiumValue.value)}px; rendered at ${formatSpatiumValue(effectiveSpatiumValue.value)}px`
+  }
+
+  return 'Distance between the staff lines'
+})
+
+const effectiveInterStaveSpacing = computed(() => {
+  if (interStaveSpacing.value < 0) return -1
+
+  const compressionScale = pageRenderPlans.value.reduce(
+    (minimum, pagePlan) => Math.min(minimum, pagePlan.layout.gapCompressionScale ?? 1),
+    1
+  )
+  return interStaveSpacing.value * compressionScale
+})
+const interStaveSpacingControlValue = computed({
+  get: () => roundEffectiveValue(effectiveInterStaveSpacing.value),
+  set: (value) => {
+    const numericValue = Number(value)
+    if (Number.isFinite(numericValue)) interStaveSpacing.value = numericValue
+  },
+})
+const isInterStaveSpacingConstrained = computed(() => (
+  interStaveSpacing.value >= 0
+  && effectiveInterStaveSpacing.value < interStaveSpacing.value - 0.01
+))
+const interStaveSpacingStatusText = computed(() => (
+  isInterStaveSpacingConstrained.value
+    ? `Requested ${formatSpatiumValue(interStaveSpacing.value)}px; rendered at ${formatSpatiumValue(effectiveInterStaveSpacing.value)}px`
+    : 'Distance between adjacent staves'
+))
+
+const effectiveSystemSpacing = computed(() => {
+  const multiSystemPages = pageRenderPlans.value.filter((pagePlan) => pagePlan.systemCount > 1)
+  if (multiSystemPages.length === 0) return systemSpacing.value
+
+  return multiSystemPages.reduce(
+    (minimum, pagePlan) => Math.min(
+      minimum,
+      pagePlan.layout.effectiveMinimumSystemSpacing ?? systemSpacing.value
+    ),
+    systemSpacing.value
+  )
+})
+const systemSpacingControlValue = computed({
+  get: () => roundEffectiveValue(effectiveSystemSpacing.value),
+  set: (value) => {
+    const numericValue = Number(value)
+    if (Number.isFinite(numericValue)) systemSpacing.value = numericValue
+  },
+})
+const isSystemSpacingConstrained = computed(() => (
+  effectiveSystemSpacing.value < systemSpacing.value - 0.01
+))
+const systemSpacingStatusText = computed(() => (
+  isSystemSpacingConstrained.value
+    ? `Requested ${formatSpatiumValue(systemSpacing.value)}px; rendered at ${formatSpatiumValue(effectiveSystemSpacing.value)}px`
+    : 'Distance between systems'
+))
+
 const displayPaperSize = computed(() => {
   const dimensions = PAPER_SIZES[selectedPaperSize.value]
   if (!dimensions) return ''
@@ -2103,15 +2068,7 @@ const closeSavePresetDialog = () => {
   savePresetError.value = ''
 }
 
-const cloneValue = (value) => {
-  const rawValue = toRaw(value)
-
-  if (typeof structuredClone === 'function') {
-    return structuredClone(rawValue)
-  }
-
-  return JSON.parse(JSON.stringify(rawValue))
-}
+const cloneValue = (value) => cloneSerializable(toRaw(value))
 
 const normalizeMarginaliaData = (input = {}) => {
   const source = input?.fields || input
@@ -2772,7 +2729,7 @@ const resetRenderSurfaceState = () => {
  * Canvas renders at full resolution but displays scaled to fit viewport
  * The canvas should always be fully visible (scaled down if necessary)
  */
-const calculateContainerSize = (caller = 'unknown') => {
+const calculateContainerSize = () => {
   const dimensions = paperDimensions.value
   const viewportElement = staffContainerRef.value
   const drawerWidth = drawerOpen.value && !isSidebarOverlay.value ? SIDEBAR_WIDTH : 0
@@ -2797,30 +2754,9 @@ const calculateContainerSize = (caller = 'unknown') => {
   const newDisplayWidth = Math.max(100, targetWidth)
   const newDisplayHeight = Math.max(100, targetHeight)
 
-  // Debug logs commented out for drag testing
-  // console.log(`%c[calculateContainerSize] Called by: ${caller}`, 'color: blue; font-weight: bold')
-  // console.log('  Window:', { innerWidth: window.innerWidth, innerHeight: window.innerHeight })
-  // console.log('  Drawer:', { open: drawerOpen.value, width: drawerWidth })
-  // console.log('  Available:', { width: availableWidth, height: availableHeight })
-  // console.log('  Paper dimensions:', { width: dimensions.width, height: dimensions.height })
-  // console.log('  Scale factors:', { byWidth: scaleByWidth.toFixed(4), byHeight: scaleByHeight.toFixed(4), chosen: scale.toFixed(4) })
-  // console.log('  Previous display:', { width: canvasDisplayWidth.value, height: canvasDisplayHeight.value })
-  // console.log('  New display:', { width: newDisplayWidth.toFixed(2), height: newDisplayHeight.toFixed(2) })
-
   canvasDisplayWidth.value = newDisplayWidth
   canvasDisplayHeight.value = newDisplayHeight
   canvasViewportWidth.value = viewportWidth
-
-  // Check if canvas element exists and log its current state
-  const surface = renderSurfaceRef.value
-  // if (surface) {
-  //   console.log('  Canvas element state:', {
-  //     'surface width': surface.style.width,
-  //     'surface height': surface.style.height
-  //   })
-  // } else {
-  //   console.warn('  Canvas element not yet available')
-  // }
 }
 
 const setCanvasZoom = (percent) => {
@@ -2868,95 +2804,6 @@ const getTextDecorationYPositions = ({ y, baseline = 'alphabetic', ascent, desce
   return {
     underlineY: y + descent + gap,
     strikeY: y + ((descent - ascent) / 2),
-  }
-}
-
-const sharedFontParser = typeof document !== 'undefined' ? document.createElement('span') : null
-
-const parseFontString = (font) => {
-  if (sharedFontParser) {
-    sharedFontParser.style.font = font
-
-    return {
-      family: sharedFontParser.style.fontFamily || 'serif',
-      size: sharedFontParser.style.fontSize || '16px',
-      weight: sharedFontParser.style.fontWeight || 'normal',
-      style: sharedFontParser.style.fontStyle || 'normal',
-    }
-  }
-
-  return {
-    family: 'serif',
-    size: '16px',
-    weight: 'normal',
-    style: 'normal',
-  }
-}
-
-const isCanvas2DContext = (ctx) =>
-  Boolean(ctx && typeof ctx.fillText === 'function' && typeof ctx.strokeRect === 'function')
-
-const setRenderContextFillStyle = (ctx, color) => {
-  if (typeof ctx?.setFillStyle === 'function') {
-    ctx.setFillStyle(color)
-    return
-  }
-
-  if (ctx && 'fillStyle' in ctx) {
-    ctx.fillStyle = color
-  }
-}
-
-const setRenderContextStrokeStyle = (ctx, color) => {
-  if (typeof ctx?.setStrokeStyle === 'function') {
-    ctx.setStrokeStyle(color)
-    return
-  }
-
-  if (ctx && 'strokeStyle' in ctx) {
-    ctx.strokeStyle = color
-  }
-}
-
-const setRenderContextLineWidth = (ctx, width) => {
-  if (typeof ctx?.setLineWidth === 'function') {
-    ctx.setLineWidth(width)
-    return
-  }
-
-  if (ctx && 'lineWidth' in ctx) {
-    ctx.lineWidth = width
-  }
-}
-
-const setRenderContextLineDash = (ctx, dash = []) => {
-  if (typeof ctx?.setLineDash === 'function') {
-    ctx.setLineDash(dash)
-  }
-
-  if (ctx?.attributes) {
-    if (dash.length > 0) {
-      ctx.attributes['stroke-dasharray'] = dash.join(' ')
-    } else {
-      delete ctx.attributes['stroke-dasharray']
-    }
-    return
-  }
-
-  if (typeof ctx?.setLineDash === 'undefined' && typeof ctx?.context2D?.setLineDash === 'function') {
-    ctx.context2D.setLineDash(dash)
-  }
-}
-
-const setRenderContextFont = (ctx, font) => {
-  if (isCanvas2DContext(ctx)) {
-    ctx.font = font
-    return
-  }
-
-  if (typeof ctx?.setFont === 'function') {
-    const parsed = parseFontString(font)
-    ctx.setFont(parsed.family, parsed.size, parsed.weight, parsed.style)
   }
 }
 
@@ -3604,7 +3451,7 @@ const drawStaves = () => {
             connectorType,
             connectorVariant: group.connectorVariant,
             connectorOptions: {
-              ...(group.connectorOptions || {}),
+              ...group.connectorOptions,
               ...(activeConnectorColor ? { color: activeConnectorColor } : {}),
             },
             topStave,
@@ -3950,45 +3797,15 @@ const drawStaves = () => {
 }
 
 const renderStaffPaper = async () => {
-  // console.log('%c[renderStaffPaper] START', 'color: green; font-weight: bold')
-  // console.log('  Waiting for nextTick...')
   await nextTick()
-  // console.log('  nextTick resolved, calling drawStaves...')
   drawStaves()
-  // console.log('  drawStaves complete')
-
-  // Check surface state after drawStaves
-  // const surface = renderSurfaceRef.value
-  // if (surface) {
-  //   console.log('  Surface after drawStaves:', {
-  //     'style.width': surface.style.width,
-  //     'style.height': surface.style.height
-  //   })
-  // }
 
   // Recalculate display size after canvas buffer is set up
   // This ensures CSS dimensions are applied after direct canvas manipulation
-  calculateContainerSize('renderStaffPaper-after-draw')
+  calculateContainerSize()
 
   // Force Vue to flush the style updates to the DOM
-  // console.log('  Waiting for second nextTick...')
   await nextTick()
-
-  // Check final surface state
-  // if (surface) {
-  //   console.log('  Surface FINAL state:', {
-  //     'style.width': surface.style.width,
-  //     'style.height': surface.style.height
-  //   })
-  // }
-  // console.log('%c[renderStaffPaper] END', 'color: green; font-weight: bold')
-}
-
-const handlePresetChange = (event) => {
-  if (event.target.value !== 'custom') {
-    customStaffCountInput.value = ''
-  }
-  renderStaffPaper()
 }
 
 const printPage = () => {
@@ -4098,13 +3915,6 @@ watch(dragCurrent, async () => {
   }
 }, { deep: true })
 
-// Watch for DELETE_BRACKET action (XState v5 doesn't expose event on snapshot, but DELETE isn't time-critical)
-// For DRAG_END, we use the callback approach in useCanvasEvents instead
-watch(snapshot, () => {
-  // NOTE: XState v5 doesn't expose the event on snapshot, so we can't detect DELETE_BRACKET here
-  // Deletion is handled via keyboard event listener instead
-})
-
 // Watch for print style updates when paper size or orientation changes
 watch([selectedPaperSize, selectedOrientation], () => {
   if (printStyleElement) {
@@ -4114,19 +3924,18 @@ watch([selectedPaperSize, selectedOrientation], () => {
 
 // Watch drawer state for container size recalculation
 watch(drawerOpen, () => {
-  console.log('%c[watch:drawerOpen] Drawer toggled', 'color: orange; font-weight: bold')
   if (!drawerOpen.value) {
     closeSidebarUtilityDrawer()
   }
-  calculateContainerSize('drawerOpen-watcher')
+  calculateContainerSize()
 })
 
 watch(zoomPercent, () => {
-  calculateContainerSize('zoomPercent-watcher')
+  calculateContainerSize()
 })
 
 // Sync staves array with staffCount changes
-watch(staffCount, (newCount, oldCount) => {
+watch(staffCount, (newCount) => {
   if (newCount === null || newCount === undefined) return
 
   const currentLength = staves.value.length
@@ -4137,16 +3946,15 @@ watch(staffCount, (newCount, oldCount) => {
     for (let i = currentLength; i < newCount; i++) {
       staves.value.push(createStaffDefinition(i))
     }
-    console.log(`[staves sync] Added ${newCount - currentLength} staff definitions`)
   } else if (newCount < currentLength) {
     // Remove excess staff definitions (from end)
     staves.value = staves.value.slice(0, newCount)
-    console.log(`[staves sync] Removed ${currentLength - newCount} staff definitions`)
   }
 
   staves.value = staves.value.map((staff, index) => normalizeStaffDefinition(staff, index))
 
   legacyCustomStaffGaps.value = normalizeGapOverrides(newCount, legacyCustomStaffGaps.value).slice(0, nextGapCount)
+
 }, { immediate: true })  // Run immediately to initialize staves array
 
 // Close nested accordions when parent Instrument Names accordion closes
@@ -4183,7 +3991,6 @@ provide(sidebarPanelContextKey, {
   builtInPresets,
   closePresetSearchSoon,
   currentBracketType,
-  customStaffCountInput,
   deleteGroup,
   fontFamilyOptions,
   formatMarginaliaOffset,
@@ -4198,18 +4005,21 @@ provide(sidebarPanelContextKey, {
   handleHoverStaffFromSidebar,
   handleInstallAllPresets,
   handleInstallPreset,
-  handlePresetChange,
   handleUninstallPreset,
   handleUpdateGroup,
   handleUpdateGroupSpaceAfter,
   hasFollowingStaff,
-  hasValidStaffCount,
   hoveredStaffFromSidebar,
   insertStaffNameSymbol,
   installedPresetIds,
   instrumentNamesAccordionOpen,
   instrumentPresetQueries,
   interStaveSpacing,
+  interStaveSpacingControlValue,
+  interStaveSpacingStatusText,
+  isInterStaveSpacingConstrained,
+  isSpatiumConstrained,
+  isSystemSpacingConstrained,
   isSelectingEnd,
   isStaffCardCollapsed,
   marginBottom,
@@ -4241,7 +4051,7 @@ provide(sidebarPanelContextKey, {
   selectPresetForStaff,
   selectedOrientation,
   selectedPaperSize,
-  selectedStaffOption,
+  setStaffCount,
   setInstrumentPresetQuery,
   setSpreadSpacingEnabled,
   setStaffTextInputRef,
@@ -4255,14 +4065,15 @@ provide(sidebarPanelContextKey, {
   sidebarMode,
   spaceAboveStaffLn,
   spaceBelowStaffLn,
+  spatiumControlValue,
   spatiumValue,
+  spatiumStatusText,
   staffCount,
-  staffPresetOptions,
-  startHoldIncrement,
   staves,
   stavesAccordionOpen,
-  stopHoldIncrement,
   systemSpacing,
+  systemSpacingControlValue,
+  systemSpacingStatusText,
   systemsPerPage,
   togglePresetFolder,
   toggleMarginaliaField,
@@ -4274,29 +4085,24 @@ provide(sidebarPanelContextKey, {
 
 // Lifecycle hooks
 onMounted(async () => {
-  console.log('%c[onMounted] START', 'color: purple; font-weight: bold')
   updatePrintStyles()
   await loadSavedPresets()
   updateSidebarResponsiveMode()
 
   // Calculate container size and render after DOM is ready
-  console.log('  Calling initial calculateContainerSize...')
-  calculateContainerSize('onMounted-initial')
+  calculateContainerSize()
 
-  console.log('  Calling renderStaffPaper...')
   await renderStaffPaper()
 
-  console.log('  Adding resize listener')
   window.addEventListener('resize', handleWindowResize)
   window.addEventListener('keydown', handleGlobalKeydown)
 
   if (typeof ResizeObserver !== 'undefined' && staffContainerRef.value) {
     staffContainerResizeObserver = new ResizeObserver(() => {
-      calculateContainerSize('staffContainer-resize-observer')
+      calculateContainerSize()
     })
     staffContainerResizeObserver.observe(staffContainerRef.value)
   }
-  console.log('%c[onMounted] END', 'color: purple; font-weight: bold')
 })
 
 onUnmounted(() => {
@@ -4309,6 +4115,5 @@ onUnmounted(() => {
     staffContainerResizeObserver.disconnect()
     staffContainerResizeObserver = null
   }
-  stopHoldIncrement()
 })
 </script>

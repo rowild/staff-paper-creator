@@ -9,9 +9,9 @@ export default defineConfig({
     tailwindcss()
   ],
   root: 'src',
-  publicDir: resolve(__dirname, 'public'),
+  publicDir: resolve(import.meta.dirname, 'public'),
   build: {
-    outDir: resolve(__dirname, 'dist'),
+    outDir: resolve(import.meta.dirname, 'dist'),
     emptyOutDir: true
   }
 })

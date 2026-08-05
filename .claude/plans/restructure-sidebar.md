@@ -1,5 +1,7 @@
 # Sidebar Shell and Footer Drawer Redesign
 
+> Status: completed and subsequently refined. As of v0.2.5 the right drawer starts closed, is limited to 80% of the mobile viewport width, and contains the **Cookies** link in its footer. The Quick Presets toggle sits beside the app title and controls a separate left drawer.
+
 ## Summary
 Rebuild the right sidebar as a fixed full-height shell with three permanent regions: a top header bar for document actions, a middle content section with fixed tabs plus a scrollable body, and a bottom footer bar for view/render utilities. Keep one persistent sidebar toggle fixed on the main page so it does not move when the sidebar opens or closes.
 

@@ -81,7 +81,7 @@
               @click="toggleGroupCollapse(group.id)"
             >
               <span class="text-xl leading-none text-gray-700">{{ getIconForType(group.connectorType) }}</span>
-              <span class="truncate text-sm font-medium text-gray-700">Group {{ index + 1 }}</span>
+              <span class="truncate text-xs font-medium text-gray-700">Group {{ index + 1 }}</span>
               <svg
                 :class="['h-3.5 w-3.5 text-gray-400 transition-transform', isGroupCollapsed(group.id) ? '' : 'rotate-180']"
                 fill="none"
@@ -296,7 +296,7 @@
                   </option>
                 </select>
               </div>
-              <template v-if="getGroupConnectorVariant(group) === 'custom-brace-v1'">
+              <template v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACE_V1">
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Width</span>
                   <input
@@ -408,7 +408,7 @@
                   />
                   <span class="text-xs text-gray-400">px</span>
                 </div>
-                <div v-if="getGroupConnectorVariant(group) === 'custom-bracket-v1'" class="flex items-center gap-2">
+                <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Wing width</span>
                   <input
                     type="number"
@@ -421,7 +421,7 @@
                   />
                   <span class="text-xs text-gray-400">px</span>
                 </div>
-                <div v-if="getGroupConnectorVariant(group) === 'custom-bracket-v1'" class="flex items-center gap-2">
+                <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Wing depth</span>
                   <input
                     type="number"
@@ -434,7 +434,7 @@
                   />
                   <span class="text-xs text-gray-400">px</span>
                 </div>
-                <div v-if="getGroupConnectorVariant(group) === 'custom-bracket-v1'" class="flex items-center gap-2">
+                <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Wing offset</span>
                   <input
                     type="number"
@@ -447,7 +447,7 @@
                   />
                   <span class="text-xs text-gray-400">px</span>
                 </div>
-                <div v-if="getGroupConnectorVariant(group) === 'custom-bracket-v1'" class="flex items-center gap-2">
+                <div v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1" class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Stem length</span>
                   <input
                     type="number"
@@ -461,7 +461,7 @@
                   <span class="text-xs text-gray-400">px</span>
                 </div>
               </template>
-              <template v-if="getGroupConnectorVariant(group) === 'custom-single-v1'">
+              <template v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_SINGLE_V1">
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Thickness</span>
                   <input
@@ -489,7 +489,7 @@
                   <span class="text-xs text-gray-400">px</span>
                 </div>
               </template>
-              <template v-if="getGroupConnectorVariant(group) === 'custom-double-v1'">
+              <template v-if="getGroupConnectorVariant(group) === CONNECTOR_VARIANTS.CUSTOM_DOUBLE_V1">
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-gray-600 w-20">Thickness</span>
                   <input
@@ -538,33 +538,16 @@
                   {{ hasFollowingStaff(group) ? `After staff ${group.endStaffIndex + 1}` : 'No following staff in this system' }}
                 </p>
               </div>
-              <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  @mousedown="startHoldAdjust(() => adjustGroupSpaceAfter(group, -5))"
-                  @mouseup="stopHoldAdjust"
-                  @mouseleave="stopHoldAdjust"
-                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300"
-                  :disabled="!hasFollowingStaff(group) || getGroupSpaceAfter(group) <= 0"
-                  :class="{ 'opacity-50 cursor-not-allowed': !hasFollowingStaff(group) || getGroupSpaceAfter(group) <= 0 }"
-                >
-                  −
-                </button>
-                <div class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center text-xs font-medium text-gray-700 bg-white">
-                  {{ hasFollowingStaff(group) ? `${getGroupSpaceAfter(group)}px` : 'n/a' }}
-                </div>
-                <button
-                  type="button"
-                  @mousedown="startHoldAdjust(() => adjustGroupSpaceAfter(group, 5))"
-                  @mouseup="stopHoldAdjust"
-                  @mouseleave="stopHoldAdjust"
-                  class="flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300"
-                  :disabled="!hasFollowingStaff(group) || getGroupSpaceAfter(group) >= 200"
-                  :class="{ 'opacity-50 cursor-not-allowed': !hasFollowingStaff(group) || getGroupSpaceAfter(group) >= 200 }"
-                >
-                  +
-                </button>
-              </div>
+              <VerticalSliderControl
+                :model-value="getGroupSpaceAfter(group)"
+                :aria-label="`Space after group ${index + 1}`"
+                :min="0"
+                :max="200"
+                :step="5"
+                :disabled="!hasFollowingStaff(group)"
+                :value-formatter="(value) => hasFollowingStaff(group) ? `${value}px` : 'n/a'"
+                @update:model-value="updateGroupSpaceAfter(group, $event)"
+              />
             </div>
           </div>
         </div>
@@ -600,9 +583,11 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import InfoModal from './InfoModal.vue'
 import TextStyleToggleGroup from './TextStyleToggleGroup.vue'
+import VerticalSliderControl from './VerticalSliderControl.vue'
+import { CONNECTOR_VARIANTS, getDefaultConnectorOptionsForVariant } from '../utils/connectors.js'
 import { NAME_SYMBOL_OPTIONS, insertTextAtInputSelection } from '../utils/nameSymbols.js'
 
 const props = defineProps({
@@ -783,74 +768,27 @@ const updateGroupNameOffsetY = (group, nextValue) => {
 }
 
 const BRACE_VARIANT_OPTIONS = Object.freeze([
-  { value: 'native', label: 'Native brace' },
-  { value: 'custom-brace-v1', label: 'Custom brace v1' },
+  { value: CONNECTOR_VARIANTS.NATIVE, label: 'Native brace' },
+  { value: CONNECTOR_VARIANTS.CUSTOM_BRACE_V1, label: 'Custom brace v1' },
 ])
 
 const BRACKET_VARIANT_OPTIONS = Object.freeze([
-  { value: 'native', label: 'Native bracket' },
-  { value: 'custom-bracket-v1', label: 'Custom bracket v1' },
-  { value: 'custom-bracket-plain-v1', label: 'Custom bracket plain v1' },
+  { value: CONNECTOR_VARIANTS.NATIVE, label: 'Native bracket' },
+  { value: CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1, label: 'Custom bracket v1' },
+  { value: CONNECTOR_VARIANTS.CUSTOM_BRACKET_PLAIN_V1, label: 'Custom bracket plain v1' },
 ])
 
 const SINGLE_VARIANT_OPTIONS = Object.freeze([
-  { value: 'native', label: 'Native single line' },
-  { value: 'custom-single-v1', label: 'Custom single line v1' },
+  { value: CONNECTOR_VARIANTS.NATIVE, label: 'Native single line' },
+  { value: CONNECTOR_VARIANTS.CUSTOM_SINGLE_V1, label: 'Custom single line v1' },
 ])
 
 const DOUBLE_VARIANT_OPTIONS = Object.freeze([
-  { value: 'native', label: 'Native double line' },
-  { value: 'custom-double-v1', label: 'Custom double line v1' },
+  { value: CONNECTOR_VARIANTS.NATIVE, label: 'Native double line' },
+  { value: CONNECTOR_VARIANTS.CUSTOM_DOUBLE_V1, label: 'Custom double line v1' },
 ])
 
-const getDefaultConnectorOptionsForVariant = (connectorVariant) => {
-  switch (connectorVariant) {
-    case 'custom-brace-v1':
-      return {
-        width: 6,
-        lineWidth: 1.4,
-        flare: 0.82,
-        waist: 0.12,
-        inset: 2,
-        fill: true,
-        stroke: true,
-        xShift: 0,
-      }
-    case 'custom-bracket-v1':
-      return {
-        lineWidth: 4,
-        inset: 0,
-        hookWidth: 8,
-        hookDepth: 6,
-        hookVerticalOffset: 2,
-        hookStemLength: 10,
-        xShift: 0,
-      }
-    case 'custom-bracket-plain-v1':
-      return {
-        lineWidth: 4,
-        inset: 0,
-        xShift: 0,
-      }
-    case 'custom-single-v1':
-      return {
-        lineWidth: 2.35,
-        staffOffset: 6,
-        xShift: 0,
-      }
-    case 'custom-double-v1':
-      return {
-        lineWidth: 2.35,
-        lineGap: 2.35,
-        staffOffset: 6,
-        xShift: 0,
-      }
-    default:
-      return {}
-  }
-}
-
-const getGroupConnectorVariant = (group) => group.connectorVariant || 'native'
+const getGroupConnectorVariant = (group) => group.connectorVariant || CONNECTOR_VARIANTS.NATIVE
 
 const getConnectorVariantOptions = (group) => {
   if (group.connectorType === 'BRACE') return BRACE_VARIANT_OPTIONS
@@ -877,18 +815,13 @@ const getConnectorVariantTooltip = (group) => {
 }
 
 const updateGroupConnectorVariant = (group, connectorVariant) => {
-  group.connectorVariant = connectorVariant || 'native'
+  group.connectorVariant = connectorVariant || CONNECTOR_VARIANTS.NATIVE
   group.connectorOptions = {
     ...getDefaultConnectorOptionsForVariant(group.connectorVariant),
-    ...(group.connectorOptions || {}),
+    ...group.connectorOptions,
   }
 
   emit('update-group', group)
-}
-
-const getGroupConnectorWidth = (group) => {
-  const value = Number(group.connectorOptions?.width)
-  return Number.isFinite(value) ? value : 6
 }
 
 const getConnectorNumericOption = (group, key, fallback) => {
@@ -904,7 +837,7 @@ const updateConnectorNumericOption = (group, key, nextValue, { min = -Infinity, 
 
   group.connectorOptions = {
     ...getDefaultConnectorOptionsForVariant(group.connectorVariant),
-    ...(group.connectorOptions || {}),
+    ...group.connectorOptions,
     [key]: normalized,
   }
 
@@ -919,7 +852,7 @@ const getConnectorBooleanOption = (group, key, fallback = false) => {
 const updateConnectorBooleanOption = (group, key, nextValue) => {
   group.connectorOptions = {
     ...getDefaultConnectorOptionsForVariant(group.connectorVariant),
-    ...(group.connectorOptions || {}),
+    ...group.connectorOptions,
     [key]: nextValue === true,
   }
 
@@ -932,89 +865,9 @@ const updateGroupBracketXOffset = (group, nextValue) => {
   updateConnectorNumericOption(group, 'xShift', nextValue, { min: -50, max: 50, fallback: 0 })
 }
 
-const updateGroupConnectorWidth = (group, nextWidth) => {
-  const parsedWidth = Number(nextWidth)
-  const width = Number.isFinite(parsedWidth)
-    ? Math.max(1, Math.min(30, parsedWidth))
-    : 6
-
-  group.connectorVariant = 'custom-brace-v1'
-  group.connectorOptions = {
-    ...(group.connectorOptions || {}),
-    width,
-  }
-
-  emit('update-group', group)
-}
-
 const isCustomBracketVariant = (connectorVariant) =>
-  connectorVariant === 'custom-bracket-v1' || connectorVariant === 'custom-bracket-plain-v1'
-
-const getGroupBracketLineWidth = (group) => {
-  const value = Number(group.connectorOptions?.lineWidth)
-  return Number.isFinite(value) ? value : 4
-}
-
-const updateGroupBracketLineWidth = (group, nextValue) => {
-  const parsed = Number(nextValue)
-  const lineWidth = Number.isFinite(parsed)
-    ? Math.max(0.5, Math.min(12, parsed))
-    : 4
-
-  if (!isCustomBracketVariant(group.connectorVariant)) {
-    group.connectorVariant = 'custom-bracket-v1'
-  }
-
-  group.connectorOptions = {
-    ...getDefaultConnectorOptionsForVariant(group.connectorVariant),
-    ...(group.connectorOptions || {}),
-    lineWidth,
-  }
-
-  emit('update-group', group)
-}
-
-const getGroupBracketHookWidth = (group) => {
-  const value = Number(group.connectorOptions?.hookWidth)
-  return Number.isFinite(value) ? value : 8
-}
-
-const updateGroupBracketHookWidth = (group, nextValue) => {
-  const parsed = Number(nextValue)
-  const hookWidth = Number.isFinite(parsed)
-    ? Math.max(0, Math.min(24, parsed))
-    : 8
-
-  group.connectorVariant = 'custom-bracket-v1'
-  group.connectorOptions = {
-    ...getDefaultConnectorOptionsForVariant('custom-bracket-v1'),
-    ...(group.connectorOptions || {}),
-    hookWidth,
-  }
-
-  emit('update-group', group)
-}
-
-const getGroupBracketHookDepth = (group) => {
-  const value = Number(group.connectorOptions?.hookDepth)
-  return Number.isFinite(value) ? value : 6
-}
-
-const updateGroupBracketHookDepth = (group, nextValue) => {
-  const parsed = Number(nextValue)
-  const hookDepth = Number.isFinite(parsed)
-    ? Math.max(0, Math.min(24, parsed))
-    : 6
-
-  group.connectorVariant = 'custom-bracket-v1'
-  group.connectorOptions = {
-    ...getDefaultConnectorOptionsForVariant('custom-bracket-v1'),
-    ...(group.connectorOptions || {}),
-    hookDepth,
-  }
-
-  emit('update-group', group)
-}
+  connectorVariant === CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1
+  || connectorVariant === CONNECTOR_VARIANTS.CUSTOM_BRACKET_PLAIN_V1
 
 const hasFollowingStaff = (group) => group.endStaffIndex < props.staffCount - 1
 
@@ -1032,10 +885,6 @@ const updateGroupSpaceAfter = (group, nextValue) => {
     groupId: group.id,
     value: Math.max(0, Math.min(200, nextValue))
   })
-}
-
-const adjustGroupSpaceAfter = (group, delta) => {
-  updateGroupSpaceAfter(group, getGroupSpaceAfter(group) + delta)
 }
 
 // Bracket type options (4 essential bracket/connector types)
@@ -1093,30 +942,4 @@ const getIconForType = (type) => {
   return found ? found.icon : '['
 }
 
-let holdIntervalId = null
-let holdTimeoutId = null
-
-const stopHoldAdjust = () => {
-  if (holdTimeoutId) {
-    clearTimeout(holdTimeoutId)
-    holdTimeoutId = null
-  }
-
-  if (holdIntervalId) {
-    clearInterval(holdIntervalId)
-    holdIntervalId = null
-  }
-}
-
-const startHoldAdjust = (callback, initialDelay = 500, repeatInterval = 100) => {
-  callback()
-
-  holdTimeoutId = setTimeout(() => {
-    holdIntervalId = setInterval(callback, repeatInterval)
-  }, initialDelay)
-}
-
-onBeforeUnmount(() => {
-  stopHoldAdjust()
-})
 </script>

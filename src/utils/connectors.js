@@ -1,4 +1,11 @@
 import { StaveConnector } from 'vexflow'
+import {
+  setRenderContextFillStyle,
+  setRenderContextLineCap,
+  setRenderContextLineJoin,
+  setRenderContextLineWidth,
+  setRenderContextStrokeStyle,
+} from './renderContext.js'
 
 export const CONNECTOR_VARIANTS = Object.freeze({
   NATIVE: 'native',
@@ -32,6 +39,47 @@ export const normalizeConnectorVariant = (value) =>
 export const normalizeConnectorOptions = (value) =>
   isPlainObject(value) ? { ...value } : {}
 
+export const getDefaultConnectorVariantForType = (connectorType) => {
+  if (connectorType === 'BRACKET') return CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1
+  if (connectorType === 'SINGLE') return CONNECTOR_VARIANTS.CUSTOM_SINGLE_V1
+  if (connectorType === 'DOUBLE') return CONNECTOR_VARIANTS.CUSTOM_DOUBLE_V1
+  return CONNECTOR_VARIANTS.NATIVE
+}
+
+export const getDefaultConnectorOptionsForVariant = (connectorVariant) => {
+  switch (normalizeConnectorVariant(connectorVariant)) {
+    case CONNECTOR_VARIANTS.CUSTOM_BRACE_V1:
+      return {
+        width: 6,
+        lineWidth: 1.4,
+        flare: 0.82,
+        waist: 0.12,
+        inset: 2,
+        fill: true,
+        stroke: true,
+        xShift: 0,
+      }
+    case CONNECTOR_VARIANTS.CUSTOM_BRACKET_V1:
+      return {
+        lineWidth: 4,
+        inset: 0,
+        hookWidth: 8,
+        hookDepth: 6,
+        hookVerticalOffset: 2,
+        hookStemLength: 10,
+        xShift: 0,
+      }
+    case CONNECTOR_VARIANTS.CUSTOM_BRACKET_PLAIN_V1:
+      return { lineWidth: 4, inset: 0, xShift: 0 }
+    case CONNECTOR_VARIANTS.CUSTOM_SINGLE_V1:
+      return { lineWidth: 2.35, staffOffset: 6, xShift: 0 }
+    case CONNECTOR_VARIANTS.CUSTOM_DOUBLE_V1:
+      return { lineWidth: 2.35, lineGap: 2.35, staffOffset: 6, xShift: 0 }
+    default:
+      return {}
+  }
+}
+
 const getNumericOption = (value, fallback) => {
   const parsed = Number(value)
   return Number.isFinite(parsed) ? parsed : fallback
@@ -45,79 +93,6 @@ const getCustomBracketBaseX = (topStave, xShift = 0, optionXShift = 0, inset = 0
   return topStave.getX() - (spacing * 0.5) - 1 - inset + xShift + optionXShift
 }
 
-const setContextStrokeStyle = (ctx, color) => {
-  if (typeof ctx?.setStrokeStyle === 'function') {
-    ctx.setStrokeStyle(color)
-    return
-  }
-
-  if (ctx && 'strokeStyle' in ctx) {
-    ctx.strokeStyle = color
-    return
-  }
-
-  if (ctx?.context2D) {
-    ctx.context2D.strokeStyle = color
-  }
-}
-
-const setContextFillStyle = (ctx, color) => {
-  if (typeof ctx?.setFillStyle === 'function') {
-    ctx.setFillStyle(color)
-    return
-  }
-
-  if (ctx && 'fillStyle' in ctx) {
-    ctx.fillStyle = color
-    return
-  }
-
-  if (ctx?.context2D) {
-    ctx.context2D.fillStyle = color
-  }
-}
-
-const setContextLineWidth = (ctx, width) => {
-  if (typeof ctx?.setLineWidth === 'function') {
-    ctx.setLineWidth(width)
-    return
-  }
-
-  if (ctx?.context2D) {
-    ctx.context2D.lineWidth = width
-    return
-  }
-
-  ctx.lineWidth = width
-}
-
-const setContextLineCap = (ctx, cap) => {
-  if (typeof ctx?.setLineCap === 'function') {
-    ctx.setLineCap(cap)
-    return
-  }
-
-  if (ctx?.context2D) {
-    ctx.context2D.lineCap = cap
-    return
-  }
-
-  ctx.lineCap = cap
-}
-
-const setContextLineJoin = (ctx, join) => {
-  if (ctx?.attributes) {
-    ctx.attributes['stroke-linejoin'] = join
-    return
-  }
-
-  if (ctx?.context2D) {
-    ctx.context2D.lineJoin = join
-    return
-  }
-
-  ctx.lineJoin = join
-}
 
 export class NativeConnectorRenderer {
   static supports() {
@@ -251,11 +226,11 @@ export class CustomBraceV1Renderer {
     const cpy8 = cpy1
 
     ctx.save()
-    setContextStrokeStyle(ctx, '#000000')
-    setContextFillStyle(ctx, '#000000')
-    setContextLineWidth(ctx, lineWidth)
-    setContextLineCap(ctx, 'round')
-    setContextLineJoin(ctx, 'round')
+    setRenderContextStrokeStyle(ctx, '#000000')
+    setRenderContextFillStyle(ctx, '#000000')
+    setRenderContextLineWidth(ctx, lineWidth)
+    setRenderContextLineCap(ctx, 'round')
+    setRenderContextLineJoin(ctx, 'round')
     ctx.beginPath()
     ctx.moveTo(x1, y1)
     ctx.bezierCurveTo(cpx1, cpy1, cpx2, cpy2, x2, y2)
@@ -309,10 +284,10 @@ class CustomBracketRendererBase {
 
   setupContext(ctx, lineWidth, color) {
     ctx.save()
-    setContextStrokeStyle(ctx, color)
-    setContextLineWidth(ctx, lineWidth)
-    setContextLineCap(ctx, 'round')
-    setContextLineJoin(ctx, 'round')
+    setRenderContextStrokeStyle(ctx, color)
+    setRenderContextLineWidth(ctx, lineWidth)
+    setRenderContextLineCap(ctx, 'round')
+    setRenderContextLineJoin(ctx, 'round')
   }
 
   teardownContext(ctx) {
@@ -357,10 +332,10 @@ class CustomVerticalLineRendererBase {
 
   setupContext(ctx, lineWidth, color) {
     ctx.save()
-    setContextStrokeStyle(ctx, color)
-    setContextLineWidth(ctx, lineWidth)
-    setContextLineCap(ctx, 'butt')
-    setContextLineJoin(ctx, 'miter')
+    setRenderContextStrokeStyle(ctx, color)
+    setRenderContextLineWidth(ctx, lineWidth)
+    setRenderContextLineCap(ctx, 'butt')
+    setRenderContextLineJoin(ctx, 'miter')
   }
 
   teardownContext(ctx) {

@@ -1,6 +1,6 @@
 # VexFlow Knowledge Base
 
-## Sidebar Architecture (v0.2.0)
+## Sidebar Architecture (v0.2.5)
 
 The sidebar is no longer a single ad hoc stack of controls. It now uses a stable shell:
 
@@ -8,6 +8,8 @@ The sidebar is no longer a single ad hoc stack of controls. It now uses a stable
 - fixed tab bar for mode switching
 - scrollable content body
 - fixed footer for utility drawers
+
+The right configuration drawer and the left Quick Presets drawer both start closed. On mobile, the right drawer uses at most 80% of the viewport width. Its footer contains the zoom and render utilities plus the **Cookies** link that reopens privacy settings. The Quick Presets drawer is a separate narrow, icon-first control strip for orientation, paper size, and stave count.
 
 The mode content is split into dedicated components:
 
@@ -29,6 +31,7 @@ The sidebar now relies on a set of small focused building blocks:
 - `SidebarFieldRow.vue`
 - `SidebarToggleRow.vue`
 - `StepperControl.vue`
+- `VerticalSliderControl.vue`
 - `DirectionalMarginControl.vue`
 - `AxisOffsetRow.vue`
 - `StaffSymbolsPanel.vue`
@@ -48,6 +51,26 @@ Repeated sidebar input styling was moved into `src/css/app.css`:
 
 Prefer those classes over repeating long Tailwind input strings when the visual treatment is meant to match the sidebar system.
 
+### Popover Numeric Controls
+
+Most compact numeric layout settings use `VerticalSliderControl.vue`. The visible number is the only trigger; the slider is teleported to `body` and positioned against the trigger so opening it never reflows either drawer. It clamps to the viewport, follows scroll and resize events, closes on outside pointer input or Escape, and restores trigger focus when dismissed explicitly.
+
+Page margins intentionally retain their directional stepper controls. Stave count, number of systems, system spacing, spatium, staff headroom/footroom, and inter-stave spacing use the slider pattern. Headroom and footroom accept 0–30 line units.
+
+## Adaptive Vertical Layout
+
+Page rendering must preserve the requested stave and system counts, including on A5, B-series, Letter, Legal, and Tabloid pages. The fitting pipeline is split between `src/utils/staffMetrics.js`, `src/utils/staffGapUtils.js`, and the page-plan construction in `src/App.vue`:
+
+1. Build each stave's natural metrics from the requested global/per-stave spatium and the requested `spaceAboveStaffLn` and `spaceBelowStaffLn` values.
+2. Build the requested gap sequence from base inter-stave spacing, per-stave `gapAfter`, and group `spaceAfter` additions.
+3. Fit system spacing to the page height.
+4. Compress gaps first. If stave geometry alone is still too tall, scale staff metrics and gaps proportionally rather than dropping staves.
+5. Render from the resulting page plan and expose its effective values to the controls.
+
+Requested values remain the persistent source of truth. Automatic fitting must not overwrite them: a less constrained paper size, orientation, margin, stave count, or system count must be able to restore the originally requested spacing. Controls display the effective value in red with a requested-versus-rendered explanation whenever the page plan constrains it.
+
+`spaceAboveStaffLn` and `spaceBelowStaffLn` are line-unit padding inside the complete VexFlow stave box, so they create visible separation even when `interStaveSpacing` is `0px`. The latter is only the extra gap between two complete boxes. Keep that distinction in labels, status text, calculations, and future tests.
+
 ## Preset Serialization Safety
 
 Saving a preset uses IndexedDB and therefore requires fully serializable data. The preset snapshot must not pass live Vue-managed arrays or proxies directly into `structuredClone()`.
@@ -60,15 +83,26 @@ The save bug fixed in `v0.2.0` came from storing:
 
 directly in the preset snapshot.
 
-The correct pattern is:
+The correct pattern is to unwrap Vue proxies at the boundary and use the shared serializable clone helper:
 
 ```javascript
-staves: cloneValue(staves.value),
-systems: cloneValue(systems.value),
-customStaffGaps: cloneValue(legacyCustomStaffGaps.value),
+staves: cloneSerializable(toRaw(staves.value)),
+systems: cloneSerializable(toRaw(systems.value)),
+customStaffGaps: cloneSerializable(toRaw(legacyCustomStaffGaps.value)),
 ```
 
 If preset saving breaks again with a clone/IndexedDB error, inspect the snapshot boundary first.
+
+## Analytics Consent
+
+Matomo integration is centralized in `src/utils/analyticsConsent.js` and presented through `src/components/CookieConsent.vue`.
+
+- `requireConsent` is used, not merely `requireCookieConsent`, so neither tracking requests nor analytics cookies are allowed before opt-in.
+- The Matomo script is injected only after consent. Do not move it into `index.html` or load it unconditionally.
+- The app stores its accepted/rejected choice in local storage for six months. That entry is strictly limited to remembering the privacy choice.
+- Rejecting or withdrawing calls Matomo's consent-revocation and cookie-deletion methods.
+- Do Not Track prevents tracker activation.
+- The production Matomo instance must independently enforce IP anonymisation, access control, and a documented report-retention period.
 
 ## Critical Findings: Staff Line Spacing (Spatium)
 

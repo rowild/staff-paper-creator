@@ -1,14 +1,17 @@
 <template>
-  <div class="flex items-center gap-1">
+  <div class="inline-flex h-6 items-stretch gap-1">
     <button
       type="button"
       :disabled="decrementDisabled"
       :class="buttonClasses(decrementDisabled)"
+      aria-label="Decrease value"
       @mousedown="startRepeat(stepDown)"
       @mouseup="stopRepeat"
       @mouseleave="stopRepeat"
     >
-      −
+      <svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 6h8" />
+      </svg>
     </button>
 
     <input
@@ -30,11 +33,14 @@
       type="button"
       :disabled="incrementDisabled"
       :class="buttonClasses(incrementDisabled)"
+      aria-label="Increase value"
       @mousedown="startRepeat(stepUp)"
       @mouseup="stopRepeat"
       @mouseleave="stopRepeat"
     >
-      +
+      <svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 6h8M6 2v8" />
+      </svg>
     </button>
 
     <span v-if="unit" class="text-xs text-gray-500">{{ unit }}</span>
@@ -47,7 +53,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 const props = defineProps({
   buttonClass: {
     type: String,
-    default: 'flex h-6 w-6 items-center justify-center rounded bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300',
+    default: 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-gray-200 p-0 leading-none text-gray-700 transition-colors hover:bg-gray-300',
   },
   decrement: {
     type: Function,
@@ -59,7 +65,7 @@ const props = defineProps({
   },
   displayClass: {
     type: String,
-    default: 'w-14 rounded border border-gray-300 bg-white px-1 py-0.5 text-center text-xs font-medium text-gray-700',
+    default: 'inline-flex h-6 w-14 items-center justify-center rounded border border-gray-300 bg-white px-1 py-0 text-center text-xs font-medium leading-none text-gray-700',
   },
   editable: {
     type: Boolean,
@@ -75,7 +81,7 @@ const props = defineProps({
   },
   inputClass: {
     type: String,
-    default: 'w-10 rounded-md border border-gray-300 px-1 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-blue-500',
+    default: 'h-6 w-10 rounded-md border border-gray-300 px-1 py-0 text-center text-xs leading-none focus:outline-none focus:ring-1 focus:ring-blue-500',
   },
   max: {
     type: Number,

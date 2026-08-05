@@ -1,5 +1,7 @@
 # Quick Format Bar
 
+> Status: completed in v0.2.3, then superseded in v0.2.5 by the narrow vertical Quick Presets drawer. The current implementation is icon-first, includes a 1–40 stave-count slider, and starts closed; the design below records the original horizontal-bar implementation.
+
 ## Context
 
 The sidebar currently requires opening the "Configuration" tab and using a `<select>` dropdown to change paper size or orientation. The user wants a persistent quick-access row of format buttons sitting above the three tab buttons — always visible regardless of which tab is active — so that format and orientation can be changed in one click without navigating into a panel.

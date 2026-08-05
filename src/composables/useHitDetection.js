@@ -144,20 +144,3 @@ function isPointInElement(px, py, element) {
       return false;
   }
 }
-
-/**
- * Composable hook for hit detection
- * Provides access to registry functions and element types
- *
- * @returns {object} Hit detection API
- */
-export function useHitDetection() {
-  return {
-    ELEMENT_TYPES,
-    registerElement,
-    clearRegistry,
-    getRegistrySize,
-    findElementAt,
-    findElementAtByType,
-  };
-}

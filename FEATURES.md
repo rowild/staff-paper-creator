@@ -2,8 +2,18 @@
 
 ## Completed Features ✅
 
-### Current Workspace
+### v0.2.5
 - [x] Release documentation for external template structure and connector architecture
+- [x] Consent-first Matomo analytics with no tracker load before explicit opt-in
+- [x] Equal accept/reject actions, six-month consent renewal, Do Not Track support, and in-app consent withdrawal
+- [x] Removal of pre-consent Google Fonts requests in favour of a local system-font stack
+- [x] Dead-code, duplicate-utility, CSS, dependency, and repository-artifact cleanup
+- [x] Adaptive page-height fitting that preserves requested stave and system counts for every supported paper size and orientation
+- [x] Reversible requested/effective spacing controls with constrained-value feedback for spatium, system spacing, and inter-stave spacing
+- [x] Fixed popover vertical sliders for numeric layout settings, including 1–40 staves and 0–30 line-unit staff headroom/footroom
+- [x] Narrow icon-first Quick Presets drawer with paper, orientation, and stave-count controls
+- [x] Responsive configuration drawer, header, and footer controls with both drawers initially closed
+- [x] Compact, consistent typography and alignment across actions, accordions, selects, popovers, and mobile layouts
 
 ### v0.2.4
 - [x] Preset install/uninstall system: built-in templates can be removed from the sidebar and reinstalled via a modal
@@ -164,11 +174,6 @@
 - [x] Enhanced print functionality with dynamic @page rules
 - [x] Unlimited margin values (0 to infinite)
 
-### UI Improvements (In Progress)
-- [ ] Fix sidebar toggle position (move to right or adjust placement)
-- [ ] Improve layout: one row per control (Barlines, Alignment, Spatium)
-- [ ] Move Print button outside sidebar, next to toggle button
-
 ## Planned Complex Features 🚀
 
 ### Individual Stave Spacing Controls (HIGH COMPLEXITY)
@@ -208,7 +213,6 @@
 - [ ] Line thickness options
 - [ ] Save/load configurations (localStorage or JSON export)
 - [ ] PDF export (direct download without print dialog)
-- [ ] Multiple page support
 - [ ] Undo/redo functionality
 - [ ] Keyboard shortcuts
 - [ ] Dark mode
@@ -221,13 +225,15 @@
 
 ## Notes 📝
 - VexFlow 5.0 uses camelCase property names
-- Staff height formula: `(5 + 4) × spatium = 9 × spatium`
+- Complete stave-box height: `(4 visible intervals + spaceAboveStaffLn + spaceBelowStaffLn) × spatium`
 - Minimum spacing constraint: `max(5px, staffHeight × 0.2)`
 - Spread mode: preserves explicit staff/group gaps and distributes only the remaining vertical space
+- Adaptive fitting keeps requested staff/system counts intact and reduces effective gaps or staff metrics only when the available page height requires it
+- `spaceAboveStaffLn` and `spaceBelowStaffLn` are part of each stave's reserved height; `interStaveSpacing` is additional space between complete stave boxes
 - Align-top mode: fixed spacing from top margin
 - Native VexFlow brace width is hardcoded internally; the custom connector path exists to avoid patching VexFlow directly
 - Connector variants are selected per group through `connectorType`, `connectorVariant`, and `connectorOptions`
 - External templates should prefer `staves[].gapAfter` and `groups[].spaceAfter` over raw `layout.customStaffGaps`
 
 ---
-Last Updated: 2026-04-06
+Last Updated: 2026-08-05

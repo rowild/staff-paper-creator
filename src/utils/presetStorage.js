@@ -1,3 +1,5 @@
+import { cloneSerializable } from './clone.js'
+
 const DB_NAME = 'staff-paper-creator'
 const DB_VERSION = 2
 const STORE_NAME = 'staff-paper-presets'
@@ -33,14 +35,6 @@ function openDatabase() {
       }
     }
   })
-}
-
-function cloneSerializable(value) {
-  if (typeof structuredClone === 'function') {
-    return structuredClone(value)
-  }
-
-  return JSON.parse(JSON.stringify(value))
 }
 
 export async function saveStaffPaperPreset(name, data) {

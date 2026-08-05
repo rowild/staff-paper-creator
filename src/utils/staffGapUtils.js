@@ -1,3 +1,5 @@
+import { calculateTotalStaffHeight, fitStaffMetricsToHeight } from './staffMetrics.js'
+
 const getSharedSystemGroups = (systemDefinitions = []) => {
   const primaryGroups = systemDefinitions?.[0]?.groups
   if (Array.isArray(primaryGroups) && primaryGroups.length > 0) {
@@ -61,6 +63,82 @@ export const fitGapSequenceToHeight = (
 
   const scale = safeMaxTotal / currentTotal
   return safeGaps.map((gap) => gap * scale)
+}
+
+export const calculateGapCompressionScale = (
+  requestedGapSequence = [],
+  fittedGapSequence = []
+) => {
+  const requestedTotal = requestedGapSequence.reduce(
+    (sum, gap) => sum + Math.max(0, Number(gap) || 0),
+    0
+  )
+  if (requestedTotal === 0) return 1
+
+  const fittedTotal = fittedGapSequence.reduce(
+    (sum, gap) => sum + Math.max(0, Number(gap) || 0),
+    0
+  )
+  return Math.min(1, fittedTotal / requestedTotal)
+}
+
+export const fitSystemSpacingToHeight = ({
+  systemsOnPage = 1,
+  requestedSpacing = 0,
+  availableHeight = 0,
+  naturalSystemHeight = 0,
+} = {}) => {
+  const safeSystems = Math.max(1, Number(systemsOnPage) || 1)
+  if (safeSystems <= 1) return 0
+
+  const safeSpacing = Math.max(0, Number(requestedSpacing) || 0)
+  const safeAvailableHeight = Math.max(0, Number(availableHeight) || 0)
+  const safeSystemHeight = Math.max(0, Number(naturalSystemHeight) || 0)
+  const gapCount = safeSystems - 1
+  const requestedHeight = (safeSystems * safeSystemHeight) + (gapCount * safeSpacing)
+
+  if (requestedHeight <= safeAvailableHeight || requestedHeight === 0) {
+    return safeSpacing
+  }
+
+  return safeSpacing * (safeAvailableHeight / requestedHeight)
+}
+
+/**
+ * Fit a complete vertical staff layout without changing its staff count.
+ * Extra gaps are compressed first. If the staves alone are too tall, staff
+ * geometry and requested gaps are scaled together to preserve their ratios.
+ */
+export const fitStaffLayoutToHeight = (
+  staffMetrics = [],
+  gapSequence = [],
+  maxTotalHeight = 0
+) => {
+  const numericLimit = Number(maxTotalHeight)
+  const safeLimit = Number.isFinite(numericLimit) ? Math.max(0, numericLimit) : 0
+  const staffHeight = calculateTotalStaffHeight(staffMetrics)
+  const safeGaps = gapSequence.map((gap) => {
+    const value = Number(gap)
+    return Number.isFinite(value) ? Math.max(0, value) : 0
+  })
+  const gapHeight = safeGaps.reduce((sum, gap) => sum + gap, 0)
+
+  if (staffHeight <= safeLimit) {
+    return {
+      staffMetrics,
+      gapSequence: fitGapSequenceToHeight(safeGaps, safeLimit - staffHeight),
+      scale: 1,
+    }
+  }
+
+  const requestedHeight = staffHeight + gapHeight
+  const scale = requestedHeight > 0 ? safeLimit / requestedHeight : 1
+
+  return {
+    staffMetrics: fitStaffMetricsToHeight(staffMetrics, staffHeight * scale),
+    gapSequence: safeGaps.map((gap) => gap * scale),
+    scale,
+  }
 }
 
 export const resolveSystemSpacing = ({

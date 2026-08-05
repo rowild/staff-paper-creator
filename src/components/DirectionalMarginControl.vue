@@ -68,7 +68,7 @@ const props = defineProps({
 defineEmits(['update:modelValue'])
 
 const resolvedButtonClass = computed(() => (
-  'flex h-6 w-6 items-center justify-center rounded-md bg-gray-200 text-xs leading-normal text-gray-700 transition-colors hover:bg-gray-300'
+  'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gray-200 p-0 leading-none text-gray-700 transition-colors hover:bg-gray-300'
 ))
 
 const labelRowClass = computed(() => (

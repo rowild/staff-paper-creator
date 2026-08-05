@@ -55,7 +55,7 @@ const headerClasses = computed(() => (
 const titleClasses = computed(() => (
   props.nested
     ? 'text-xs font-medium text-gray-600'
-    : 'text-sm font-medium text-gray-700'
+    : 'text-xs font-medium text-gray-700'
 ))
 
 const chevronClasses = computed(() => (

@@ -4,14 +4,10 @@
       'fixed right-0 top-0 z-40 flex h-screen max-h-screen flex-col overflow-hidden bg-white transition-transform duration-300 print-hidden',
       isOpen ? 'translate-x-0' : 'translate-x-full'
     ]"
-    style="width: min(400px, calc(100vw - 16px)); box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
+    style="width: min(400px, 80vw); box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
   >
     <div class="sidebar-header shrink-0 border-b border-gray-200 bg-white">
       <slot name="header"></slot>
-    </div>
-
-    <div v-if="$slots['format-bar']" class="shrink-0 border-b border-gray-200 bg-white">
-      <slot name="format-bar"></slot>
     </div>
 
     <div
@@ -36,7 +32,7 @@
           @click="handleModeClick(mode.id, $event)"
           v-tooltip="mode.tooltip || mode.label"
           :class="[
-            'shrink-0 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+            'sidebar-mode-label shrink-0 rounded-md px-3 py-1 font-medium whitespace-nowrap transition-colors',
             currentMode === mode.id
               ? 'bg-gray-800 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -48,7 +44,7 @@
     </div>
 
     <div class="relative min-h-0 flex-1 overflow-hidden bg-white">
-      <div class="h-full overflow-y-auto overscroll-contain">
+      <div class="sidebar-form-scope h-full overflow-y-auto overscroll-contain">
         <slot></slot>
       </div>
 

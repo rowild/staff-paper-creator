@@ -65,16 +65,36 @@
         </div>
       </div>
 
-      <SidebarFieldRow label="Number of Systems" row-class="flex items-center gap-2 border-t border-gray-200 pt-2">
-        <StepperControl v-model="systemsPerPage" :min="1" :max="999" />
+      <SidebarFieldRow label="Number of Systems" row-class="flex items-center justify-between gap-2 border-t border-gray-200 pt-2">
+        <VerticalSliderControl
+          v-model="systemsPerPage"
+          aria-label="Number of systems"
+          :min="1"
+          :max="40"
+        />
       </SidebarFieldRow>
 
-      <SidebarFieldRow v-if="systemsPerPage > 1" label="System spacing">
-        <StepperControl v-model="systemSpacing" :min="0" :step="10" unit="px" />
-      </SidebarFieldRow>
+      <div v-if="systemsPerPage > 1" class="flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs text-gray-600">System spacing</span>
+          <p v-if="isSystemSpacingConstrained" class="text-xs text-red-600">
+            {{ systemSpacingStatusText }}
+          </p>
+        </div>
+        <VerticalSliderControl
+          v-model="systemSpacingControlValue"
+          aria-label="System spacing"
+          :min="0"
+          :max="500"
+          :step="1"
+          :constrained="isSystemSpacingConstrained"
+          :constraint-description="systemSpacingStatusText"
+          :value-formatter="(value) => `${value}px`"
+        />
+      </div>
 
-      <SidebarFieldRow label="System indentations">
-        <div class="flex items-center gap-1">
+      <SidebarFieldRow label="System indentations" row-class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-end gap-1 text-right">
           <template v-if="groups.length === 0">
             <span class="text-xs text-gray-500">Add a bracket first</span>
           </template>
@@ -100,57 +120,56 @@
         </SidebarFieldRow>
 
         <SidebarFieldRow label="1st system" row-class="flex items-center justify-between" label-class="text-xs text-gray-600">
-          <StepperControl v-model="nameDistanceSpatium" :min="1" :max="10" :step="0.5" unit="sp" />
+          <VerticalSliderControl
+            v-model="nameDistanceSpatium"
+            aria-label="First system indentation"
+            :min="1"
+            :max="10"
+            :step="0.5"
+            :value-formatter="(value) => `${value}sp`"
+          />
         </SidebarFieldRow>
 
         <SidebarFieldRow label="Other systems" row-class="flex items-center justify-between" label-class="text-xs text-gray-600">
-          <StepperControl v-model="repeatedNameDistanceSpatium" :min="0.5" :max="10" :step="0.5" unit="sp" />
+          <VerticalSliderControl
+            v-model="repeatedNameDistanceSpatium"
+            aria-label="Other system indentations"
+            :min="0.5"
+            :max="10"
+            :step="0.5"
+            :value-formatter="(value) => `${value}sp`"
+          />
         </SidebarFieldRow>
       </div>
     </SidebarAccordionSection>
 
     <SidebarAccordionSection v-model:open="stavesAccordionOpen" title="Staves">
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center gap-2">
-          <span class="w-1/3 text-xs text-gray-600">Staves per page</span>
-          <select
-            id="staff-count"
-            v-model="selectedStaffOption"
-            @change="handlePresetChange"
-            class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-          >
-            <option v-for="preset in staffPresetOptions" :key="preset" :value="String(preset)">
-              {{ preset }} staves
-            </option>
-            <option value="custom">Custom</option>
-          </select>
-        </div>
-        <div v-if="selectedStaffOption === 'custom'" class="flex items-center gap-2">
-          <span class="w-1/3 text-xs text-gray-600"></span>
-          <input
-            v-model="customStaffCountInput"
-            type="number"
-            min="1"
-            max="200"
-            placeholder="Enter staves"
-            class="w-2/3 rounded border border-gray-300 px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-          >
-        </div>
-        <p v-if="selectedStaffOption === 'custom' && !hasValidStaffCount" class="text-xs text-red-600">
-          Enter a value between 1 and 200.
-        </p>
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs text-gray-600">Staves per page</span>
+        <VerticalSliderControl
+          :model-value="staffCount || 12"
+          aria-label="Staves per page"
+          :min="1"
+          :max="40"
+          @update:model-value="setStaffCount"
+        />
       </div>
 
       <div class="flex items-center justify-between">
         <div>
           <span class="text-xs text-gray-600">Spatium</span>
-          <p class="text-xs text-gray-400">Distance between the staff lines</p>
+          <p :class="['text-xs', isSpatiumConstrained ? 'text-red-600' : 'text-gray-400']">
+            {{ spatiumStatusText }}
+          </p>
         </div>
-        <StepperControl
-          v-model="spatiumValue"
-          :min="4"
+        <VerticalSliderControl
+          v-model="spatiumControlValue"
+          aria-label="Spatium"
+          :min="0.25"
           :max="20"
-          :editable="false"
+          :step="0.25"
+          :constrained="isSpatiumConstrained"
+          :constraint-description="spatiumStatusText"
           :value-formatter="(value) => `${value}px`"
         />
       </div>
@@ -160,11 +179,11 @@
           <span class="text-xs text-gray-600">Space above staff</span>
           <p class="text-xs text-gray-400">Ledger lines, stems</p>
         </div>
-        <StepperControl
+        <VerticalSliderControl
           v-model="spaceAboveStaffLn"
+          aria-label="Space above staff"
           :min="0"
-          :max="8"
-          :editable="false"
+          :max="30"
           :value-formatter="(value) => `${value} ln`"
         />
       </div>
@@ -174,42 +193,43 @@
           <span class="text-xs text-gray-600">Space below staff</span>
           <p class="text-xs text-gray-400">Lyrics, annotations</p>
         </div>
-        <StepperControl
+        <VerticalSliderControl
           v-model="spaceBelowStaffLn"
+          aria-label="Space below staff"
           :min="0"
-          :max="8"
-          :editable="false"
+          :max="30"
           :value-formatter="(value) => `${value} ln`"
         />
       </div>
 
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between">
+        <div>
           <span class="text-xs text-gray-600">Space between staves</span>
-          <StepperControl
-            v-model="interStaveSpacing"
-            :max="200"
-            :editable="false"
-            :decrement-disabled="interStaveSpacing < 0 || interStaveSpacing <= 0"
-            :increment-disabled="interStaveSpacing >= 200"
-            :decrement="(value) => Math.max(0, value - 5)"
-            :increment="(value) => Math.min(200, value < 0 ? 0 : value + 5)"
-            :value-formatter="(value) => value < 0 ? 'auto' : `${value}px`"
-          />
-        </div>
-        <div class="flex justify-end">
           <button
             type="button"
             @click="interStaveSpacing = -1"
             :class="[
-              'text-xs! hover:underline',
+              'block text-left text-xs! leading-normal hover:underline',
               interStaveSpacing < 0 ? 'cursor-default text-gray-400' : 'text-blue-600 hover:text-blue-800',
             ]"
             :disabled="interStaveSpacing < 0"
           >
             Set to auto
           </button>
+          <p v-if="isInterStaveSpacingConstrained" class="text-xs text-red-600">
+            {{ interStaveSpacingStatusText }}
+          </p>
         </div>
+        <VerticalSliderControl
+          v-model="interStaveSpacingControlValue"
+          aria-label="Space between staves"
+          :min="0"
+          :max="200"
+          :step="5"
+          :constrained="isInterStaveSpacingConstrained"
+          :constraint-description="interStaveSpacingStatusText"
+          :value-formatter="(value) => value < 0 ? 'auto' : `${value}px`"
+        />
       </div>
 
       <SidebarToggleRow
@@ -431,9 +451,9 @@ import DirectionalMarginControl from './DirectionalMarginControl.vue'
 import SidebarAccordionSection from './SidebarAccordionSection.vue'
 import SidebarFieldRow from './SidebarFieldRow.vue'
 import SidebarToggleRow from './SidebarToggleRow.vue'
-import StepperControl from './StepperControl.vue'
 import StaffAssignmentCard from './StaffAssignmentCard.vue'
 import TextStyleToggleGroup from './TextStyleToggleGroup.vue'
+import VerticalSliderControl from './VerticalSliderControl.vue'
 import { useSidebarPanelContext } from '../composables/sidebarPanelContext.js'
 
 export default defineComponent({
@@ -444,9 +464,9 @@ export default defineComponent({
     SidebarAccordionSection,
     SidebarFieldRow,
     SidebarToggleRow,
-    StepperControl,
     StaffAssignmentCard,
     TextStyleToggleGroup,
+    VerticalSliderControl,
   },
   setup() {
     return useSidebarPanelContext()

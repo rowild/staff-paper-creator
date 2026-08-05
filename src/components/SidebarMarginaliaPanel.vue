@@ -21,7 +21,7 @@
         class="flex w-full items-center justify-between rounded bg-gray-100 px-3 py-2 text-left"
         @click="toggleMarginaliaField(field.key)"
       >
-        <span class="text-sm font-medium text-gray-700">{{ field.label }}</span>
+        <span class="text-xs font-medium text-gray-700">{{ field.label }}</span>
         <svg
           :class="['h-4 w-4 text-gray-400 transition-transform', openMarginaliaFieldKey === field.key ? 'rotate-180' : '']"
           fill="none"
@@ -78,33 +78,35 @@
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-gray-600">Text size</span>
-                <StepperControl
+                <VerticalSliderControl
                   :model-value="marginalia[field.key].prefixFontSize"
+                  :aria-label="`${field.label} prefix text size`"
                   :min="10"
                   :max="72"
-                  :editable="false"
                   :value-formatter="(value) => `${value}px`"
                   @update:model-value="(value) => adjustMarginaliaPrefixFontSize(field.key, value - marginalia[field.key].prefixFontSize)"
                 />
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-gray-600">Move left/right</span>
-                <StepperControl
+                <VerticalSliderControl
                   :model-value="marginalia[field.key].prefixX"
-                  :editable="false"
-                  :decrement="(value) => value - 5"
-                  :increment="(value) => value + 5"
+                  :aria-label="`${field.label} prefix horizontal position`"
+                  :min="-300"
+                  :max="300"
+                  :step="5"
                   :value-formatter="formatMarginaliaOffset"
                   @update:model-value="(value) => adjustMarginaliaOffset(field.key, 'prefixX', value - marginalia[field.key].prefixX)"
                 />
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-gray-600">Move up/down</span>
-                <StepperControl
+                <VerticalSliderControl
                   :model-value="marginalia[field.key].prefixY"
-                  :editable="false"
-                  :decrement="(value) => value - 5"
-                  :increment="(value) => value + 5"
+                  :aria-label="`${field.label} prefix vertical position`"
+                  :min="-300"
+                  :max="300"
+                  :step="5"
                   :value-formatter="formatMarginaliaOffset"
                   @update:model-value="(value) => adjustMarginaliaOffset(field.key, 'prefixY', value - marginalia[field.key].prefixY)"
                 />
@@ -113,11 +115,11 @@
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-gray-600">Text size</span>
-            <StepperControl
+            <VerticalSliderControl
               :model-value="marginalia[field.key].fontSize"
+              :aria-label="`${field.label} text size`"
               :min="10"
               :max="72"
-              :editable="false"
               :value-formatter="(value) => `${value}px`"
               @update:model-value="(value) => adjustMarginaliaFontSize(field.key, value - marginalia[field.key].fontSize)"
             />
@@ -132,22 +134,24 @@
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-gray-600">Move left/right</span>
-            <StepperControl
+            <VerticalSliderControl
               :model-value="marginalia[field.key].x"
-              :editable="false"
-              :decrement="(value) => value - 5"
-              :increment="(value) => value + 5"
+              :aria-label="`${field.label} horizontal position`"
+              :min="-300"
+              :max="300"
+              :step="5"
               :value-formatter="formatMarginaliaOffset"
               @update:model-value="(value) => adjustMarginaliaOffset(field.key, 'x', value - marginalia[field.key].x)"
             />
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-gray-600">Move up/down</span>
-            <StepperControl
+            <VerticalSliderControl
               :model-value="marginalia[field.key].y"
-              :editable="false"
-              :decrement="(value) => value - 5"
-              :increment="(value) => value + 5"
+              :aria-label="`${field.label} vertical position`"
+              :min="-300"
+              :max="300"
+              :step="5"
               :value-formatter="formatMarginaliaOffset"
               @update:model-value="(value) => adjustMarginaliaOffset(field.key, 'y', value - marginalia[field.key].y)"
             />
@@ -166,16 +170,16 @@
 <script>
 import { defineComponent } from 'vue'
 import SidebarToggleRow from './SidebarToggleRow.vue'
-import StepperControl from './StepperControl.vue'
 import TextStyleToggleGroup from './TextStyleToggleGroup.vue'
+import VerticalSliderControl from './VerticalSliderControl.vue'
 import { useSidebarPanelContext } from '../composables/sidebarPanelContext.js'
 
 export default defineComponent({
   name: 'SidebarMarginaliaPanel',
   components: {
     SidebarToggleRow,
-    StepperControl,
     TextStyleToggleGroup,
+    VerticalSliderControl,
   },
   setup() {
     return useSidebarPanelContext()

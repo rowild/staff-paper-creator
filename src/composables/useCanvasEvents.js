@@ -8,48 +8,9 @@
  * Only active when in brackets mode.
  */
 
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { watch, onMounted, onUnmounted } from 'vue'
 import { findElementAt, findElementAtByType, ELEMENT_TYPES } from './useHitDetection'
-
-/**
- * Convert screen/page coordinates to render coordinates.
- * Accounts for display scaling on both canvas and SVG host elements.
- * 
- * @param {Event} e - Mouse or touch event
- * @param {HTMLElement} surface - The render surface element
- * @param {Function} [getRenderSize] - Optional callback returning { width, height }
- * @returns {object} { x, y } in render coordinate space
- */
-function toCanvasCoords(e, surface, getRenderSize) {
-  const rect = surface.getBoundingClientRect()
-  const customSize = typeof getRenderSize === 'function' ? getRenderSize(surface) : null
-  const datasetWidth = Number(surface?.dataset?.renderWidth)
-  const datasetHeight = Number(surface?.dataset?.renderHeight)
-  const renderWidth = Number(customSize?.width)
-  const renderHeight = Number(customSize?.height)
-  const width = Number.isFinite(renderWidth) && renderWidth > 0
-    ? renderWidth
-    : (Number.isFinite(datasetWidth) && datasetWidth > 0
-      ? datasetWidth
-      : Number(surface.width) || rect.width)
-  const height = Number.isFinite(renderHeight) && renderHeight > 0
-    ? renderHeight
-    : (Number.isFinite(datasetHeight) && datasetHeight > 0
-      ? datasetHeight
-      : Number(surface.height) || rect.height)
-
-  const scaleX = width / rect.width
-  const scaleY = height / rect.height
-  
-  // Handle both mouse and touch events
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY
-  
-  return {
-    x: (clientX - rect.left) * scaleX,
-    y: (clientY - rect.top) * scaleY
-  }
-}
+import { getRenderCoordinates } from '../utils/coordinates.js'
 
 /**
  * Canvas events composable
@@ -64,7 +25,8 @@ function toCanvasCoords(e, surface, getRenderSize) {
  */
 export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, options = {}) {
   const { onDragEnd, getRenderSize } = options
-  const isDragging = ref(false)
+  let isDragging = false
+  let attachedSurface = null
   
   // Track last hovered element to avoid redundant events
   let lastHoveredIndex = null
@@ -79,7 +41,7 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     const canvas = canvasRef.value
     if (!canvas) return
     
-    const coords = toCanvasCoords(e, canvas, getRenderSize)
+    const coords = getRenderCoordinates(e, canvas, getRenderSize)
     const bracketType = selectedBracketType?.value
     const staveAtPoint = bracketType
       ? findElementAtByType(coords.x, coords.y, ELEMENT_TYPES.STAVE)
@@ -95,7 +57,7 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
       } else if (element.type === ELEMENT_TYPES.BRACKET) {
         send({ type: 'CLICK_BRACKET', bracket: element })
       } else if (element.type === ELEMENT_TYPES.HANDLE) {
-        isDragging.value = true
+        isDragging = true
         activeHandleDuringDrag = element // Store for DRAG_END
         send({ type: 'START_DRAG_HANDLE', position: coords, handle: element })
       }
@@ -115,9 +77,9 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     const canvas = canvasRef.value
     if (!canvas) return
     
-    const coords = toCanvasCoords(e, canvas, getRenderSize)
+    const coords = getRenderCoordinates(e, canvas, getRenderSize)
     
-    if (isDragging.value) {
+    if (isDragging) {
       send({ type: 'DRAG_MOVE', position: coords })
     } else {
       // Hover detection
@@ -166,24 +128,19 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
   function handlePointerUp(e) {
     if (!isActive.value) return
     
-    console.log('[useCanvasEvents] handlePointerUp, isDragging:', isDragging.value)
-    
-    if (isDragging.value) {
+    if (isDragging) {
       const canvas = canvasRef.value
       if (canvas) {
-        const coords = toCanvasCoords(e, canvas, getRenderSize)
-        console.log('[useCanvasEvents] Sending DRAG_END, handle:', activeHandleDuringDrag)
+        const coords = getRenderCoordinates(e, canvas, getRenderSize)
         send({ type: 'DRAG_END', position: coords, handle: activeHandleDuringDrag })
         
         // Call the callback for App.vue to handle bracket resize
         if (onDragEnd && activeHandleDuringDrag) {
-          console.log('[useCanvasEvents] Calling onDragEnd callback')
           onDragEnd(activeHandleDuringDrag, coords)
         }
       }
-      isDragging.value = false
+      isDragging = false
       activeHandleDuringDrag = null // Clear after use
-      console.log('[useCanvasEvents] Drag ended, isDragging now:', isDragging.value)
     }
   }
   
@@ -198,10 +155,9 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     }
     
     // End any drag operation - send CANCEL to reset state machine
-    if (isDragging.value) {
-      console.log('[useCanvasEvents] handlePointerLeave during drag - sending CANCEL')
+    if (isDragging) {
       send({ type: 'CANCEL' })
-      isDragging.value = false
+      isDragging = false
       activeHandleDuringDrag = null
     }
   }
@@ -210,12 +166,10 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     if (!isActive.value) return
     
     if (e.key === 'Escape') {
-      console.log('[useCanvasEvents] CANCEL (Escape)')
       send({ type: 'CANCEL' })
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       // Only handle if not in an input field
       if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-        console.log('[useCanvasEvents] DELETE_BRACKET')
         send({ type: 'DELETE_BRACKET' })
         e.preventDefault()
       }
@@ -223,9 +177,9 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
   }
   
   // Set up event listeners
-  function attachListeners() {
-    const canvas = canvasRef.value
+  function attachListeners(canvas = canvasRef.value) {
     if (!canvas) return
+    attachedSurface = canvas
     
     // Mouse events
     canvas.addEventListener('mousedown', handlePointerDown)
@@ -242,8 +196,7 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     document.addEventListener('keydown', handleKeyDown)
   }
   
-  function detachListeners() {
-    const canvas = canvasRef.value
+  function detachListeners(canvas = attachedSurface) {
     if (!canvas) return
     
     canvas.removeEventListener('mousedown', handlePointerDown)
@@ -254,6 +207,7 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
     canvas.removeEventListener('touchmove', handlePointerMove)
     canvas.removeEventListener('touchend', handlePointerUp)
     document.removeEventListener('keydown', handleKeyDown)
+    if (canvas === attachedSurface) attachedSurface = null
   }
   
   onMounted(() => {
@@ -267,15 +221,10 @@ export function useCanvasEvents(canvasRef, send, isActive, selectedBracketType, 
   // Re-attach if canvas ref changes
   watch(canvasRef, (newCanvas, oldCanvas) => {
     if (oldCanvas) {
-      detachListeners()
+      detachListeners(oldCanvas)
     }
     if (newCanvas) {
-      attachListeners()
+      attachListeners(newCanvas)
     }
   })
-  
-  return {
-    isDragging,
-    toCanvasCoords
-  }
 }

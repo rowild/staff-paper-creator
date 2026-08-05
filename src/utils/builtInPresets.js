@@ -1,4 +1,6 @@
 import { findInstrumentPresetByName, getDefaultClefForInstrument } from './instruments.js'
+import { CONNECTOR_VARIANTS, getDefaultConnectorVariantForType } from './connectors.js'
+import { createMarginaliaData } from './marginalia.js'
 
 const STAFF_PRESET_OPTIONS = new Set(['4', '7', '10', '13', '16', '19', '22', '24'])
 
@@ -78,11 +80,9 @@ const createGroup = (
   } = overrides
 
   const defaultConnectorVariant =
-    connectorType === 'BRACKET'
-      ? 'custom-bracket-v1'
-      : connectorType === 'BRACE'
-        ? 'custom-brace-v1'
-        : 'native'
+    connectorType === 'BRACE'
+      ? CONNECTOR_VARIANTS.CUSTOM_BRACE_V1
+      : getDefaultConnectorVariantForType(connectorType)
 
   const defaultConnectorOptions =
     connectorType === 'BRACKET'
@@ -114,36 +114,6 @@ const createGroup = (
     ...restOverrides,
   }
 }
-
-const MARGINALIA_DEFAULTS = Object.freeze({
-  title: { fontFamily: 'Georgia, serif', fontSize: 28, align: 'left' },
-  subtitle: { fontFamily: 'Georgia, serif', fontSize: 16, align: 'left' },
-  lyricist: { fontFamily: 'Georgia, serif', fontSize: 14, align: 'left' },
-  composer: { fontFamily: 'Georgia, serif', fontSize: 14, align: 'right' },
-  arranger: { fontFamily: 'Georgia, serif', fontSize: 14, align: 'right' },
-})
-
-const createMarginaliaField = (fieldKey, content = '') => ({
-  content,
-  x: 0,
-  y: 0,
-  fontFamily: MARGINALIA_DEFAULTS[fieldKey].fontFamily,
-  fontSize: MARGINALIA_DEFAULTS[fieldKey].fontSize,
-  align: MARGINALIA_DEFAULTS[fieldKey].align,
-  prefixText: ['lyricist', 'composer', 'arranger'].includes(fieldKey) ? fieldKey : '',
-  prefixX: 0,
-  prefixY: ['lyricist', 'composer', 'arranger'].includes(fieldKey) ? 2 : 0,
-  prefixFontFamily: MARGINALIA_DEFAULTS[fieldKey].fontFamily,
-  prefixFontSize: MARGINALIA_DEFAULTS[fieldKey].fontSize,
-})
-
-const createMarginaliaData = (name, isTemplate = false) => ({
-  title: createMarginaliaField('title', isTemplate ? name : ''),
-  subtitle: createMarginaliaField('subtitle', isTemplate ? '2026' : ''),
-  lyricist: createMarginaliaField('lyricist', isTemplate ? 'unknown' : ''),
-  composer: createMarginaliaField('composer', isTemplate ? 'unknown' : ''),
-  arranger: createMarginaliaField('arranger', isTemplate ? 'unknown' : ''),
-})
 
 const createCustomStaffGaps = (staffCount, gapByAfterStaffIndex = {}, defaultGap = 0) =>
   Array.from(
@@ -229,7 +199,7 @@ const createBuiltInPreset = (
           right: 80,
           bottom: 80,
           left: 80,
-          ...(paper.margins || {}),
+          ...paper.margins,
         },
       },
       layout: {
@@ -267,7 +237,7 @@ const createBuiltInPreset = (
       },
       staves: staffNames.map((staffName, index) => ({
         ...createStaff(staffName, index),
-        ...(staffOverrides[index] || {}),
+        ...staffOverrides[index],
       })),
       systems: [
         {
@@ -421,7 +391,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
       },
       groups: [
         createGroup('piano-solo-group', 0, 1, 'BRACE', {
-          connectorVariant: 'native',
+          connectorVariant: CONNECTOR_VARIANTS.NATIVE,
           name: 'Piano',
           abbreviation: 'Pno.',
           showGroupName: true,
@@ -458,7 +428,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
       },
       groups: [
         createGroup('two-pianos-first', 0, 1, 'BRACE', {
-          connectorVariant: 'native',
+          connectorVariant: CONNECTOR_VARIANTS.NATIVE,
           name: 'Piano I',
           abbreviation: 'I',
           showGroupName: true,
@@ -466,7 +436,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupAbbreviatedName: true,
         }),
         createGroup('two-pianos-second', 2, 3, 'BRACE', {
-          connectorVariant: 'native',
+          connectorVariant: CONNECTOR_VARIANTS.NATIVE,
           name: 'Piano II',
           abbreviation: 'II',
           showGroupName: true,
@@ -504,7 +474,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           xOffset: 2,
         }),
         createGroup('voice-piano-piano-group', 1, 2, 'BRACE', {
-          connectorVariant: 'native',
+          connectorVariant: CONNECTOR_VARIANTS.NATIVE,
           name: 'Piano',
           abbreviation: 'Pno.',
           showGroupName: true,
@@ -588,12 +558,12 @@ export const BUILT_IN_PRESETS = Object.freeze([
         22: { showName: false },
       },
       groups: [
-        createGroup('large-orchestra-woodwinds', 0, 7, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-horns', 8, 9, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-brass', 10, 13, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-percussion', 14, 16, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-woodwinds', 0, 7, 'BRACKET', { xOffset: 1.5, fontSize: 16 }),
+        createGroup('large-orchestra-horns', 8, 9, 'BRACKET', { xOffset: 1.5, fontSize: 16 }),
+        createGroup('large-orchestra-brass', 10, 13, 'BRACKET', { xOffset: 1.5, fontSize: 16 }),
+        createGroup('large-orchestra-percussion', 14, 16, 'BRACKET', { xOffset: 1.5, fontSize: 16 }),
         createGroup('large-orchestra-harp-1', 17, 18, 'BRACE', {
-          connectorVariant: 'custom-brace-v1',
+          connectorVariant: CONNECTOR_VARIANTS.CUSTOM_BRACE_V1,
           connectorOptions: { width: 8 },
           name: 'Harp 1',
           abbreviation: 'Hp. 1',
@@ -603,7 +573,7 @@ export const BUILT_IN_PRESETS = Object.freeze([
           fontSize: 16,
         }),
         createGroup('large-orchestra-harp-2', 19, 20, 'BRACE', {
-          connectorVariant: 'custom-brace-v1',
+          connectorVariant: CONNECTOR_VARIANTS.CUSTOM_BRACE_V1,
           connectorOptions: { width: 8 },
           name: 'Harp 2',
           abbreviation: 'Hp. 2',
@@ -613,8 +583,6 @@ export const BUILT_IN_PRESETS = Object.freeze([
           fontSize: 16,
         }),
         createGroup('large-orchestra-piano', 21, 22, 'BRACE', {
-          connectorVariant: 'custom-brace-v1',
-          connectorOptions: { width: 6 },
           name: 'Piano',
           abbreviation: 'Pno.',
           showGroupName: true,
@@ -622,8 +590,8 @@ export const BUILT_IN_PRESETS = Object.freeze([
           showGroupAbbreviatedName: true,
           fontSize: 16,
         }),
-        createGroup('large-orchestra-choir', 23, 26, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
-        createGroup('large-orchestra-strings', 27, 31, 'BRACKET', { xOffset: 1.5, fontSize: 16, connectorOptions: { lineWidth: 2.35, hookVerticalOffset: 2 } }),
+        createGroup('large-orchestra-choir', 23, 26, 'BRACKET', { xOffset: 1.5, fontSize: 16 }),
+        createGroup('large-orchestra-strings', 27, 31, 'BRACKET', { xOffset: 1.5, fontSize: 16 }),
       ],
     }
   ),
