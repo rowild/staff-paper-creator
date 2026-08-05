@@ -62,7 +62,7 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (themeName, tokens
       ...SURFACES, ...TEXTS,
       'border-hairline', 'border-control', 'control',
       'accent', 'accent-fill', 'success', 'success-fill',
-      'danger', 'danger-fill', 'neutral-solid',
+      'danger', 'danger-fill', 'warning', 'neutral-solid',
       'on-accent', 'on-success', 'on-danger', 'on-neutral',
     ]
     expect(Object.keys(tokens).sort()).toEqual(expect.arrayContaining(required.sort()))
@@ -89,6 +89,10 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (themeName, tokens
 
   it.each(['accent', 'success', 'danger'])('%s is legible as text on the surface', (token) => {
     expect(contrastRatio(tokens[token], tokens.surface)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(SURFACES)('warning meets AA for normal text on %s', (surface) => {
+    expect(contrastRatio(tokens.warning, tokens[surface])).toBeGreaterThanOrEqual(4.5)
   })
 })
 

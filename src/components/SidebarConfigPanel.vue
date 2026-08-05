@@ -210,7 +210,7 @@
             @click="interStaveSpacing = -1"
             :class="[
               'block text-left text-xs! leading-normal hover:underline',
-              interStaveSpacing < 0 ? 'cursor-default text-text-muted' : 'text-accent hover:text-accent',
+              interStaveSpacing < 0 ? 'cursor-default text-text-muted' : 'text-accent',
             ]"
             :disabled="interStaveSpacing < 0"
           >
@@ -252,7 +252,7 @@
         <button
           type="button"
           @click="resetAllCustomSpacing"
-          class="text-xs! text-accent hover:text-accent hover:underline"
+          class="text-xs! text-accent hover:underline"
         >
           Reset all “Space after staff/group” values to 0
         </button>
@@ -297,7 +297,7 @@
             type="button"
             @click="showInstrumentNames = !showInstrumentNames"
             :class="[
-              'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+              'relative inline-flex h-5 w-9 items-center rounded-full border border-border-control transition-colors',
               showInstrumentNames ? 'bg-accent-fill' : 'bg-control',
             ]"
           >

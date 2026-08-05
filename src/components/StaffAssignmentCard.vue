@@ -1,7 +1,7 @@
 <template>
   <div
     class="rounded border border-border-hairline bg-surface-muted transition-colors"
-    :class="isHovered ? 'border-accent bg-surface-muted' : ''"
+    :class="isHovered ? 'border-accent' : ''"
     @mouseenter="onHover(staff.id)"
     @mouseleave="onHover(null)"
   >

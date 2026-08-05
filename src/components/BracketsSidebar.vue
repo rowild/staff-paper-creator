@@ -12,7 +12,7 @@
           <h3 class="text-[11px] font-medium uppercase tracking-wide text-text-muted">Select Bracket Type</h3>
           <button
             type="button"
-            class="flex h-5 w-5 items-center justify-center rounded-full border border-border-control text-[11px] font-semibold text-text-muted transition-colors hover:border-border-control hover:bg-surface-muted hover:text-text-body"
+            class="flex h-5 w-5 items-center justify-center rounded-full border border-border-control text-[11px] font-semibold text-text-muted transition-colors hover:border-accent hover:text-accent"
             style="line-height: initial;"
             aria-label="Show bracket help"
             v-tooltip="'Show bracket help'"
@@ -24,7 +24,7 @@
         <button
           @click="clearSelection"
           class="text-lg font-bold px-2 py-0.5 rounded transition-colors"
-          :class="selectedType ? 'text-text-muted hover:text-text-subtle hover:bg-surface-muted cursor-pointer' : 'invisible'"
+          :class="selectedType ? 'text-text-muted hover:text-text-body cursor-pointer' : 'invisible'"
           title="Clear selection"
         >
           ×
@@ -38,7 +38,7 @@
           :class="[
             selectedType === type.value
               ? 'bg-surface-muted ring-2 ring-accent border-accent'
-              : 'hover:bg-surface-muted border-border-hairline'
+              : 'hover:border-accent border-border-hairline'
           ]"
           v-tooltip="getBracketTypeTooltip(type)"
         >
@@ -54,8 +54,8 @@
     </div>
 
     <!-- Status -->
-    <div v-if="isSelectingEnd" class="rounded-lg border border-accent bg-surface-muted p-3 mb-4">
-      <p class="text-sm text-accent">
+    <div v-if="isSelectingEnd" class="rounded-lg border border-warning bg-surface-muted p-3 mb-4">
+      <p class="text-sm text-warning">
         <strong>Click the ending staff</strong> to complete the bracket, or press <kbd class="rounded border border-border-control bg-control px-1 py-0.5 text-xs">Esc</kbd> to cancel.
       </p>
     </div>
@@ -70,7 +70,7 @@
         <div
           v-for="(group, index) in groups"
           :key="group.id"
-          class="rounded-lg border border-border-hairline bg-surface-muted transition-colors cursor-pointer hover:border-accent hover:bg-surface-muted"
+          class="rounded-lg border border-border-hairline bg-surface-muted transition-colors cursor-pointer hover:border-accent"
           @mouseenter="$emit('hover-group', group.id)"
           @mouseleave="$emit('hover-group', null)"
         >
@@ -93,7 +93,7 @@
             </button>
             <button
               @click.stop="$emit('delete-group', group.id)"
-              class="ml-2 flex-shrink-0 p-1 text-danger hover:text-danger"
+              class="ml-2 flex-shrink-0 p-1 text-danger transition-opacity hover:opacity-70"
               aria-label="Delete group"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
