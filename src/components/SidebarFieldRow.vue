@@ -13,7 +13,7 @@ defineProps({
   },
   labelClass: {
     type: String,
-    default: 'text-xs text-gray-600 w-1/3',
+    default: 'text-xs text-text-subtle w-1/3',
   },
   rowClass: {
     type: String,

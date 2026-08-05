@@ -48,14 +48,14 @@ defineEmits(['update:open'])
 
 const headerClasses = computed(() => (
   props.nested
-    ? 'flex w-full items-center justify-between rounded border border-gray-200 bg-gray-50 px-2 py-1.5 text-left'
-    : 'flex w-full items-center justify-between rounded bg-gray-100 px-3 py-2 text-left'
+    ? 'flex w-full items-center justify-between rounded border border-border-hairline bg-surface-muted px-2 py-1.5 text-left'
+    : 'flex w-full items-center justify-between rounded bg-surface-muted px-4 py-2 text-left'
 ))
 
 const titleClasses = computed(() => (
   props.nested
-    ? 'text-xs font-medium text-gray-600'
-    : 'text-xs font-medium text-gray-700'
+    ? 'text-sm font-medium text-text-subtle'
+    : 'text-lg font-semibold text-text-strong'
 ))
 
 const chevronClasses = computed(() => (

@@ -1,5 +1,5 @@
 <template>
-  <div class="inline-flex h-6 items-stretch gap-1">
+  <div class="inline-flex h-7 items-stretch gap-1">
     <button
       type="button"
       :disabled="decrementDisabled"
@@ -43,7 +43,7 @@
       </svg>
     </button>
 
-    <span v-if="unit" class="text-xs text-gray-500">{{ unit }}</span>
+    <span v-if="unit" class="text-2xs text-text-muted">{{ unit }}</span>
   </div>
 </template>
 
@@ -53,7 +53,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 const props = defineProps({
   buttonClass: {
     type: String,
-    default: 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-gray-200 p-0 leading-none text-gray-700 transition-colors hover:bg-gray-300',
+    default: 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border-control bg-control p-0 leading-none text-text-body transition-colors hover:bg-surface-muted',
   },
   decrement: {
     type: Function,
@@ -65,7 +65,7 @@ const props = defineProps({
   },
   displayClass: {
     type: String,
-    default: 'inline-flex h-6 w-14 items-center justify-center rounded border border-gray-300 bg-white px-1 py-0 text-center text-xs font-medium leading-none text-gray-700',
+    default: 'tabular inline-flex h-7 w-14 items-center justify-center rounded border border-border-control bg-surface px-1 py-0 text-center text-xs font-medium leading-none text-text-body',
   },
   editable: {
     type: Boolean,
@@ -81,7 +81,7 @@ const props = defineProps({
   },
   inputClass: {
     type: String,
-    default: 'h-6 w-10 rounded-md border border-gray-300 px-1 py-0 text-center text-xs leading-none focus:outline-none focus:ring-1 focus:ring-blue-500',
+    default: 'tabular h-7 w-12 rounded-md border border-border-control bg-surface px-1 py-0 text-center text-xs leading-none text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
   },
   max: {
     type: Number,

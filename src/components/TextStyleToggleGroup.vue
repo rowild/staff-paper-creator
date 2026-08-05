@@ -7,10 +7,10 @@
       v-tooltip="option.tooltip"
       :aria-label="option.label"
       :class="[
-        'flex h-7 w-7 items-center justify-center rounded-md border text-[13px] shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500',
+        'flex h-7 w-7 items-center justify-center rounded-md border text-[13px] shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-accent',
         isActive(option.value)
-          ? 'border-blue-600 bg-blue-600 text-white'
-          : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+          ? 'border-accent bg-accent-fill text-on-accent'
+          : 'border-border-control bg-surface text-text-body hover:border-border-control hover:bg-surface-muted'
       ]"
       @click="toggleStyle(option.value)"
     >

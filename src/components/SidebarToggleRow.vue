@@ -30,7 +30,7 @@ const props = defineProps({
   },
   descriptionClass: {
     type: String,
-    default: 'text-xs text-gray-400 italic leading-tight',
+    default: 'text-xs text-text-muted italic leading-tight',
   },
   label: {
     type: String,
@@ -38,7 +38,7 @@ const props = defineProps({
   },
   labelClass: {
     type: String,
-    default: 'text-xs text-gray-600',
+    default: 'text-xs text-text-subtle',
   },
   modelValue: {
     type: Boolean,
@@ -62,11 +62,11 @@ const hasDescription = computed(() => Boolean(props.description || slots.descrip
 
 const buttonClasses = computed(() => [
   'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
-  props.modelValue ? 'bg-blue-600' : 'bg-gray-300',
+  props.modelValue ? 'bg-accent-fill' : 'bg-control',
 ])
 
 const thumbClasses = computed(() => [
-  'inline-block h-3 w-3 transform rounded-full bg-white transition-transform',
+  'inline-block h-3 w-3 transform rounded-full bg-surface transition-transform',
   props.modelValue ? 'translate-x-5' : 'translate-x-1',
 ])
 </script>

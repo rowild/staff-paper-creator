@@ -6,7 +6,7 @@
         :key="`${leftKeyPrefix}-${symbol.value}`"
         type="button"
         :title="symbol.title"
-        class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+        class="rounded border border-border-control bg-surface px-1.5 py-0.5 text-[11px] text-text-subtle transition-colors hover:border-accent hover:bg-surface-muted hover:text-accent"
         @mousedown.prevent="$emit('insert-symbol', leftField, symbol.value)"
       >
         {{ symbol.label }}
@@ -18,7 +18,7 @@
         :key="`${rightKeyPrefix}-${symbol.value}`"
         type="button"
         :title="symbol.title"
-        class="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+        class="rounded border border-border-control bg-surface px-1.5 py-0.5 text-[11px] text-text-subtle transition-colors hover:border-accent hover:bg-surface-muted hover:text-accent"
         @mousedown.prevent="$emit('insert-symbol', rightField, symbol.value)"
       >
         {{ symbol.label }}
