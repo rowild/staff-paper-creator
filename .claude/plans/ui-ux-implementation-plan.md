@@ -1374,6 +1374,8 @@ Replace `src/css/app.css` lines 3-19 with:
 
 - [ ] **Step 5: Migrate the remaining hard-coded hex in app.css**
 
+`app.css` holds **24 raw colour literals** across app-wide chrome — `.sidebar-action-button` and its primary variant at `#059669`, focus outlines, scrollbars and the tooltip theme — none of which have `.dark` handling. The palette guard's literal check will fail this file until every one becomes a `var(--color-*)` reference. Work from the guard's failure list rather than only the blocks named below.
+
 Replace the `.sidebar-action-button` family (`app.css:304-330`) with:
 
 ```css
@@ -1508,6 +1510,8 @@ Expected: FAIL, 3 new failures.
 - [ ] **Step 3: Migrate**
 
 Apply the Task 7 migration table to all three files.
+
+**`QuickFormatBar.vue` carries 30 raw colour literals** in its `<style scoped>` block, with no `.dark` handling at all — the largest single concentration in the codebase. Every one must become a `var(--color-*)` reference, or the rail renders light chrome on a dark surface. The palette guard's literal check (added in Task 7) will fail this file until they are gone.
 
 In `BaseSidebar.vue`, also replace the scoped scrollbar colours (lines 152-175) with token references:
 
