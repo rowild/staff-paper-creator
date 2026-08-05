@@ -211,11 +211,11 @@ onBeforeUnmount(removeOpenListeners)
   height: 1.85rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-control);
   border-radius: 0.4rem;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   padding: 0.2rem 0.35rem;
-  color: #172033;
+  color: var(--color-text-strong);
   cursor: pointer;
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
@@ -226,14 +226,14 @@ onBeforeUnmount(removeOpenListeners)
 
 .vertical-slider-trigger:hover,
 .vertical-slider-value:hover {
-  border-color: #94a3b8;
-  background: #f1f5f9;
+  border-color: var(--color-border-control);
+  background: var(--color-surface-muted);
 }
 
 .vertical-slider-trigger:focus-visible,
 .vertical-slider-value:focus-visible,
 .vertical-slider-input:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -242,15 +242,15 @@ onBeforeUnmount(removeOpenListeners)
 }
 
 .vertical-slider-value-constrained {
-  border-color: #fca5a5;
-  background: #fef2f2;
-  color: #dc2626;
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  color: var(--color-danger);
 }
 
 .vertical-slider-value-constrained:hover {
-  border-color: #ef4444;
-  background: #fee2e2;
-  color: #b91c1c;
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  color: var(--color-danger);
 }
 
 .vertical-slider-popover {
@@ -270,17 +270,17 @@ onBeforeUnmount(removeOpenListeners)
   height: 9rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-control);
   border-radius: 0.5rem;
-  background: rgb(248 250 252 / 96%);
-  box-shadow: 0 8px 24px rgb(15 23 42 / 18%);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, black 35%, transparent);
 }
 
 .vertical-slider-input {
   width: 1rem;
   height: 7.75rem;
   cursor: ns-resize;
-  accent-color: #1e40af;
+  accent-color: var(--color-accent);
   direction: rtl;
   writing-mode: vertical-lr;
 }
