@@ -17,17 +17,48 @@ const RAW_PALETTE = new RegExp(
 )
 
 /**
- * Any raw CSS colour literal — hex (3/4/6/8 digit), rgb()/rgba(), hsl()/hsla().
- * Keywords that never encode a hue on their own (transparent, currentColor,
- * inherit, none) are deliberately left unflagged — they don't match this
- * pattern and shouldn't, since they carry no palette information to migrate.
+ * Any raw CSS colour literal — hex (3/4/6/8 digit), rgb()/rgba(), hsl()/hsla(),
+ * hwb(), lab()/oklab(), lch()/oklch(), color(). Keywords that never encode a
+ * hue on their own (transparent, currentColor, inherit, none) are deliberately
+ * left unflagged — they don't match this pattern and shouldn't, since they
+ * carry no palette information to migrate.
+ *
+ * The function list is closed deliberately: every CSS colour function syntax
+ * (legacy and modern) is covered so that swapping `rgb(...)` for `oklch(...)`,
+ * `lab(...)`, `color(...)`, etc. cannot silently dodge this check the way an
+ * earlier revision of this file let `oklch(...)` do.
  */
 export const RAW_COLOR_LITERAL = new RegExp(
   String.raw`#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b` +
   String.raw`|\brgba?\(` +
-  String.raw`|\bhsla?\(`,
+  String.raw`|\bhsla?\(` +
+  String.raw`|\bhwb\(` +
+  String.raw`|\b(?:ok)?lab\(` +
+  String.raw`|\b(?:ok)?lch\(` +
+  String.raw`|\bcolor\(`,
   'gi',
 )
+
+/**
+ * Explicit, narrow carve-out — exact literal strings permitted even though
+ * they match RAW_COLOR_LITERAL. Each entry must carry zero hue and zero
+ * palette information, the same structural reason `transparent` and
+ * `currentColor` are unflagged above: `rgb(0 0 0 / 0.45)` is pure black at
+ * partial alpha (chroma 0, hue 0 in every colour space) — it is opacity math
+ * on black, not a colour choice, so there is nothing here for a design token
+ * to replace. This is a fixed string match, not a pattern: do not add an
+ * entry for any value that carries hue, or lightness other than pure
+ * black/white, or turn this into a general achromatic-colour detector — that
+ * would just reopen the hole this list exists to close.
+ */
+const PERMITTED_COLOR_LITERALS = ['rgb(0 0 0 / 0.45)']
+
+function stripPermittedColorLiterals(text) {
+  return PERMITTED_COLOR_LITERALS.reduce(
+    (remaining, literal) => remaining.split(literal).join(''),
+    text,
+  )
+}
 
 const STYLE_BLOCK_PATTERN = /<style\b[^>]*>([\s\S]*?)<\/style>/gi
 
@@ -54,10 +85,19 @@ export function getCssScope(relativePath, source) {
 }
 
 export function findRawColorLiterals(relativePath, source) {
-  return getCssScope(relativePath, source).match(RAW_COLOR_LITERAL) ?? []
+  const scope = stripPermittedColorLiterals(getCssScope(relativePath, source))
+  return scope.match(RAW_COLOR_LITERAL) ?? []
 }
 
 // Tasks 8, 9 and 10 append their files here.
+//
+// src/utils/connectors.js must NEVER be added to this list. Its `#000000`
+// literals keep printed staff-connector strokes black in both light and dark
+// theme — that colour is deliberately not themed, the same way the
+// `@media print` block in app.css is not themed. Unlike tokens.css (which has
+// an explicit filter below), connectors.js has no structural exemption; its
+// safety today depends entirely on nobody appending it here. Read this
+// comment before adding it.
 export const MIGRATED_FILES = [
   'src/components/StepperControl.vue',
   'src/components/SidebarFieldRow.vue',

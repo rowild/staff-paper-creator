@@ -46,7 +46,7 @@ textarea {
   border-radius: 10px;
   border-color: var(--color-border-hairline);
   background: var(--color-surface);
-  box-shadow: 0 16px 40px -22px oklch(0% 0 0 / 0.45);
+  box-shadow: 0 16px 40px -22px rgb(0 0 0 / 0.45);
   color: var(--color-text-body);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
