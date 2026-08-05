@@ -1,7 +1,7 @@
 /*
  * Semantic design tokens.
  *
- * Every value here is asserted by tokens.spec.js. Do not change a colour
+ * Colour tokens are asserted by tokens.spec.js. Do not change a colour
  * without running `pnpm test` — the spec enforces WCAG AA on text pairs and
  * 3:1 on control boundaries in both themes.
  *
