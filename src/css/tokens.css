@@ -1,0 +1,77 @@
+/*
+ * Semantic design tokens.
+ *
+ * Every value here is asserted by tokens.spec.js. Do not change a colour
+ * without running `pnpm test` — the spec enforces WCAG AA on text pairs and
+ * 3:1 on control boundaries in both themes.
+ *
+ * `@theme` (not `@theme inline`) is deliberate: it compiles utilities to
+ * var() references, so the CSS block below can override the same names.
+ */
+
+.dark {
+  --color-surface: #171a21;
+  --color-surface-muted: #1e222b;
+  --color-surface-sunken: #0e1014;
+
+  --color-border-hairline: #282d38;
+  --color-border-control: #6e7686;
+  --color-control: #2a303b;
+
+  --color-text-strong: #f1f5f9;
+  --color-text-body: #cbd5e1;
+  --color-text-subtle: #aab6c6;
+  --color-text-muted: #95a1b2;
+
+  /*
+   * Night mode needs different fills, not lightness-mirrored ones. The light
+   * danger fill (#b91c1c) reads at only 2.69:1 on this surface.
+   */
+  --color-accent: #7dabf8;
+  --color-accent-fill: #2563eb;
+  --color-success: #34d399;
+  --color-success-fill: #047857;
+  --color-danger: #fca5a5;
+  --color-danger-fill: #dc2626;
+  --color-neutral-solid: #cbd5e1;
+
+  --color-on-accent: #ffffff;
+  --color-on-success: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-on-neutral: #0e1014;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* surfaces */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fa;
+  --color-surface-sunken: #e9edf2;
+
+  /* boundaries */
+  --color-border-hairline: #e2e8f0;
+  --color-border-control: #7c8899;
+  --color-control: #e2e8f0;
+
+  /* text */
+  --color-text-strong: #0f172a;
+  --color-text-body: #334155;
+  --color-text-subtle: #475569;
+  --color-text-muted: #556376;
+
+  /* accents: `-fill` is the solid-button background, the bare name is text */
+  --color-accent: #1d4ed8;
+  --color-accent-fill: #1d4ed8;
+  --color-success: #047857;
+  --color-success-fill: #047857;
+  --color-danger: #b91c1c;
+  --color-danger-fill: #b91c1c;
+  --color-neutral-solid: #1e293b;
+
+  /* labels that sit on solid fills */
+  --color-on-accent: #ffffff;
+  --color-on-success: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-on-neutral: #ffffff;
+}
