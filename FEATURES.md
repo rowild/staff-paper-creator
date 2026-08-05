@@ -2,6 +2,11 @@
 
 ## Completed Features ✅
 
+### v0.2.6
+- [x] Safe vertical score-page centering with top-origin overflow behavior at high zoom
+- [x] Neutral white-and-black configuration drawer toggle
+- [x] Subtle 1px light-gray focus and pressed outlines for buttons
+
 ### v0.2.5
 - [x] Release documentation for external template structure and connector architecture
 - [x] Consent-first Matomo analytics with no tracker load before explicit opt-in

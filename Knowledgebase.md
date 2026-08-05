@@ -57,6 +57,12 @@ Most compact numeric layout settings use `VerticalSliderControl.vue`. The visibl
 
 Page margins intentionally retain their directional stepper controls. Stave count, number of systems, system spacing, spatium, staff headroom/footroom, and inter-stave spacing use the slider pattern. Headroom and footroom accept 0–30 line units.
 
+## Preview Viewport Alignment
+
+The horizontal page track fills the available score viewport. Each `.staff-page-wrapper` uses automatic block-axis margins: spare vertical space is shared above and below a page, but those margins resolve to zero when the page is taller than the track. This centers fitted pages without introducing negative overflow at 200% or higher zoom, so the top edge remains reachable through scrolling and drag-to-pan.
+
+Do not replace this with an unconditional transform or `align-items: center`; centering an overflowing flex item that way can place its top edge outside the scrollable area. Print styles reset wrapper margins and remain independent of preview alignment.
+
 ## Adaptive Vertical Layout
 
 Page rendering must preserve the requested stave and system counts, including on A5, B-series, Letter, Legal, and Tabloid pages. The fitting pipeline is split between `src/utils/staffMetrics.js`, `src/utils/staffGapUtils.js`, and the page-plan construction in `src/App.vue`:

@@ -223,9 +223,17 @@ select, button {
   transition: all 0.2s ease;
 }
 
-select:focus, button:focus {
+select:focus {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
+}
+
+button:focus,
+button:focus-visible,
+button:active {
+  outline: 1px solid #e5e7eb !important;
+  outline-offset: 1px;
+  box-shadow: none !important;
 }
 
 /* Disabled state styling */
@@ -238,6 +246,15 @@ button:disabled {
   display: block;
   overflow: hidden;
   flex: none;
+}
+
+/*
+ * Auto cross-axis margins center pages while they fit in the score viewport.
+ * When zoom makes a page taller than the flex track, the margins resolve to
+ * zero so its top edge remains reachable through scrolling and drag-to-pan.
+ */
+.staff-page-wrapper {
+  margin-block: auto;
 }
 
 .paper-format-label {

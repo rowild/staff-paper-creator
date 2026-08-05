@@ -138,7 +138,7 @@
       <div class="fixed right-3 top-2 z-50 print-hidden">
         <button type="button" @click="drawerOpen = !drawerOpen"
           v-tooltip="drawerOpen ? 'Hide sidebar panels' : 'Show sidebar panels'"
-          class="flex h-8 w-8 items-center justify-center rounded-md bg-blue-600 text-white shadow-md transition-colors hover:bg-blue-700 focus:outline-none"
+          class="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-900 shadow-sm transition-colors hover:border-gray-400 hover:bg-gray-50 focus:outline-none"
           :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'">
           <svg v-if="drawerOpen" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

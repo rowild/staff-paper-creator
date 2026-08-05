@@ -1,5 +1,7 @@
 # Fix Canvas Sizing on Initial Load and Paper Format Changes
 
+> Status: completed and refined through v0.2.6. Fitted pages now center vertically with automatic cross-axis margins; overflowing pages retain a reachable top origin for high-zoom scrolling and drag-to-pan.
+
 ## Problem Summary
 
 The staff paper canvas is too large on:

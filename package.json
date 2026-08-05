@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "version": "0.2.5",
+  "version": "0.2.6",
   "dependencies": {
     "@xstate/vue": "^5.0.1",
     "tailwindcss": "^4.3.3",

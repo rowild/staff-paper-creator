@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-08-05
+
+### Changed
+- Restyled the configuration drawer toggle as a neutral white button with a black icon and subtle gray border.
+- Reduced focused and pressed button outlines to a single light-gray pixel and removed the stronger blue focus ring.
+
+### Fixed
+- Vertically centered staff-paper pages when they fit inside the score viewport while preserving top-origin scrolling and drag-to-pan when zoom makes them overflow.
+
 ## [0.2.5] - 2026-08-05
 
 ### Added
