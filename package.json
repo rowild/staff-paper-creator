@@ -13,6 +13,8 @@
   },
   "version": "0.2.6",
   "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
     "@xstate/vue": "^5.0.1",
     "tailwindcss": "^4.3.3",
     "tippy.js": "^6.3.7",

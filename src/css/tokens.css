@@ -42,6 +42,23 @@
   --color-on-success: #ffffff;
   --color-on-danger: #ffffff;
   --color-on-neutral: #ffffff;
+
+  /* typography */
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-2xs: 0.6875rem;   /* 11px — unit suffixes, version */
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;      /* 12px — dense metadata */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;    /* 13px — field labels */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;   /* 14px — body, dialogs */
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1.0625rem;    /* 17px — accordion headings */
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;     /* 22px — wordmark */
+  --text-xl--line-height: 1.75rem;
 }
 
 .dark {
