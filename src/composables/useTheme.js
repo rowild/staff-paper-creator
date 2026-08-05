@@ -18,7 +18,13 @@ const DARK_QUERY = '(prefers-color-scheme: dark)'
 export function useTheme() {
   const storage = typeof window === 'undefined' ? null : window.localStorage
   const preference = ref(readStoredThemePreference(storage))
-  const systemPrefersDark = ref(false)
+  const prefersDarkNow = () => (
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(DARK_QUERY).matches
+      : false
+  )
+
+  const systemPrefersDark = ref(prefersDarkNow())
 
   const resolvedTheme = computed(() => resolveTheme(preference.value, systemPrefersDark.value))
 
