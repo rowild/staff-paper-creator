@@ -127,6 +127,7 @@ export const MIGRATED_FILES = [
   'src/components/BaseSidebar.vue',
   'src/components/QuickFormatBar.vue',
   'src/App.vue',
+  'src/components/TopBar.vue',
 ]
 
 // src/css/tokens.css is the token *source* — hex belongs there and it is
