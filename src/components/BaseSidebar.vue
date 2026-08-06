@@ -6,7 +6,7 @@
     ]"
     style="width: min(400px, 80vw); box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
   >
-    <div class="sidebar-header shrink-0 border-b border-border-hairline bg-surface">
+    <div v-if="$slots.header" class="sidebar-header shrink-0 border-b border-border-hairline bg-surface">
       <slot name="header"></slot>
     </div>
 

@@ -176,29 +176,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .quick-presets-drawer {
-  position: fixed;
-  left: 0;
-  top: 50%;
-  z-index: 45;
   display: flex;
-  width: 2.35rem;
-  height: min(29rem, calc(100vh - 7rem));
+  width: 0;
   flex-direction: column;
-  overflow: visible;
-  border: 1px solid var(--color-border-hairline);
-  border-left: 0;
-  border-radius: 0 0.55rem 0.55rem 0;
+  align-items: center;
+  overflow: hidden;
   background: var(--color-surface);
-  padding: 0.4rem 0 0.25rem;
-  box-shadow:
-    3px 0 10px -4px rgb(0 0 0 / 0.45),
-    12px 16px 32px -12px rgb(0 0 0 / 0.45);
-  transform: translate(-110%, -50%);
-  transition: transform 220ms ease;
+  padding: 0;
+  transition: width 200ms ease;
 }
 
 .quick-presets-drawer-open {
-  transform: translate(0, -50%);
+  width: 3rem;
+  padding-block: 0.75rem;
+  border-right: 1px solid var(--color-border-hairline);
 }
 
 .quick-format-button {
@@ -320,34 +311,12 @@ onBeforeUnmount(() => {
 }
 
 .quick-presets-version {
-  position: relative;
-  height: 3.25rem;
-  flex: none;
-  overflow: hidden;
+  margin-top: auto;
+  padding-top: 0.75rem;
   color: var(--color-text-muted);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.quick-presets-version span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  white-space: nowrap;
-  transform: translate(-50%, -50%) rotate(-90deg);
-}
-
-@media (max-height: 620px) {
-  .quick-presets-drawer {
-    height: calc(100vh - 6rem);
-    padding-top: 0.3rem;
-  }
-
-  .quick-presets-version {
-    height: 2.7rem;
-  }
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
