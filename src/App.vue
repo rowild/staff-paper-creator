@@ -81,7 +81,7 @@
                   'flex h-8 items-center justify-center rounded-md border text-[11px] font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-accent',
                   zoomPercent === option
                     ? 'border-accent bg-accent-fill text-on-accent'
-                    : 'border-border-control bg-surface text-text-body hover:border-border-control hover:bg-surface-muted'
+                    : 'border-border-control bg-surface text-text-body hover:bg-surface-muted'
                 ]">
                 {{ option }}%
               </button>
@@ -95,7 +95,7 @@
                   'inline-flex h-8 items-center justify-center rounded-md border px-1.5 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-1 focus:ring-accent',
                   renderMode === option.value
                     ? 'border-neutral-solid bg-neutral-solid text-on-neutral shadow-sm'
-                    : 'border-border-control bg-surface text-text-subtle hover:border-border-control hover:bg-surface-muted hover:text-text-strong'
+                    : 'border-border-control bg-surface text-text-subtle hover:bg-surface-muted hover:text-text-strong'
                 ]">
                 {{ option.label }}
               </button>
@@ -138,7 +138,7 @@
       <div class="fixed right-3 top-2 z-50 print-hidden">
         <button type="button" @click="drawerOpen = !drawerOpen"
           v-tooltip="drawerOpen ? 'Hide sidebar panels' : 'Show sidebar panels'"
-          class="flex h-8 w-8 items-center justify-center rounded-md border border-border-control bg-surface text-text-strong shadow-sm transition-colors hover:border-border-control hover:bg-surface-muted focus:outline-none"
+          class="flex h-8 w-8 items-center justify-center rounded-md border border-border-control bg-surface text-text-strong shadow-sm transition-colors hover:bg-surface-muted focus:outline-none"
           :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'">
           <svg v-if="drawerOpen" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -153,7 +153,7 @@
       <header class="mb-1 flex items-center gap-2 px-2 pb-2 pt-3 pr-10 print-hidden">
         <button
           type="button"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-control bg-surface text-text-subtle shadow-sm hover:border-border-control hover:text-text-strong"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-control bg-surface text-text-subtle shadow-sm hover:text-text-strong"
           :aria-expanded="isQuickPresetsOpen"
           aria-controls="quick-presets-drawer"
           :aria-label="isQuickPresetsOpen ? 'Close quick presets' : 'Open quick presets'"
@@ -197,7 +197,7 @@
                     class="print-hidden text-xs font-medium uppercase tracking-wide text-text-muted">
                     Page {{ page.pageIndex + 1 }}
                   </div>
-                  <div class="staff-page-frame relative bg-surface shadow-lg" :style="{
+                  <div class="staff-page-frame relative bg-paper shadow-lg" :style="{
                     width: canvasDisplayWidth + 'px',
                     height: canvasDisplayHeight + 'px'
                   }">

@@ -44,6 +44,13 @@
   --color-on-danger: #ffffff;
   --color-on-neutral: #ffffff;
 
+  /*
+   * The printed page. Deliberately identical in both themes — this is a
+   * print preview, not chrome, so theming it would misrepresent output.
+   * There is intentionally NO override in the .dark block below.
+   */
+  --color-paper: #ffffff;
+
   /* typography */
   --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;

@@ -103,6 +103,30 @@ describe('theme separation', () => {
 })
 
 /*
+ * `paper` represents the printed page, not app chrome — it must read
+ * identically in both themes. These assertions turn "we meant to leave this
+ * alone" into something the suite enforces: a future `.dark` override would
+ * fail the second test even though the merged `dark` object would still
+ * silently resolve (object spread masks a same-value override), so the
+ * override is checked directly against the raw `.dark` block, not just the
+ * merged theme.
+ */
+describe('paper: deliberately unthemed', () => {
+  it('is defined as white in the light token set', () => {
+    expect(light.paper).toBe('#ffffff')
+  })
+
+  it('carries no override in the .dark block', () => {
+    const darkBlockOnly = parseColorTokens(readTokenBlock(css, '.dark'))
+    expect(darkBlockOnly.paper).toBeUndefined()
+  })
+
+  it('therefore resolves to the same value in both themes', () => {
+    expect(dark.paper).toBe(light.paper)
+  })
+})
+
+/*
  * These guard the parser, which once matched '@theme' inside a comment and
  * returned the .dark block for both themes — every light assertion silently
  * tested dark values while reporting green.
