@@ -1,7 +1,7 @@
 <template>
   <aside
     :class="[
-      'absolute inset-y-0 right-0 z-40 flex flex-col overflow-hidden border-l border-border-hairline bg-surface transition-transform duration-300 print-hidden',
+      'absolute inset-y-0 right-0 z-40 flex flex-col overflow-hidden border-l border-border-control bg-surface transition-transform duration-300 print-hidden',
       isOpen ? 'translate-x-0' : 'translate-x-full'
     ]"
     style="width: min(440px, 85vw);"

@@ -214,6 +214,7 @@ const MARGINALIA_ALIGNMENT_OPTIONS = Object.freeze([
 ])
 
 // Layout constants
+const TOP_BAR_HEIGHT = 52
 const CANVAS_CONTAINER_HORIZONTAL_PADDING = 32
 const CANVAS_CONTAINER_VERTICAL_PADDING = 32
 const CANVAS_PAGE_GAP = 24
@@ -2623,9 +2624,8 @@ const calculateContainerSize = () => {
   const dimensions = paperDimensions.value
   const viewportElement = staffContainerRef.value
   const drawerWidth = drawerOpen.value && !isSidebarOverlay.value ? SIDEBAR_WIDTH : 0
-  const TOP_BAR_HEIGHT = 52
   const fallbackViewportWidth = Math.max(200, window.innerWidth - drawerWidth - 24)
-  const fallbackViewportHeight = Math.max(200, window.innerHeight - TOP_BAR_HEIGHT - 24)
+  const fallbackViewportHeight = Math.max(200, window.innerHeight - TOP_BAR_HEIGHT)
   const viewportWidth = viewportElement?.clientWidth || fallbackViewportWidth
   const viewportHeight = viewportElement?.clientHeight || fallbackViewportHeight
   const availableWidth = Math.max(200, viewportWidth - CANVAS_CONTAINER_HORIZONTAL_PADDING)
