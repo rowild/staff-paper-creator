@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen max-h-screen overflow-hidden bg-gray-50">
+  <div class="flex h-screen max-h-screen overflow-hidden bg-surface-muted">
     <!-- Side Drawer with Button Ribbon -->
     <BaseSidebar
       :is-open="drawerOpen"
@@ -14,7 +14,7 @@
             @click="showDebugOverlay = !showDebugOverlay"
             v-tooltip="showDebugOverlay ? 'Hide debug overlay' : 'Show debug overlay'" :class="[
               'sidebar-action-button sidebar-action-button-secondary',
-              showDebugOverlay ? 'border-orange-200 bg-orange-50 text-orange-700' : ''
+              showDebugOverlay ? 'border-warning bg-surface-muted text-warning' : ''
             ]"
             aria-label="Toggle debug overlay"
           >
@@ -55,13 +55,13 @@
 
       <template #drawer>
         <div v-if="activeSidebarUtilityDrawer"
-          class="sidebar-utility-drawer rounded-lg border border-gray-200 bg-white shadow-2xl">
-          <div class="flex items-center justify-between border-b border-gray-200 px-3 py-2">
-            <div class="sidebar-mode-label font-medium text-gray-700">
+          class="sidebar-utility-drawer rounded-lg border border-border-hairline bg-surface shadow-2xl">
+          <div class="flex items-center justify-between border-b border-border-hairline px-3 py-2">
+            <div class="sidebar-mode-label font-medium text-text-body">
               {{ activeSidebarUtilityDrawer === 'zoom' ? 'Zoom' : 'Render mode' }}
             </div>
             <button type="button" @click="closeSidebarUtilityDrawer"
-              class="flex h-7 w-7 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              class="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-body"
               :aria-label="`Close ${activeSidebarUtilityDrawer === 'zoom' ? 'zoom' : 'render mode'} drawer`">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -72,16 +72,16 @@
           <div v-if="activeSidebarUtilityDrawer === 'zoom'" class="flex flex-col gap-3 p-3">
             <div class="flex items-center gap-2">
               <input v-model.number="zoomPercent" type="range" min="10" max="1000" step="10" aria-label="Render zoom"
-                class="h-2 flex-1 cursor-pointer accent-blue-600" />
-              <span class="w-12 text-right text-xs font-semibold text-gray-700">{{ zoomPercent }}%</span>
+                class="h-2 flex-1 cursor-pointer accent-accent" />
+              <span class="w-12 text-right text-xs font-semibold text-text-body">{{ zoomPercent }}%</span>
             </div>
             <div class="grid grid-cols-4 gap-1.5">
               <button v-for="option in zoomOptions" :key="option" type="button" @click="setCanvasZoom(option)"
                 v-tooltip="`Set zoom to ${option}%`" :aria-label="`Set zoom to ${option}%`" :class="[
-                  'flex h-8 items-center justify-center rounded-md border text-[11px] font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-blue-500',
+                  'flex h-8 items-center justify-center rounded-md border text-[11px] font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-accent',
                   zoomPercent === option
-                    ? 'border-blue-600 bg-blue-600 text-white'
-                    : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                    ? 'border-accent bg-accent-fill text-on-accent'
+                    : 'border-border-control bg-surface text-text-body hover:border-border-control hover:bg-surface-muted'
                 ]">
                 {{ option }}%
               </button>
@@ -92,10 +92,10 @@
             <div class="grid grid-cols-2 gap-1.5">
               <button v-for="option in renderModeOptions" :key="option.value" type="button"
                 @click="renderMode = option.value" :aria-label="`Use ${option.label} rendering`" :class="[
-                  'inline-flex h-8 items-center justify-center rounded-md border px-1.5 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-1 focus:ring-blue-500',
+                  'inline-flex h-8 items-center justify-center rounded-md border px-1.5 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-1 focus:ring-accent',
                   renderMode === option.value
-                    ? 'border-slate-800 bg-slate-800 text-white shadow-sm'
-                    : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'border-neutral-solid bg-neutral-solid text-on-neutral shadow-sm'
+                    : 'border-border-control bg-surface text-text-subtle hover:border-border-control hover:bg-surface-muted hover:text-text-strong'
                 ]">
                 {{ option.label }}
               </button>
@@ -109,7 +109,7 @@
           <div class="flex items-center gap-2">
           <button type="button" @click="toggleSidebarUtilityDrawer('zoom')" v-tooltip="'Zoom controls'" :class="[
             'sidebar-footer-button',
-            activeSidebarUtilityDrawer === 'zoom' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            activeSidebarUtilityDrawer === 'zoom' ? 'bg-accent-fill text-on-accent shadow-sm' : 'border border-transparent bg-surface-muted text-text-body hover:border-border-control hover:bg-control'
           ]" aria-label="Open zoom controls">
             <span class="text-base font-semibold leading-none">%</span>
           </button>
@@ -117,7 +117,7 @@
           <button type="button" @click="toggleSidebarUtilityDrawer('render')" v-tooltip="'Render mode controls'"
             :class="[
               'sidebar-footer-button',
-              activeSidebarUtilityDrawer === 'render' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              activeSidebarUtilityDrawer === 'render' ? 'bg-accent-fill text-on-accent shadow-sm' : 'border border-transparent bg-surface-muted text-text-body hover:border-border-control hover:bg-control'
             ]" aria-label="Open render mode controls">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h10" />
@@ -138,7 +138,7 @@
       <div class="fixed right-3 top-2 z-50 print-hidden">
         <button type="button" @click="drawerOpen = !drawerOpen"
           v-tooltip="drawerOpen ? 'Hide sidebar panels' : 'Show sidebar panels'"
-          class="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-900 shadow-sm transition-colors hover:border-gray-400 hover:bg-gray-50 focus:outline-none"
+          class="flex h-8 w-8 items-center justify-center rounded-md border border-border-control bg-surface text-text-strong shadow-sm transition-colors hover:border-border-control hover:bg-surface-muted focus:outline-none"
           :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'">
           <svg v-if="drawerOpen" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -153,7 +153,7 @@
       <header class="mb-1 flex items-center gap-2 px-2 pb-2 pt-3 pr-10 print-hidden">
         <button
           type="button"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 shadow-sm hover:border-slate-400 hover:text-slate-900"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-control bg-surface text-text-subtle shadow-sm hover:border-border-control hover:text-text-strong"
           :aria-expanded="isQuickPresetsOpen"
           aria-controls="quick-presets-drawer"
           :aria-label="isQuickPresetsOpen ? 'Close quick presets' : 'Open quick presets'"
@@ -165,7 +165,7 @@
             <path v-else d="m6 3 5 5-5 5" />
           </svg>
         </button>
-        <h1 class="text-[1.55rem] font-bold leading-none text-gray-800">
+        <h1 class="text-[1.55rem] font-bold leading-none text-text-strong">
           Staff paper creator
         </h1>
       </header>
@@ -194,10 +194,10 @@
                 <div v-for="page in pageRenderPlans" :key="page.pageIndex"
                   class="staff-page-wrapper flex flex-col items-center gap-2">
                   <div v-if="pageRenderPlans.length > 1"
-                    class="print-hidden text-xs font-medium uppercase tracking-wide text-gray-500">
+                    class="print-hidden text-xs font-medium uppercase tracking-wide text-text-muted">
                     Page {{ page.pageIndex + 1 }}
                   </div>
-                  <div class="staff-page-frame relative bg-white shadow-lg" :style="{
+                  <div class="staff-page-frame relative bg-surface shadow-lg" :style="{
                     width: canvasDisplayWidth + 'px',
                     height: canvasDisplayHeight + 'px'
                   }">

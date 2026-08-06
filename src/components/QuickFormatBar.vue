@@ -20,7 +20,7 @@
         </svg>
       </button>
 
-      <div class="my-2 h-1 w-5 shrink-0 rounded-full bg-slate-700" aria-hidden="true"></div>
+      <div class="my-2 h-1 w-5 shrink-0 rounded-full bg-neutral-solid" aria-hidden="true"></div>
 
       <div class="quick-presets-list flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto">
         <button
@@ -40,7 +40,7 @@
         </button>
       </div>
 
-      <div class="my-2 h-1 w-5 shrink-0 rounded-full bg-slate-700" aria-hidden="true"></div>
+      <div class="my-2 h-1 w-5 shrink-0 rounded-full bg-neutral-solid" aria-hidden="true"></div>
 
       <div ref="staffChooserRef" class="quick-staff-chooser">
         <button
@@ -185,14 +185,14 @@ onBeforeUnmount(() => {
   height: min(29rem, calc(100vh - 7rem));
   flex-direction: column;
   overflow: visible;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-hairline);
   border-left: 0;
   border-radius: 0 0.55rem 0.55rem 0;
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--color-surface);
   padding: 0.4rem 0 0.25rem;
   box-shadow:
-    3px 0 10px -4px rgba(15, 23, 42, 0.38),
-    12px 16px 32px -12px rgba(15, 23, 42, 0.42);
+    3px 0 10px -4px rgb(0 0 0 / 0.45),
+    12px 16px 32px -12px rgb(0 0 0 / 0.45);
   transform: translate(-110%, -50%);
   transition: transform 220ms ease;
 }
@@ -209,16 +209,16 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--color-border-control);
   border-radius: 0.4rem;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   padding: 0;
-  color: #172033;
+  color: var(--color-text-strong);
 }
 
 .quick-format-button:hover {
-  border-color: #1e40af;
-  color: #1e40af;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .quick-paper-button {
@@ -226,30 +226,30 @@ onBeforeUnmount(() => {
   height: 1.85rem;
   flex: none;
   border-radius: 0.4rem;
-  background: #f1f5f9;
+  background: var(--color-surface-muted);
   padding: 0;
-  color: #334155;
+  color: var(--color-text-subtle);
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
 }
 
 .quick-paper-button:hover {
-  background: #e2e8f0;
+  background: var(--color-control);
 }
 
 .quick-paper-button-active {
-  background: #172033;
-  color: #ffffff;
+  background: var(--color-neutral-solid);
+  color: var(--color-on-neutral);
 }
 
 .quick-paper-button-active:hover {
-  background: #1e293b;
+  opacity: 0.9;
 }
 
 .quick-presets-list {
   scrollbar-width: thin;
-  scrollbar-color: #94a3b8 transparent;
+  scrollbar-color: var(--color-border-control) transparent;
 }
 
 .quick-staff-chooser {
@@ -267,10 +267,10 @@ onBeforeUnmount(() => {
   height: 1.85rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--color-border-control);
   border-radius: 0.4rem;
-  background: #f8fafc;
-  color: #172033;
+  background: var(--color-surface-muted);
+  color: var(--color-text-strong);
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
@@ -279,19 +279,19 @@ onBeforeUnmount(() => {
 }
 
 .quick-staff-count-button:hover {
-  border-color: #1e40af;
-  color: #1e40af;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .quick-staff-count-button-open {
-  background: #172033;
-  color: #ffffff;
+  background: var(--color-neutral-solid);
+  color: var(--color-on-neutral);
   transform: translateX(2.25rem);
 }
 
 .quick-staff-count-button-open:hover {
-  border-color: #172033;
-  color: #ffffff;
+  border-color: var(--color-neutral-solid);
+  color: var(--color-on-neutral);
 }
 
 .quick-staff-slider-panel {
@@ -304,17 +304,17 @@ onBeforeUnmount(() => {
   height: 9rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--color-border-control);
   border-radius: 0.55rem;
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 10px 14px 30px -18px rgba(15, 23, 42, 0.7);
+  background: var(--color-surface);
+  box-shadow: 10px 14px 30px -18px rgb(0 0 0 / 0.45);
 }
 
 .quick-staff-slider {
   width: 1rem;
   height: 7.75rem;
   cursor: ns-resize;
-  accent-color: #1e40af;
+  accent-color: var(--color-accent);
   direction: rtl;
   writing-mode: vertical-lr;
 }
@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
   height: 3.25rem;
   flex: none;
   overflow: hidden;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.12em;

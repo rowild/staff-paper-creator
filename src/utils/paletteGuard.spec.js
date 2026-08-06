@@ -124,6 +124,9 @@ export const MIGRATED_FILES = [
   'src/components/CookieConsent.vue',
   'src/components/ConsentSettings.vue',
   'src/css/app.css',
+  'src/components/BaseSidebar.vue',
+  'src/components/QuickFormatBar.vue',
+  'src/App.vue',
 ]
 
 // src/css/tokens.css is the token *source* — hex belongs there and it is

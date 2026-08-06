@@ -1,18 +1,18 @@
 <template>
   <aside
     :class="[
-      'fixed right-0 top-0 z-40 flex h-screen max-h-screen flex-col overflow-hidden bg-white transition-transform duration-300 print-hidden',
+      'fixed right-0 top-0 z-40 flex h-screen max-h-screen flex-col overflow-hidden bg-surface transition-transform duration-300 print-hidden',
       isOpen ? 'translate-x-0' : 'translate-x-full'
     ]"
     style="width: min(400px, 80vw); box-shadow: -8px 0 24px -4px rgba(0, 0, 0, 0.25);"
   >
-    <div class="sidebar-header shrink-0 border-b border-gray-200 bg-white">
+    <div class="sidebar-header shrink-0 border-b border-border-hairline bg-surface">
       <slot name="header"></slot>
     </div>
 
     <div
       v-if="showRibbon"
-      class="sidebar-tabs shrink-0 border-b border-gray-200 bg-white"
+      class="sidebar-tabs shrink-0 border-b border-border-hairline bg-surface"
       :style="{ height: RIBBON_HEIGHT + 'px' }"
     >
       <div
@@ -32,10 +32,10 @@
           @click="handleModeClick(mode.id, $event)"
           v-tooltip="mode.tooltip || mode.label"
           :class="[
-            'sidebar-mode-label shrink-0 rounded-md px-3 py-1 font-medium whitespace-nowrap transition-colors',
+            'sidebar-mode-label shrink-0 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
             currentMode === mode.id
-              ? 'bg-gray-800 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-neutral-solid text-on-neutral'
+              : 'bg-surface-muted text-text-subtle hover:text-text-strong'
           ]"
         >
           {{ mode.label }}
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div class="relative min-h-0 flex-1 overflow-hidden bg-white">
+    <div class="relative min-h-0 flex-1 overflow-hidden bg-surface">
       <div class="sidebar-form-scope h-full overflow-y-auto overscroll-contain">
         <slot></slot>
       </div>
@@ -58,7 +58,7 @@
       </div>
     </div>
 
-    <div class="sidebar-footer shrink-0 border-t border-gray-200 bg-white">
+    <div class="sidebar-footer shrink-0 border-t border-border-hairline bg-surface">
       <slot name="footer"></slot>
     </div>
   </aside>
@@ -152,7 +152,7 @@ const handleModeClick = (modeId, event) => {
 <style scoped>
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #d1d5db transparent;
+  scrollbar-color: var(--color-border-control) transparent;
   touch-action: pan-x;
   cursor: grab;
 }
@@ -166,7 +166,7 @@ const handleModeClick = (modeId, event) => {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: #d1d5db;
+  background-color: var(--color-border-control);
   border-radius: 2px;
 }
 
