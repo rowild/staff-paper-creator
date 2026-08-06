@@ -14,19 +14,19 @@
 @theme {
   /* surfaces */
   --color-surface: #ffffff;
-  --color-surface-muted: #f6f8fa;
-  --color-surface-sunken: #e9edf2;
+  --color-surface-muted: #f4f6f9;
+  --color-surface-sunken: #e6eaf0;
 
   /* boundaries */
-  --color-border-hairline: #e2e8f0;
-  --color-border-control: #7c8899;
-  --color-control: #e2e8f0;
+  --color-border-hairline: #dfe4ec;
+  --color-border-control: #79859a;
+  --color-control: #e4e8ef;
 
-  /* text */
-  --color-text-strong: #0f172a;
-  --color-text-body: #334155;
-  --color-text-subtle: #475569;
-  --color-text-muted: #556376;
+  /* text — softened ink rather than near-black */
+  --color-text-strong: #232b36;
+  --color-text-body: #3a4453;
+  --color-text-subtle: #4e5a6b;
+  --color-text-muted: #5c6879;
 
   /* accents: `-fill` is the solid-button background, the bare name is text */
   --color-accent: #1d4ed8;
@@ -36,7 +36,7 @@
   --color-danger: #b91c1c;
   --color-danger-fill: #b91c1c;
   --color-warning: #92400e;
-  --color-neutral-solid: #1e293b;
+  --color-neutral-solid: #2f3945;
 
   /* labels that sit on solid fills */
   --color-on-accent: #ffffff;
@@ -47,6 +47,17 @@
   /* typography */
   --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /*
+   * Weight ramp shifted one step lighter than Tailwind's defaults. Remapping
+   * here rather than in components means every existing `font-medium` /
+   * `font-semibold` utility thins out without touching a single template.
+   */
+  --font-weight-light: 250;
+  --font-weight-normal: 300;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
 
   --text-2xs: 0.6875rem;   /* 11px — unit suffixes, version */
   --text-2xs--line-height: 1rem;
@@ -63,34 +74,39 @@
 }
 
 .dark {
-  --color-surface: #171a21;
-  --color-surface-muted: #1e222b;
-  --color-surface-sunken: #0e1014;
+  /* Anthracite, not near-black. */
+  --color-surface: #2a2f38;
+  --color-surface-muted: #333945;
+  --color-surface-sunken: #22262e;
 
-  --color-border-hairline: #282d38;
-  --color-border-control: #6e7686;
-  --color-control: #2a303b;
+  --color-border-hairline: #3d4450;
+  --color-border-control: #8a94a4;
+  --color-control: #3a414f;
 
-  --color-text-strong: #f1f5f9;
-  --color-text-body: #cbd5e1;
-  --color-text-subtle: #aab6c6;
-  --color-text-muted: #95a1b2;
+  --color-text-strong: #f2f5f9;
+  --color-text-body: #d3dae4;
+  --color-text-subtle: #b3bdcb;
+  --color-text-muted: #9aa5b4;
 
   /*
-   * Dark needs different fills, not lightness-mirrored ones. The light
-   * danger fill (#b91c1c) reads at only 2.69:1 on this surface.
+   * Solid buttons INVERT on anthracite: bright fill, dark label.
+   *
+   * This is forced, not stylistic. Against a #2a2f38 surface a white label
+   * needs the fill's luminance <= 0.183, while standing 3:1 clear of that
+   * surface needs it >= 0.188 — an empty band. No fill can satisfy both, so
+   * the label flips instead. `neutral-solid` already worked this way.
    */
-  --color-accent: #7dabf8;
-  --color-accent-fill: #2563eb;
-  --color-success: #34d399;
-  --color-success-fill: #047857;
+  --color-accent: #8ab4f8;
+  --color-accent-fill: #8ab4f8;
+  --color-success: #4ade9f;
+  --color-success-fill: #4ade9f;
   --color-danger: #fca5a5;
-  --color-danger-fill: #dc2626;
+  --color-danger-fill: #fca5a5;
   --color-warning: #fcd34d;
-  --color-neutral-solid: #cbd5e1;
+  --color-neutral-solid: #d3dae4;
 
-  --color-on-accent: #ffffff;
-  --color-on-success: #ffffff;
-  --color-on-danger: #ffffff;
-  --color-on-neutral: #0e1014;
+  --color-on-accent: #22262e;
+  --color-on-success: #22262e;
+  --color-on-danger: #22262e;
+  --color-on-neutral: #22262e;
 }

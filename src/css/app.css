@@ -26,6 +26,15 @@ body,
   margin: 0;
   overflow: hidden;
   font-family: var(--font-sans);
+  /*
+   * Base weight is set here, not left to the browser's 400 default. The
+   * --font-weight-* remap in tokens.css only reaches elements that carry an
+   * explicit weight utility, so without this the bulk of the UI text would
+   * stay at 400 while headings thinned to 500.
+   */
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,

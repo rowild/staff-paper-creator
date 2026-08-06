@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio } from '../utils/contrast.js'
+import { contrastRatio, relativeLuminance } from '../utils/contrast.js'
 
 const css = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8')
 
@@ -102,23 +102,32 @@ describe('theme separation', () => {
   })
 })
 
+/*
+ * These guard the parser, which once matched '@theme' inside a comment and
+ * returned the .dark block for both themes — every light assertion silently
+ * tested dark values while reporting green.
+ *
+ * They assert the PROPERTY (the two blocks are genuinely different, and each
+ * sits on the expected side of the lightness scale) rather than specific hex
+ * values. Pinning literals would make the palette immutable: a deliberate
+ * redesign would fail these for no reason, which is a test defect, not a
+ * finding.
+ */
 describe('regression: parser robustness', () => {
-  it('light theme surface is white, not dark', () => {
-    expect(light.surface).toBe('#ffffff')
+  it('parses a light surface that is genuinely light', () => {
+    expect(relativeLuminance(light.surface)).toBeGreaterThan(0.5)
   })
 
-  it('dark theme surface is dark, not white', () => {
-    expect(dark.surface).toBe('#171a21')
+  it('parses a dark surface that is genuinely dark', () => {
+    expect(relativeLuminance(dark.surface)).toBeLessThan(0.2)
   })
 
-  it('light and dark theme token sets are not identical', () => {
+  it('parses two token sets that are not identical', () => {
     expect(JSON.stringify(light)).not.toBe(JSON.stringify(dark))
   })
 
-  it('light theme has distinctly lighter values than dark theme', () => {
-    // Verify at least one representative token differs meaningfully
-    expect(light['text-strong']).toBe('#0f172a')
-    expect(dark['text-strong']).toBe('#f1f5f9')
-    expect(light['text-strong']).not.toBe(dark['text-strong'])
+  it('inverts the text/surface relationship between themes', () => {
+    expect(relativeLuminance(light['text-strong'])).toBeLessThan(relativeLuminance(light.surface))
+    expect(relativeLuminance(dark['text-strong'])).toBeGreaterThan(relativeLuminance(dark.surface))
   })
 })
