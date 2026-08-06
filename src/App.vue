@@ -1,5 +1,17 @@
 <template>
-  <div class="flex h-screen max-h-screen overflow-hidden bg-surface-muted">
+  <div class="flex h-screen max-h-screen flex-col overflow-hidden bg-surface-sunken">
+    <TopBar
+      :document-summary="documentSummary"
+      v-model:zoom-percent="zoomPercent"
+      :drawer-open="drawerOpen"
+      :rail-open="isQuickPresetsOpen"
+      @toggle-drawer="drawerOpen = !drawerOpen"
+      @toggle-rail="isQuickPresetsOpen = !isQuickPresetsOpen"
+      @print="printPage"
+      @save-preset="openSavePresetDialog"
+    />
+
+    <div class="relative flex min-h-0 flex-1 overflow-hidden">
     <!-- Side Drawer with Button Ribbon -->
     <BaseSidebar
       :is-open="drawerOpen"
@@ -7,124 +19,49 @@
       :modes="sidebarModes"
       @mode-change="handleSidebarModeChange"
     >
-      <template #header>
-        <div class="flex items-center justify-start gap-2 px-3 py-2">
-          <button
-            type="button"
-            @click="showDebugOverlay = !showDebugOverlay"
-            v-tooltip="showDebugOverlay ? 'Hide debug overlay' : 'Show debug overlay'" :class="[
-              'sidebar-action-button sidebar-action-button-secondary',
-              showDebugOverlay ? 'border-warning bg-surface-muted text-warning' : ''
-            ]"
-            aria-label="Toggle debug overlay"
-          >
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 19V5m0 14c-3.866 0-7-1.343-7-3V8c0-1.657 3.134-3 7-3s7 1.343 7 3v8c0 1.657-3.134 3-7 3zM5 8h14M5 12h14M5 16h14M9 5V3m6 2V3" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            @click="openSavePresetDialog"
-            v-tooltip="'Save this staff paper as a preset'"
-            class="sidebar-action-button sidebar-action-button-secondary"
-            aria-label="Save staff paper"
-          >
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3v6h8V3" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17h8" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            @click="printPage"
-            v-tooltip="'Print the current staff paper'"
-            class="sidebar-action-button sidebar-action-button-primary"
-            aria-label="Print"
-          >
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-          </button>
-        </div>
-      </template>
-
       <SidebarPanelContent />
 
-      <template #drawer>
-        <div v-if="activeSidebarUtilityDrawer"
-          class="sidebar-utility-drawer rounded-lg border border-border-hairline bg-surface shadow-2xl">
-          <div class="flex items-center justify-between border-b border-border-hairline px-3 py-2">
-            <div class="sidebar-mode-label font-medium text-text-body">
-              {{ activeSidebarUtilityDrawer === 'zoom' ? 'Zoom' : 'Render mode' }}
-            </div>
-            <button type="button" @click="closeSidebarUtilityDrawer"
-              class="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-body"
-              :aria-label="`Close ${activeSidebarUtilityDrawer === 'zoom' ? 'zoom' : 'render mode'} drawer`">
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      <template #footer>
+        <div class="flex items-center justify-between gap-2 px-4 py-2">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="showDebugOverlay = !showDebugOverlay"
+              v-tooltip="showDebugOverlay ? 'Hide debug overlay' : 'Show debug overlay'"
+              :class="[
+                'inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                showDebugOverlay
+                  ? 'border-accent-fill bg-accent-fill text-on-accent'
+                  : 'border-border-control bg-surface text-text-subtle hover:bg-surface-muted'
+              ]"
+              aria-label="Toggle debug overlay"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19V5m0 14c-3.866 0-7-1.343-7-3V8c0-1.657 3.134-3 7-3s7 1.343 7 3v8c0 1.657-3.134 3-7 3zM5 8h14M5 12h14M5 16h14M9 5V3m6 2V3" />
               </svg>
             </button>
-          </div>
 
-          <div v-if="activeSidebarUtilityDrawer === 'zoom'" class="flex flex-col gap-3 p-3">
-            <div class="flex items-center gap-2">
-              <input v-model.number="zoomPercent" type="range" min="10" max="1000" step="10" aria-label="Render zoom"
-                class="h-2 flex-1 cursor-pointer accent-accent" />
-              <span class="w-12 text-right text-xs font-semibold text-text-body">{{ zoomPercent }}%</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button v-for="option in zoomOptions" :key="option" type="button" @click="setCanvasZoom(option)"
-                v-tooltip="`Set zoom to ${option}%`" :aria-label="`Set zoom to ${option}%`" :class="[
-                  'flex h-8 items-center justify-center rounded-md border text-[11px] font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-accent',
-                  zoomPercent === option
-                    ? 'border-accent bg-accent-fill text-on-accent'
-                    : 'border-border-control bg-surface text-text-body hover:bg-surface-muted'
-                ]">
-                {{ option }}%
-              </button>
-            </div>
-          </div>
-
-          <div v-else class="p-3">
-            <div class="grid grid-cols-2 gap-1.5">
-              <button v-for="option in renderModeOptions" :key="option.value" type="button"
-                @click="renderMode = option.value" :aria-label="`Use ${option.label} rendering`" :class="[
-                  'inline-flex h-8 items-center justify-center rounded-md border px-1.5 text-[11px] font-semibold tracking-wide transition-all focus:outline-none focus:ring-1 focus:ring-accent',
+            <div class="flex items-center gap-1 rounded-lg border border-border-control p-0.5">
+              <button
+                v-for="option in renderModeOptions"
+                :key="option.value"
+                type="button"
+                @click="renderMode = option.value"
+                :aria-pressed="renderMode === option.value"
+                :aria-label="`Use ${option.label} rendering`"
+                :class="[
+                  'inline-flex h-7 items-center justify-center rounded px-2 text-2xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                   renderMode === option.value
-                    ? 'border-neutral-solid bg-neutral-solid text-on-neutral shadow-sm'
-                    : 'border-border-control bg-surface text-text-subtle hover:bg-surface-muted hover:text-text-strong'
-                ]">
+                    ? 'bg-neutral-solid text-on-neutral'
+                    : 'text-text-muted hover:text-text-strong'
+                ]"
+              >
                 {{ option.label }}
               </button>
             </div>
           </div>
-        </div>
-      </template>
 
-      <template #footer>
-        <div class="flex items-center justify-between gap-2 px-3 py-2">
-          <div class="flex items-center gap-2">
-          <button type="button" @click="toggleSidebarUtilityDrawer('zoom')" v-tooltip="'Zoom controls'" :class="[
-            'sidebar-footer-button',
-            activeSidebarUtilityDrawer === 'zoom' ? 'bg-accent-fill text-on-accent shadow-sm' : 'border border-transparent bg-surface-muted text-text-body hover:border-border-control hover:bg-control'
-          ]" aria-label="Open zoom controls">
-            <span class="text-base font-semibold leading-none">%</span>
-          </button>
-
-          <button type="button" @click="toggleSidebarUtilityDrawer('render')" v-tooltip="'Render mode controls'"
-            :class="[
-              'sidebar-footer-button',
-              activeSidebarUtilityDrawer === 'render' ? 'bg-accent-fill text-on-accent shadow-sm' : 'border border-transparent bg-surface-muted text-text-body hover:border-border-control hover:bg-control'
-            ]" aria-label="Open render mode controls">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h10" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 15l3 3-3 3" />
-            </svg>
-          </button>
-          </div>
           <CookieConsent />
         </div>
       </template>
@@ -135,41 +72,6 @@
     <!-- Main Content Area -->
     <main class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300"
       :style="mainContentStyle">
-      <div class="fixed right-3 top-2 z-50 print-hidden">
-        <button type="button" @click="drawerOpen = !drawerOpen"
-          v-tooltip="drawerOpen ? 'Hide sidebar panels' : 'Show sidebar panels'"
-          class="flex h-8 w-8 items-center justify-center rounded-md border border-border-control bg-surface text-text-strong shadow-sm transition-colors hover:bg-surface-muted focus:outline-none"
-          :aria-label="drawerOpen ? 'Close configuration' : 'Open configuration'">
-          <svg v-if="drawerOpen" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-          <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Header -->
-      <header class="mb-1 flex items-center gap-2 px-2 pb-2 pt-3 pr-10 print-hidden">
-        <button
-          type="button"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-control bg-surface text-text-subtle shadow-sm hover:text-text-strong"
-          :aria-expanded="isQuickPresetsOpen"
-          aria-controls="quick-presets-drawer"
-          :aria-label="isQuickPresetsOpen ? 'Close quick presets' : 'Open quick presets'"
-          v-tooltip="isQuickPresetsOpen ? 'Close quick presets' : 'Open quick presets'"
-          @click="isQuickPresetsOpen = !isQuickPresetsOpen"
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path v-if="isQuickPresetsOpen" d="m10 3-5 5 5 5" />
-            <path v-else d="m6 3 5 5-5 5" />
-          </svg>
-        </button>
-        <h1 class="text-[1.55rem] font-bold leading-none text-text-strong">
-          Staff paper creator
-        </h1>
-      </header>
-
       <!-- Canvas Section -->
       <section class="flex min-h-0 min-w-0 flex-1 flex-col px-2">
         <div ref="staffContainerRef" id="staff-container" :class="[
@@ -201,11 +103,6 @@
                     width: canvasDisplayWidth + 'px',
                     height: canvasDisplayHeight + 'px'
                   }">
-                    <div class="paper-format-label print-hidden">
-                      <span>{{ selectedPaperSize }} · {{ selectedOrientation }} · {{ displayPaperSize }}</span>
-                      <span class="paper-format-divider" aria-hidden="true">/</span>
-                      <span>{{ staffCountText }} staves</span>
-                    </div>
                     <component :is="renderMode === RENDER_MODES.CANVAS ? 'canvas' : 'div'"
                       :ref="(element) => setSurfaceRef(element, page.pageIndex)" class="staff-page-surface"
                       :data-render-width="paperDimensions.width" :data-render-height="paperDimensions.height" :style="{
@@ -222,6 +119,7 @@
         </div>
       </section>
     </main>
+    </div>
 
     <SavePresetDialog :is-open="isSavePresetDialogOpen" :is-saving="isSavingPreset" :default-name="defaultPresetName"
       :error-message="savePresetError" @close="closeSavePresetDialog" @save="saveCurrentPreset" />
@@ -292,6 +190,7 @@ import QuickFormatBar from './components/QuickFormatBar.vue'
 import SavePresetDialog from './components/SavePresetDialog.vue'
 import InstallPresetModal from './components/InstallPresetModal.vue'
 import SidebarPanelContent from './components/SidebarPanelContent.vue'
+import TopBar from './components/TopBar.vue'
 import { sidebarPanelContextKey } from './composables/sidebarPanelContext.js'
 import packageJson from '../package.json'
 
@@ -642,7 +541,6 @@ const SIDEBAR_OVERLAY_BREAKPOINT = 1024
 const drawerOpen = ref(false)
 const isQuickPresetsOpen = ref(false)
 const isSidebarOverlay = ref(false)
-const activeSidebarUtilityDrawer = ref(null)
 
 const selectedPaperSize = ref('A4')
 const selectedOrientation = ref('portrait')
@@ -867,7 +765,6 @@ const nameDistanceSpatium = ref(1.5) // Distance between name and staff in spati
 const repeatedNameDistanceSpatium = ref(1)
 const abbreviateAfterFirstSystem = ref(false)
 const zoomPercent = ref(100)
-const zoomOptions = Object.freeze([50, 100, 200, 400])
 const marginalia = ref(createMarginaliaState())
 const openMarginaliaFieldKey = ref(null)
 const showMarginalia = ref(true)
@@ -882,18 +779,9 @@ const updateSidebarResponsiveMode = () => {
   isSidebarOverlay.value = window.innerWidth < SIDEBAR_OVERLAY_BREAKPOINT
 }
 
-const toggleSidebarUtilityDrawer = (drawerId) => {
-  activeSidebarUtilityDrawer.value = activeSidebarUtilityDrawer.value === drawerId ? null : drawerId
-}
-
-const closeSidebarUtilityDrawer = () => {
-  activeSidebarUtilityDrawer.value = null
-}
-
 const handleGlobalKeydown = (event) => {
   if (event.key !== 'Escape') return
-  if (activeSidebarUtilityDrawer.value) closeSidebarUtilityDrawer()
-  else if (isQuickPresetsOpen.value) isQuickPresetsOpen.value = false
+  if (isQuickPresetsOpen.value) isQuickPresetsOpen.value = false
 }
 
 const isStaffCardCollapsed = (staffId) => collapsedStaffCards.value[staffId] !== false
@@ -2049,11 +1937,6 @@ const displayPaperSize = computed(() => {
     ? { width: dimensions.height, height: dimensions.width }
     : dimensions
   return `${width} × ${height} mm`
-})
-
-const staffCountText = computed(() => {
-  if (!hasValidStaffCount.value) return '—'
-  return `${staffCount.value}`
 })
 
 const isSavePresetDialogOpen = ref(false)
@@ -3930,9 +3813,6 @@ watch([selectedPaperSize, selectedOrientation], () => {
 
 // Watch drawer state for container size recalculation
 watch(drawerOpen, () => {
-  if (!drawerOpen.value) {
-    closeSidebarUtilityDrawer()
-  }
   calculateContainerSize()
 })
 
