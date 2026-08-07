@@ -274,10 +274,22 @@ onBeforeUnmount(() => {
   color: var(--color-accent);
 }
 
+/*
+ * Open, the count rises to sit at the top of the slider panel as its header.
+ *
+ * It used to translate sideways (translateX(2.25rem)), which pushed it out of
+ * the 48px rail — fine while the rail floated, but the rail is docked now and
+ * clips its overflow, so the number was sliced in half exactly when the user
+ * was adjusting it. Moving on Y keeps it inside the rail's width.
+ *
+ * -9rem lands it in the panel's reserved padding-top band: the panel is
+ * anchored bottom:0 in a 1.85rem chooser and stands 10.85rem tall, so its top
+ * edge is 9rem above the button's resting position.
+ */
 .quick-staff-count-button-open {
   background: var(--color-neutral-solid);
   color: var(--color-on-neutral);
-  transform: translateX(2.25rem);
+  transform: translateY(-9rem);
 }
 
 .quick-staff-count-button-open:hover {
@@ -285,6 +297,13 @@ onBeforeUnmount(() => {
   color: var(--color-on-neutral);
 }
 
+/*
+ * padding-top reserves a 1.85rem band for the count button to occupy while
+ * open, so the number reads as the panel's header rather than overlapping the
+ * slider track. Total height is the old 9rem plus that band, which keeps the
+ * slider's travel unchanged — shrinking it would have cost precision across
+ * its 40 steps.
+ */
 .quick-staff-slider-panel {
   position: absolute;
   left: 0;
@@ -292,12 +311,13 @@ onBeforeUnmount(() => {
   z-index: 2;
   display: flex;
   width: 1.85rem;
-  height: 9rem;
+  height: 10.85rem;
   align-items: center;
   justify-content: center;
   border: 1px solid var(--color-border-control);
   border-radius: 0.55rem;
   background: var(--color-surface);
+  padding-top: 1.85rem;
   box-shadow: 10px 14px 30px -18px rgb(0 0 0 / 0.45);
 }
 
