@@ -2,6 +2,40 @@
 
 ## Completed Features ✅
 
+### Unreleased — design-system overhaul
+- [x] Semantic design-token system (`src/css/tokens.css`, 22 required colour
+  tokens plus a deliberately unthemed `paper` token) with contrast enforced
+  by `src/css/tokens.spec.js`: every text/surface pair meets WCAG AA and
+  every control boundary meets 1.4.11, checked in both themes
+- [x] `warning` token added for the brackets mid-placement banner (token
+  count 21 → 22)
+- [x] Light/dark theme with a three-state System / Light / Dark toggle,
+  persisted to localStorage and applied before first paint via an inline
+  head script, with no flash of the wrong theme
+- [x] The staff page stays white in both themes via a dedicated, unthemed
+  `paper` token, because it is a print preview and not app chrome; verified
+  end-to-end with identical computed backgrounds and identical black
+  staff-engraving colour under emulated print media in both themes
+- [x] Application top bar carrying the quick-format rail toggle, wordmark
+  and document summary, zoom controls, theme toggle, Save, and Print
+- [x] Typography moved to IBM Plex Sans Variable and IBM Plex Mono on a
+  defined type scale, with tabular figures for numeric fields, and a
+  font-weight ramp shifted one step lighter than Tailwind's defaults
+- [x] Dark palette softened to an anthracite scale rather than near-black;
+  solid buttons (accent/success/danger/neutral) invert to a bright fill
+  with a dark label in dark mode as a forced consequence of that palette
+- [x] Whole app migrated from raw Tailwind colour utilities and hard-coded
+  hex values onto the semantic tokens, guarded by an automated palette-guard
+  test that fails on any raw colour literal outside `tokens.css`
+- [x] Visible keyboard focus rings everywhere: a 2px accent
+  `:focus-visible` outline replaces the previous near-invisible 1.2:1
+  `!important` outline
+- [x] Configuration drawer widened to 440px and now overlays the canvas at
+  every viewport width instead of pushing it at wider ones
+- [x] Quick-format rail docked to the window edge instead of floating, and
+  closes on Escape
+- [x] Sidebar panels rebuilt on an 8pt spacing grid
+
 ### v0.2.6
 - [x] Safe vertical score-page centering with top-origin overflow behavior at high zoom
 - [x] Neutral white-and-black configuration drawer toggle
@@ -241,4 +275,4 @@
 - External templates should prefer `staves[].gapAfter` and `groups[].spaceAfter` over raw `layout.customStaffGaps`
 
 ---
-Last Updated: 2026-08-05
+Last Updated: 2026-08-07

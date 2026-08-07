@@ -7,6 +7,84 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Semantic design-token system (`src/css/tokens.css`) of 22 required colour
+  tokens plus a deliberately unthemed `paper` token, with automated WCAG
+  contrast enforcement in `src/css/tokens.spec.js`: every text/surface pair
+  meets AA (4.5:1) and every control boundary meets 1.4.11 (3:1), in both
+  themes.
+- A `warning` token (amber, `#92400e` light / `#fcd34d` dark) for the
+  brackets mid-placement banner, which previously borrowed the accent colour
+  for lack of a dedicated one.
+- Light/dark theme toggle (System / Light / Dark), applied before first
+  paint by an inline head script so there is no flash of the wrong theme,
+  and kept in sync afterward by `useTheme`.
+- An application top bar (`TopBar.vue`) carrying the quick-format rail
+  toggle, wordmark and document summary, zoom controls, theme toggle, Save,
+  and Print, replacing the previous sidebar-header placement for those
+  actions.
+- A palette guard (`paletteGuard.spec.js`) that fails the build if a raw
+  Tailwind colour utility or a raw CSS colour literal (hex, `rgb()`,
+  `hsl()`, `oklch()`, `oklab()`, `lch()`, `lab()`, `hwb()`, `color()`) shows
+  up anywhere outside `tokens.css`.
+- A small WCAG contrast-math utility (`src/utils/contrast.js`) backing the
+  token tests.
+
+### Changed
+
+- Typography moved to IBM Plex Sans Variable and IBM Plex Mono on a defined
+  type scale (11px–22px); numeric fields now use tabular figures.
+- The font-weight ramp is remapped one step lighter than Tailwind's
+  defaults (light 250, normal 300, medium 400, semibold 500, bold 600), so
+  every existing `font-medium` / `font-semibold` utility renders thinner
+  without any template changes.
+- The dark palette was softened to an anthracite scale (`#22262e` /
+  `#2a2f38` / `#333945`) instead of near-black, and light-mode ink softened
+  from near-black to `#232b36`.
+- Solid buttons (accent, success, danger, neutral) invert in dark mode:
+  bright fill with a dark label, rather than a white label on a bright
+  fill. This is a forced consequence of the anthracite surface, not a
+  stylistic choice — no single fill colour can be both a legible white-text
+  background and 3:1-distinct from a `#2a2f38` surface at the same time.
+- Every component migrated from raw Tailwind colour utilities and
+  hard-coded hex values onto the semantic tokens (400+ call sites across
+  `src/`).
+- The configuration drawer widened to 440px and now overlays the canvas
+  with `position: absolute` at every viewport width instead of pushing it
+  at wider ones.
+- The quick-format rail is docked to the window edge instead of floating,
+  and pushes the main content rather than overlapping it.
+- Sidebar panels rebuilt on an 8pt spacing grid.
+
+### Fixed
+
+- Focus rings are now visible everywhere. The previous rule forced
+  `outline: 1px solid #e5e7eb !important` on every button — 1.2:1 contrast,
+  effectively invisible — and its `!important` suppressed any real focus
+  ring underneath. It is replaced by a 2px `var(--color-accent)` outline on
+  `:focus-visible` only, measuring 5.70–8.21:1 against every surface in
+  both themes.
+- The staff page (the print preview) now stays white in both themes. An
+  early token migration mechanically turned `.staff-page-frame`'s
+  `bg-white` into `bg-surface`, which would have rendered the printed page
+  anthracite in dark mode; it now uses a dedicated, deliberately unthemed
+  `--color-paper` token (`#ffffff`, with no `.dark` override) instead.
+  Verified end-to-end for this release: identical computed backgrounds and
+  identical black (`rgb(0, 0, 0)`) staff-engraving colour between light and
+  dark themes under emulated print media.
+- Stepper hit targets (page-margin directional controls) raised from
+  24×24 to 28×28.
+- A toggle-switch track (e.g. the "Show names" switch) failed WCAG 1.4.11
+  at roughly 1.23:1–1.31:1; it now carries a `border-control` border that
+  clears 3:1 in both themes.
+- Several dead `hover:` rules removed (states that changed nothing
+  visible) across `BracketsSidebar`, `SidebarConfigPanel`,
+  `StaffAssignmentCard`, `TextStyleToggleGroup`, and `App.vue`.
+- Closed palette-guard bypasses that let raw colour literals through via
+  CSS colour functions other than `rgb()`/hex (`oklch()`, `oklab()`,
+  `lch()`, `lab()`, `hwb()`, `color()`).
+
 ## [0.2.6] - 2026-08-05
 
 ### Changed
