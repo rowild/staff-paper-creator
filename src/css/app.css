@@ -19,6 +19,19 @@
   }
 }
 
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
 html,
 body,
 #app {
@@ -257,43 +270,4 @@ button:disabled {
   outline: none;
 }
 
-.sidebar-action-button {
-  display: inline-flex;
-  height: 2rem;
-  width: 2rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  border: 1px solid var(--color-border-control);
-  background: var(--color-surface);
-  color: var(--color-text-body);
-}
-
-.sidebar-action-button-primary {
-  border-color: var(--color-success-fill);
-  background: var(--color-success-fill);
-  color: var(--color-on-success);
-}
-
-.sidebar-action-button-primary:hover {
-  opacity: 0.9;
-}
-
-.sidebar-action-button-secondary:hover {
-  background: var(--color-surface-muted);
-}
-
-.sidebar-footer-button {
-  display: inline-flex;
-  height: 2rem;
-  width: 2rem;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  padding: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
 

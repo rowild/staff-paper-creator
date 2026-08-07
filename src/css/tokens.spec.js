@@ -79,6 +79,21 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (themeName, tokens
     expect(contrastRatio(tokens['border-control'], tokens[surface])).toBeGreaterThanOrEqual(3)
   })
 
+  /*
+   * `control` is deliberately a low-contrast fill — it is NOT required to
+   * reach 3:1 against the surface (that's what the SOLIDS block below
+   * asserts for accent-fill/success-fill/etc., and control is intentionally
+   * excluded from it). Its actual contract is that `border-control` — the
+   * border every control-filled element is expected to carry — is itself
+   * distinguishable from that fill. Without this, a component can drop the
+   * border (as SidebarToggleRow.vue once did) and the token existence check
+   * above stays green while the rendered control has no visible boundary at
+   * all.
+   */
+  it('control is bounded by a distinguishable border-control edge', () => {
+    expect(contrastRatio(tokens.control, tokens['border-control'])).toBeGreaterThanOrEqual(3)
+  })
+
   it.each(SOLIDS)('%s carries a legible %s label', (fill, label) => {
     expect(contrastRatio(tokens[label], tokens[fill])).toBeGreaterThanOrEqual(4.5)
   })

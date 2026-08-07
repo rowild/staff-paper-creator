@@ -303,8 +303,8 @@
           >
             <span
               :class="[
-                'inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform',
-                showInstrumentNames ? 'translate-x-5' : 'translate-x-1',
+                'inline-block h-3 w-3 transform rounded-full transition-transform',
+                showInstrumentNames ? 'translate-x-5 bg-on-accent' : 'translate-x-1 bg-border-control',
               ]"
             ></span>
           </button>

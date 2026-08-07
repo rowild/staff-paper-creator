@@ -5,16 +5,44 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
+const UTILITY_PREFIX =
+  String.raw`\b(?:bg|text|border|ring|divide|accent|fill|stroke|from|via|to|placeholder|outline|decoration|shadow)`
+
 /**
  * Any raw Tailwind palette utility. Once a file is listed in MIGRATED_FILES it
  * must express colour only through the semantic tokens in src/css/tokens.css.
+ *
+ * Two alternatives, because Tailwind spells its colours two ways:
+ *
+ *  1. Chromatic ramps with a numeric shade — `bg-gray-200`, `text-blue-600`.
+ *  2. The achromatic keywords `-white` and `-black`, which carry NO shade
+ *     number and were therefore invisible to an earlier revision of this
+ *     pattern. That gap mattered: `text-white` on a themed surface inverts
+ *     wrongly in dark mode, because the `on-*` tokens flip between themes
+ *     while a literal white does not. Reviewers were catching that by hand
+ *     while relying on a guard that structurally could not see it.
+ *
+ * The optional `/opacity` suffix is matched so `bg-black/40` cannot slip past
+ * on a modifier.
  */
 const RAW_PALETTE = new RegExp(
-  String.raw`\b(?:bg|text|border|ring|divide|accent|fill|stroke|from|via|to|placeholder|outline|decoration|shadow)` +
+  UTILITY_PREFIX +
   String.raw`-(?:gray|slate|zinc|neutral|stone|blue|indigo|emerald|green|red|orange|amber|yellow|purple|violet|pink|rose|sky|cyan|teal|lime)` +
-  String.raw`-\d{2,3}\b`,
+  String.raw`-\d{2,3}(?:\/\d{1,3})?\b` +
+  String.raw`|` + UTILITY_PREFIX + String.raw`-(?:white|black)(?:\/\d{1,3})?\b`,
   'g',
 )
+
+/**
+ * Exact utility strings permitted despite matching RAW_PALETTE, on the same
+ * structural grounds as PERMITTED_COLOR_LITERALS below: pure black at partial
+ * alpha carries zero hue, so there is no design token for it to become. A
+ * modal scrim is opacity math on black, not a colour choice.
+ *
+ * Keep this a fixed string list. Anything with hue, or with a lightness other
+ * than pure black/white, belongs in a token instead.
+ */
+const PERMITTED_PALETTE_UTILITIES = ['bg-black/40']
 
 /**
  * Any raw CSS colour literal — hex (3/4/6/8 digit), rgb()/rgba(), hsl()/hsla(),
@@ -128,6 +156,7 @@ export const MIGRATED_FILES = [
   'src/components/QuickFormatBar.vue',
   'src/App.vue',
   'src/components/TopBar.vue',
+  'src/components/ThemeToggle.vue',
 ]
 
 // src/css/tokens.css is the token *source* — hex belongs there and it is
@@ -136,10 +165,17 @@ const COLOR_LITERAL_FILES = MIGRATED_FILES.filter(
   (relativePath) => relativePath !== 'src/css/tokens.css',
 )
 
+function stripPermittedPaletteUtilities(text) {
+  return PERMITTED_PALETTE_UTILITIES.reduce(
+    (remaining, utility) => remaining.split(utility).join(''),
+    text,
+  )
+}
+
 describe('palette migration', () => {
   it.each(MIGRATED_FILES)('%s expresses colour only through semantic tokens', (relativePath) => {
     const source = readFileSync(resolve(ROOT, relativePath), 'utf8')
-    expect(source.match(RAW_PALETTE) ?? []).toEqual([])
+    expect(stripPermittedPaletteUtilities(source).match(RAW_PALETTE) ?? []).toEqual([])
   })
 
   it.each(COLOR_LITERAL_FILES)('%s uses no raw colour literals in its CSS', (relativePath) => {

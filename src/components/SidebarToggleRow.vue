@@ -61,12 +61,18 @@ const slots = useSlots()
 const hasDescription = computed(() => Boolean(props.description || slots.description))
 
 const buttonClasses = computed(() => [
-  'relative inline-flex h-5 w-9 items-center rounded-full transition-colors',
+  'relative inline-flex h-5 w-9 items-center rounded-full border border-border-control transition-colors',
   props.modelValue ? 'bg-accent-fill' : 'bg-control',
 ])
 
+/*
+ * The thumb changes colour with state, not just position. A single thumb
+ * colour cannot clear 3:1 against both tracks: `on-accent` reads 6.70 on the
+ * ON track but only 1.23 on the pale OFF track, leaving the switch's state
+ * imperceptible when off.
+ */
 const thumbClasses = computed(() => [
-  'inline-block h-3 w-3 transform rounded-full bg-surface transition-transform',
-  props.modelValue ? 'translate-x-5' : 'translate-x-1',
+  'inline-block h-3 w-3 transform rounded-full transition-transform',
+  props.modelValue ? 'translate-x-5 bg-on-accent' : 'translate-x-1 bg-border-control',
 ])
 </script>

@@ -183,7 +183,7 @@ import {
   setRenderContextStrokeStyle,
 } from './utils/renderContext.js'
 import { buildCanvasFontString, getTextDecorations, normalizeTextStyles, resolveTextStyles } from './utils/textStyles.js'
-import { ZOOM_MAX, ZOOM_MIN, clampZoom, formatDocumentSummary, stepZoom } from './utils/viewportControls.js'
+import { formatDocumentSummary, stepZoom } from './utils/viewportControls.js'
 import BaseSidebar from './components/BaseSidebar.vue'
 import CookieConsent from './components/CookieConsent.vue'
 import QuickFormatBar from './components/QuickFormatBar.vue'
@@ -1931,15 +1931,6 @@ const systemSpacingStatusText = computed(() => (
     : 'Distance between systems'
 ))
 
-const displayPaperSize = computed(() => {
-  const dimensions = PAPER_SIZES[selectedPaperSize.value]
-  if (!dimensions) return ''
-  const { width, height } = selectedOrientation.value === 'landscape'
-    ? { width: dimensions.height, height: dimensions.width }
-    : dimensions
-  return `${width} × ${height} mm`
-})
-
 const isSavePresetDialogOpen = ref(false)
 const isSavingPreset = ref(false)
 const savePresetError = ref('')
@@ -2648,10 +2639,6 @@ const calculateContainerSize = () => {
   canvasDisplayWidth.value = newDisplayWidth
   canvasDisplayHeight.value = newDisplayHeight
   canvasViewportWidth.value = viewportWidth
-}
-
-const setCanvasZoom = (percent) => {
-  zoomPercent.value = clampZoom(percent)
 }
 
 const handleCanvasWheel = (event) => {
