@@ -28,7 +28,7 @@ import { computed } from 'vue'
 const props = defineProps({
   contentClass: {
     type: String,
-    default: 'mt-3 flex flex-col gap-3 px-1',
+    default: 'mt-4 flex flex-col gap-2 px-1',
   },
   nested: {
     type: Boolean,

@@ -1,5 +1,5 @@
 <template>
-  <div id="configuration-panel" class="flex flex-col gap-4 px-3 py-2">
+  <div id="configuration-panel" class="flex flex-col gap-6 px-4 py-4">
     <SidebarAccordionSection v-model:open="pageSettingsAccordionOpen" title="Page Settings">
       <SidebarFieldRow label="Paper size">
         <select
@@ -274,7 +274,7 @@
       </div>
     </SidebarAccordionSection>
 
-    <SidebarAccordionSection v-model:open="bracketsAccordionOpen" title="Brackets" content-class="mt-3 px-1">
+    <SidebarAccordionSection v-model:open="bracketsAccordionOpen" title="Brackets" content-class="mt-4 px-1">
       <BracketsSidebar
         :groups="groups"
         :staff-count="staffCount || 0"

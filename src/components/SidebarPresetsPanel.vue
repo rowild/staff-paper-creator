@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-4 px-3 py-2">
+  <div class="flex flex-col gap-6 px-4 py-4">
     <header>
       <h2 class="text-xl font-bold text-text-strong">Presets</h2>
       <p class="mt-1 text-xs text-text-muted">Built-in templates and your saved presets.</p>
