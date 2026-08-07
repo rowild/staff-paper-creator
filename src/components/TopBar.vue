@@ -1,29 +1,51 @@
 <template>
-  <header class="flex h-13 shrink-0 items-center gap-4 border-b border-border-hairline bg-surface px-4 print-hidden">
-    <button
-      type="button"
-      class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-control bg-surface text-text-subtle transition-colors hover:bg-surface-muted hover:text-text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      :aria-expanded="railOpen"
-      aria-controls="quick-presets-drawer"
-      :aria-label="railOpen ? 'Close quick formats' : 'Open quick formats'"
-      v-tooltip="railOpen ? 'Close quick formats' : 'Open quick formats'"
-      @click="$emit('toggle-rail')"
-    >
-      <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path v-if="railOpen" d="m10 3-5 5 5 5" />
-        <path v-else d="m6 3 5 5-5 5" />
-      </svg>
-    </button>
+  <!--
+    Three columns rather than a flex row so the summary sits at the bar's true
+    centre: the 1fr side columns are equal regardless of how much wider the
+    control cluster is than the wordmark.
 
-    <h1 class="shrink-0 text-xl font-semibold leading-none text-text-strong">
-      Staff Paper Creator
-    </h1>
+    `items-baseline` is what actually seats the type. The wordmark (22px) and
+    the summary (12px) previously each centred in their own box, which left
+    their baselines ~3px apart. Aligning on the baseline instead makes them
+    read as one line. Icon clusters opt out with `self-center`, so their box
+    geometry never drags the text off.
+  -->
+  <header class="grid h-13 shrink-0 grid-cols-[1fr_auto_1fr] items-baseline gap-4 border-b border-border-hairline bg-surface px-4 print-hidden">
+    <div class="flex min-w-0 items-baseline gap-2">
+      <button
+        type="button"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-lg border border-border-control bg-surface text-text-subtle transition-colors hover:bg-surface-muted hover:text-text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        :aria-expanded="railOpen"
+        aria-controls="quick-presets-drawer"
+        :aria-label="railOpen ? 'Close quick formats' : 'Open quick formats'"
+        v-tooltip="railOpen ? 'Close quick formats' : 'Open quick formats'"
+        @click="$emit('toggle-rail')"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path v-if="railOpen" d="m10 3-5 5 5 5" />
+          <path v-else d="m6 3 5 5-5 5" />
+        </svg>
+      </button>
 
-    <p class="tabular hidden min-w-0 truncate text-xs text-text-muted sm:block" aria-live="polite">
-      {{ documentSummary }}
+      <h1 class="shrink-0 text-xl font-semibold text-text-strong">
+        Staff Paper Creator
+      </h1>
+
+      <span class="tabular shrink-0 text-2xs text-text-muted">v{{ version }}</span>
+    </div>
+
+    <p class="hidden min-w-0 truncate text-xs text-text-muted sm:block" aria-live="polite">
+      <!--
+        The separator is a literal non-breaking space, not source formatting
+        and not a margin. Vue's default `condense` whitespace handling drops
+        the newline between these elements, and a CSS margin would leave the
+        accessible name and any copied text reading "configuration:A4".
+      -->
+      <span>Current configuration:&nbsp;</span>
+      <span class="tabular text-text-subtle">{{ documentSummary }}</span>
     </p>
 
-    <div class="ml-auto flex shrink-0 items-center gap-2">
+    <div class="flex shrink-0 items-center justify-end gap-2 self-center">
       <div class="flex items-center gap-1 rounded-lg border border-border-control bg-surface p-0.5">
         <button
           type="button"
@@ -108,6 +130,7 @@ import { ZOOM_MAX, ZOOM_MIN, stepZoom } from '../utils/viewportControls.js'
 
 defineProps({
   documentSummary: { type: String, default: '' },
+  version: { type: String, default: '' },
   zoomPercent: { type: Number, required: true },
   drawerOpen: { type: Boolean, default: false },
   railOpen: { type: Boolean, default: false },

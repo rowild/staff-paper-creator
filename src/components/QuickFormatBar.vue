@@ -73,10 +73,6 @@
         </div>
       </div>
     </div>
-
-    <div class="quick-presets-version" aria-label="Application version">
-      <span>v{{ version }}</span>
-    </div>
   </aside>
 </template>
 
@@ -89,10 +85,6 @@ const props = defineProps({
   isOpen: {
     type: Boolean,
     default: false,
-  },
-  version: {
-    type: String,
-    required: true,
   },
 })
 
@@ -328,15 +320,6 @@ onBeforeUnmount(() => {
   accent-color: var(--color-accent);
   direction: rtl;
   writing-mode: vertical-lr;
-}
-
-.quick-presets-version {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@
   <div class="flex h-screen max-h-screen flex-col overflow-hidden bg-surface-sunken">
     <TopBar
       :document-summary="documentSummary"
+      :version="version"
       v-model:zoom-percent="zoomPercent"
       :drawer-open="drawerOpen"
       :rail-open="isQuickPresetsOpen"
@@ -67,7 +68,7 @@
       </template>
     </BaseSidebar>
 
-    <QuickFormatBar :is-open="isQuickPresetsOpen" :version="version" />
+    <QuickFormatBar :is-open="isQuickPresetsOpen" />
 
     <!-- Main Content Area -->
     <main class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-all duration-300"

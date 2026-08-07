@@ -43,7 +43,7 @@ describe('QuickFormatBar', () => {
           staffCount,
           staffPresetOptions,
         })
-        return () => h(QuickFormatBar, { isOpen: true, version: '0.2.6' })
+        return () => h(QuickFormatBar, { isOpen: true })
       },
     })
 
@@ -55,7 +55,9 @@ describe('QuickFormatBar', () => {
 
     const drawer = document.querySelector('#quick-presets-drawer')
     expect(drawer.classList.contains('quick-presets-drawer-open')).toBe(true)
-    expect(drawer.textContent).toContain('v0.2.6')
+    // The version moved to the top bar, baselined beside the wordmark —
+    // the rail is for format controls only.
+    expect(drawer.textContent).not.toMatch(/v\d+\.\d+\.\d+/)
     expect(drawer.textContent).not.toContain('Quick presets')
     expect(drawer.textContent).not.toContain('Format')
     expect(drawer.textContent).not.toContain('portrait')
