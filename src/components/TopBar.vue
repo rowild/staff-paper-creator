@@ -44,15 +44,17 @@
     </div>
 
     <!--
-      A stacked label over its value, not an inline prefix. Both lines use the
-      16px line-height from the type scale, so the pair occupies 32px inside
-      the 52px bar and still centres with room to spare.
+      A stacked label over its value, not an inline prefix. Both lines carry
+      `leading-none` so their boxes hug the glyphs — the type scale's 16px
+      line-height around 11px and 12px text was adding ~5px of half-leading
+      between them on top of any margin, which read as a gap rather than a
+      label bound to its value.
     -->
-    <p class="hidden min-w-0 text-center leading-none sm:block" aria-live="polite">
-      <span class="block text-2xs uppercase tracking-wide text-text-muted">
+    <p class="hidden min-w-0 text-center sm:block" aria-live="polite">
+      <span class="block text-2xs uppercase leading-none tracking-wide text-text-muted">
         Current configuration
       </span>
-      <span class="tabular mt-1 block truncate text-xs text-text-subtle">
+      <span class="tabular mt-1 block truncate text-xs leading-none text-text-subtle">
         {{ documentSummary }}
       </span>
     </p>
