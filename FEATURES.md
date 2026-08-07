@@ -14,8 +14,9 @@
   head script, with no flash of the wrong theme
 - [x] The staff page stays white in both themes via a dedicated, unthemed
   `paper` token, because it is a print preview and not app chrome; verified
-  end-to-end with identical computed backgrounds and identical black
-  staff-engraving colour under emulated print media in both themes
+  end-to-end with identical computed backgrounds, identical black
+  staff-engraving stroke colour, and identical black marginalia/
+  instrument-name text fill under emulated print media in both themes
 - [x] Application top bar carrying the quick-format rail toggle, wordmark
   and document summary, zoom controls, theme toggle, Save, and Print
 - [x] Typography moved to IBM Plex Sans Variable and IBM Plex Mono on a
@@ -30,8 +31,10 @@
 - [x] Visible keyboard focus rings everywhere: a 2px accent
   `:focus-visible` outline replaces the previous near-invisible 1.2:1
   `!important` outline
-- [x] Configuration drawer widened to 440px and now overlays the canvas at
-  every viewport width instead of pushing it at wider ones
+- [x] Configuration drawer widened to 440px; it overlays the canvas below
+  the 1024px breakpoint and pushes it aside at 1024px and wider (verified:
+  `main`'s computed `padding-right` goes from `0px` to `440px` and the page
+  frame shifts left by 220px when opened at both 1024×800 and 1600×1000)
 - [x] Quick-format rail docked to the window edge instead of floating, and
   closes on Escape
 - [x] Sidebar panels rebuilt on an 8pt spacing grid

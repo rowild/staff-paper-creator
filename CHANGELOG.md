@@ -39,9 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   defaults (light 250, normal 300, medium 400, semibold 500, bold 600), so
   every existing `font-medium` / `font-semibold` utility renders thinner
   without any template changes.
-- The dark palette was softened to an anthracite scale (`#22262e` /
-  `#2a2f38` / `#333945`) instead of near-black, and light-mode ink softened
-  from near-black to `#232b36`.
+- The dark palette was softened to an anthracite scale (surface `#2a2f38`,
+  surface-muted `#333945`, surface-sunken `#22262e`) instead of near-black,
+  and light-mode ink softened from near-black to `#232b36`.
 - Solid buttons (accent, success, danger, neutral) invert in dark mode:
   bright fill with a dark label, rather than a white label on a bright
   fill. This is a forced consequence of the anthracite surface, not a
@@ -50,37 +50,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every component migrated from raw Tailwind colour utilities and
   hard-coded hex values onto the semantic tokens (400+ call sites across
   `src/`).
-- The configuration drawer widened to 440px and now overlays the canvas
-  with `position: absolute` at every viewport width instead of pushing it
-  at wider ones.
+- The configuration drawer widened to 440px. It overlays the canvas without
+  displacing it below the 1024px breakpoint, and pushes the canvas aside
+  (via `padding-right` on `<main>`) at 1024px and wider — verified live:
+  opening it at 1024×800 takes `main`'s computed `padding-right` from `0px`
+  to `440px` and shifts `.staff-page-frame` from `x:258.9` to `x:38.9`; at
+  1600×1000 the frame shifts from `x:497.4` to `x:277.4`. Below 1024px
+  (checked at 900px) `padding-right` stays `0px` and the drawer overlays
+  instead.
 - The quick-format rail is docked to the window edge instead of floating,
-  and pushes the main content rather than overlapping it.
+  and pushes the main content rather than overlapping it (a genuine flex
+  sibling of `<main>`, unlike the drawer above, which is absolutely
+  positioned and pushes only through `<main>`'s padding).
 - Sidebar panels rebuilt on an 8pt spacing grid.
 
 ### Fixed
 
 - Focus rings are now visible everywhere. The previous rule forced
-  `outline: 1px solid #e5e7eb !important` on every button — 1.2:1 contrast,
-  effectively invisible — and its `!important` suppressed any real focus
-  ring underneath. It is replaced by a 2px `var(--color-accent)` outline on
-  `:focus-visible` only, measuring 5.70–8.21:1 against every surface in
-  both themes.
+  `outline: 1px solid #e5e7eb !important` on every button — 1.24:1
+  contrast against white, effectively invisible — and its `!important`
+  suppressed any real focus ring underneath. It is replaced by a 2px
+  `var(--color-accent)` outline on `:focus-visible` only, measuring
+  5.50–7.20:1 against the three app-chrome surfaces (`surface`,
+  `surface-muted`, `surface-sunken`) in both themes, recomputed directly
+  against the current `tokens.css` values with `src/utils/contrast.js`.
 - The staff page (the print preview) now stays white in both themes. An
   early token migration mechanically turned `.staff-page-frame`'s
   `bg-white` into `bg-surface`, which would have rendered the printed page
   anthracite in dark mode; it now uses a dedicated, deliberately unthemed
   `--color-paper` token (`#ffffff`, with no `.dark` override) instead.
-  Verified end-to-end for this release: identical computed backgrounds and
-  identical black (`rgb(0, 0, 0)`) staff-engraving colour between light and
-  dark themes under emulated print media.
+  Verified end-to-end for this release: identical computed backgrounds,
+  identical black (`rgb(0, 0, 0)`) staff-engraving stroke colour, and
+  identical black (`rgb(0, 0, 0)`) marginalia/instrument-name text fill
+  between light and dark themes under emulated print media.
+- A redundant configuration-drawer toggle was removed when the app shell
+  was reworked around the new top bar (`a8ade4d`). Before that commit, a
+  second `position: fixed; right: 12px; top: 8px; z-index: 50` button with
+  the same "Open configuration" / "Close configuration" label floated
+  directly over the drawer's own header region whenever the drawer was
+  open; the top bar's drawer toggle is now the only one.
 - Stepper hit targets (page-margin directional controls) raised from
   24×24 to 28×28.
 - A toggle-switch track (e.g. the "Show names" switch) failed WCAG 1.4.11
-  at roughly 1.23:1–1.31:1; it now carries a `border-control` border that
-  clears 3:1 in both themes.
+  at 1.23:1 light / 1.31:1 dark when it was found; it now carries a
+  `border-control` border that clears 3:1 in both themes.
 - Several dead `hover:` rules removed (states that changed nothing
   visible) across `BracketsSidebar`, `SidebarConfigPanel`,
-  `StaffAssignmentCard`, `TextStyleToggleGroup`, and `App.vue`.
+  `StaffAssignmentCard`, and `App.vue`. (One further instance,
+  `TextStyleToggleGroup.vue`'s `hover:border-border-control`, was
+  identified but deliberately left in place — cosmetic, and its sibling
+  `hover:bg-surface-muted` still gives real feedback.)
 - Closed palette-guard bypasses that let raw colour literals through via
   CSS colour functions other than `rgb()`/hex (`oklch()`, `oklab()`,
   `lch()`, `lab()`, `hwb()`, `color()`).
