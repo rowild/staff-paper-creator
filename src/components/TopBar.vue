@@ -1,17 +1,24 @@
 <template>
   <!--
     Three columns rather than a flex row so the summary sits at the bar's true
-    centre: the 1fr side columns are equal regardless of how much wider the
+    centre: the 1fr side columns stay equal regardless of how much wider the
     control cluster is than the wordmark.
 
-    `items-baseline` is what actually seats the type. The wordmark (22px) and
-    the summary (12px) previously each centred in their own box, which left
-    their baselines ~3px apart. Aligning on the baseline instead makes them
-    read as one line. Icon clusters opt out with `self-center`, so their box
-    geometry never drags the text off.
+    The grid aligns on CENTRE, not baseline. Baseline alignment across the
+    whole row pushed the tallest item's box past the bar's top edge, clipping
+    the wordmark. Baseline alignment now happens only where it belongs —
+    inside the wordmark group, between the title and the version, which share
+    a line.
   -->
-  <header class="grid h-13 shrink-0 grid-cols-[1fr_auto_1fr] items-baseline gap-4 border-b border-border-hairline bg-surface px-4 print-hidden">
-    <div class="flex min-w-0 items-baseline gap-2">
+  <header class="grid h-13 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-hairline bg-surface px-4 print-hidden">
+    <!--
+      The button is centred against the wordmark, not baseline-aligned to it.
+      A button with no text baselines at its bottom margin edge, so including
+      it in the baseline group let its 32px box decide where the 28px title
+      sat — leaving the title 5px off centre in the bar. Baseline alignment is
+      scoped to the two things that actually share a line: title and version.
+    -->
+    <div class="flex min-w-0 items-center gap-2">
       <button
         type="button"
         class="inline-flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-lg border border-border-control bg-surface text-text-subtle transition-colors hover:bg-surface-muted hover:text-text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -27,22 +34,27 @@
         </svg>
       </button>
 
-      <h1 class="shrink-0 text-xl font-semibold text-text-strong">
-        Staff Paper Creator
-      </h1>
+      <div class="flex min-w-0 items-baseline gap-2">
+        <h1 class="shrink-0 text-xl font-semibold text-text-strong">
+          Staff Paper Creator
+        </h1>
 
-      <span class="tabular shrink-0 text-2xs text-text-muted">v{{ version }}</span>
+        <span class="tabular shrink-0 text-2xs text-text-muted">v{{ version }}</span>
+      </div>
     </div>
 
-    <p class="hidden min-w-0 truncate text-xs text-text-muted sm:block" aria-live="polite">
-      <!--
-        The separator is a literal non-breaking space, not source formatting
-        and not a margin. Vue's default `condense` whitespace handling drops
-        the newline between these elements, and a CSS margin would leave the
-        accessible name and any copied text reading "configuration:A4".
-      -->
-      <span>Current configuration:&nbsp;</span>
-      <span class="tabular text-text-subtle">{{ documentSummary }}</span>
+    <!--
+      A stacked label over its value, not an inline prefix. Both lines use the
+      16px line-height from the type scale, so the pair occupies 32px inside
+      the 52px bar and still centres with room to spare.
+    -->
+    <p class="hidden min-w-0 text-center leading-none sm:block" aria-live="polite">
+      <span class="block text-2xs uppercase tracking-wide text-text-muted">
+        Current configuration
+      </span>
+      <span class="tabular mt-1 block truncate text-xs text-text-subtle">
+        {{ documentSummary }}
+      </span>
     </p>
 
     <div class="flex shrink-0 items-center justify-end gap-2 self-center">
