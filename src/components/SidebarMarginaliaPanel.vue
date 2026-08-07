@@ -31,7 +31,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
-      <div v-show="openMarginaliaFieldKey === field.key" class="mt-3 flex flex-col gap-2 px-1">
+      <div v-show="openMarginaliaFieldKey === field.key" class="mt-4 flex flex-col gap-2 px-1">
         <input
           v-model="marginalia[field.key].content"
           type="text"

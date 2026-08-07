@@ -6,7 +6,7 @@
     </div>
 
     <!-- Bracket Type Selection -->
-    <div class="mb-4 rounded-lg border border-border-hairline bg-surface-muted p-3">
+    <div class="mb-6 rounded-lg border border-border-hairline bg-surface-muted p-3">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-1.5">
           <h3 class="text-[11px] font-medium uppercase tracking-wide text-text-muted">Select Bracket Type</h3>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- Status -->
-    <div v-if="isSelectingEnd" class="rounded-lg border border-warning bg-surface-muted p-3 mb-4">
+    <div v-if="isSelectingEnd" class="rounded-lg border border-warning bg-surface-muted p-3 mb-6">
       <p class="text-sm text-warning">
         <strong>Click the ending staff</strong> to complete the bracket, or press <kbd class="rounded border border-border-control bg-control px-1 py-0.5 text-xs">Esc</kbd> to cancel.
       </p>
