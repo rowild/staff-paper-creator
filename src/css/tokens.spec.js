@@ -81,16 +81,16 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (themeName, tokens
 
   /*
    * `control` is deliberately a low-contrast fill — it is NOT required to
-   * reach 3:1 against the surface (that's what the SOLIDS block below
-   * asserts for accent-fill/success-fill/etc., and control is intentionally
-   * excluded from it). Its actual contract is that `border-control` — the
-   * border every control-filled element is expected to carry — is itself
-   * distinguishable from that fill. Without this, a component can drop the
-   * border (as SidebarToggleRow.vue once did) and the token existence check
-   * above stays green while the rendered control has no visible boundary at
-   * all.
+   * reach 3:1 against the surface, which is why it is excluded from the
+   * SOLIDS block below. Its contract is that the border it is expected to
+   * carry is distinguishable from the fill itself.
+   *
+   * This asserts a token VALUE relationship only. It does NOT catch a
+   * component that omits the border — that defect lives in a template, not
+   * in this file, and is guarded by the `bg-control` check in
+   * paletteGuard.spec.js. Do not mistake this for that guard.
    */
-  it('control is bounded by a distinguishable border-control edge', () => {
+  it('border-control is distinguishable from the control fill it outlines', () => {
     expect(contrastRatio(tokens.control, tokens['border-control'])).toBeGreaterThanOrEqual(3)
   })
 
