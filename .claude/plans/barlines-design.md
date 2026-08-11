@@ -177,10 +177,19 @@ If no overrides exist, the button acts immediately with no dialog.
   Discarding them on a temporary page-count change would destroy user work.
 - Per-system override inputs are clamped to `0 … 64`.
 
-Measure barlines are always `SINGLE`. The style picker deliberately does not
-apply to them: the lines are evenly spaced, so there is no way to say *which*
-measure should carry a double bar, and making every measure a double bar is not
-useful. Per-measure styling is out of scope.
+**Measure barlines use the same style as the closing bar.** An earlier version of
+this spec hard-coded them to `SINGLE`, reasoning that evenly spaced lines give no
+way to say *which* measure carries a double bar. That reasoning only holds for
+`DOUBLE` and `FINAL`, which are sectional. It is plainly wrong for `TICK` and
+`INVISIBLE`, which are uniform styles: picking them and still seeing full-height
+lines on every measure is simply a bug, and that is exactly how it was reported.
+
+One style therefore governs every barline in the score. Per-measure styling — a
+double bar at one chosen measure — remains out of scope.
+
+The label is "Barline style", not "Right barline style", and the picker shows
+whenever the right barline **or** measures are switched on. Measure dividers draw
+even with the right barline off, so the style must be reachable then.
 
 Known and accepted: the first system's measures come out slightly narrower than
 later systems', because "Violin I" indents further than "Vln. I". The user can

@@ -3287,10 +3287,20 @@ const drawStaves = () => {
 
       const spans = getBarlineSpans(rightBarlineSpanMode.value, systemGroups, staffPositions)
 
-      // Measure dividers follow the same grouping rule as the right barline.
+      // A tick hangs from each staff's own top line, so it needs per-staff spans
+      // rather than the merged ones every other style shares.
+      const spansForStyle = (style) => style === BARLINE_STYLES.TICK
+        ? getTickSpans(spans, staffPositions)
+        : spans
+
+      // Measure dividers follow the same grouping rule AND the same style as the
+      // right barline. They were once hard-coded to SINGLE, which made picking
+      // tick or invisible appear to do nothing except on the closing bar.
       const measureCount = measureCounts[systemIndex] ?? 0
+      const measureStyle = rightBarlineStyle.value
+      const measureSpans = spansForStyle(measureStyle)
       for (const measureX of getMeasureBarlineXs(leftX, staffWidth, measureCount)) {
-        drawBarline(overlayContext, measureX, spans, { style: BARLINE_STYLES.SINGLE })
+        drawBarline(overlayContext, measureX, measureSpans, { style: measureStyle })
       }
 
       // The final bar stands on its own: it marks the end of the piece, so it
@@ -3302,11 +3312,7 @@ const drawStaves = () => {
       const rightStyle = drawsFinalBar ? BARLINE_STYLES.FINAL : rightBarlineStyle.value
 
       if (drawsFinalBar || showRightBarline.value) {
-        const rightSpans = rightStyle === BARLINE_STYLES.TICK
-          ? getTickSpans(spans, staffPositions)
-          : spans
-
-        drawBarline(overlayContext, rightX, rightSpans, { style: rightStyle })
+        drawBarline(overlayContext, rightX, spansForStyle(rightStyle), { style: rightStyle })
       }
     }
 

@@ -283,8 +283,8 @@
           or tick “Barlines span this group” on a bracket.
         </p>
 
-        <div v-if="showRightBarline" class="flex flex-col gap-2">
-          <span class="text-xs text-text-subtle">Right barline style</span>
+        <div v-if="showRightBarline || measureSpreadTotal > 0" class="flex flex-col gap-2">
+          <span class="text-xs text-text-subtle">Barline style</span>
           <IconPickerRow
             v-model="rightBarlineStyle"
             :options="barlineStyleOptions"
@@ -294,13 +294,13 @@
             v-if="finalBarlineAtEndOfScore"
             class="text-[11px] leading-tight text-text-muted"
           >
-            <template v-if="totalSystemCount <= 1">
-              The final bar below applies to this score's only system, so this style
-              is not used. Add a system, or switch the final bar off.
+            <template v-if="totalSystemCount <= 1 && (measureCountsPerSystem[0] || 0) < 2">
+              The final bar below is the only barline this score has, so this style
+              is not used. Add measures or a system, or switch the final bar off.
             </template>
             <template v-else>
-              The last system carries the final bar below; this style applies to the
-              other systems.
+              The score's closing bar uses the final bar below; this style applies to
+              every other barline.
             </template>
           </p>
         </div>
