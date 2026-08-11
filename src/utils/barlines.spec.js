@@ -4,7 +4,9 @@ import {
   getBarlineSpans,
   getFullScoreSpan,
   getGroupBarlineSpans,
+  getMeasureBarlineXs,
   mergeSpans,
+  spreadMeasures,
 } from './barlines.js'
 
 const positions = [
@@ -80,5 +82,54 @@ describe('getBarlineSpans', () => {
     expect(getBarlineSpans(BARLINE_SPAN_MODES.GROUPS_ONLY, groups, positions)).toEqual([
       { top: 0, bottom: 160 },
     ])
+  })
+})
+
+describe('getMeasureBarlineXs', () => {
+  it('returns nothing for fewer than two measures', () => {
+    expect(getMeasureBarlineXs(100, 400, 0)).toEqual([])
+    expect(getMeasureBarlineXs(100, 400, 1)).toEqual([])
+  })
+
+  it('returns one divider for two measures', () => {
+    expect(getMeasureBarlineXs(100, 400, 2)).toEqual([300])
+  })
+
+  it('returns evenly spaced dividers inside the staff', () => {
+    expect(getMeasureBarlineXs(100, 400, 4)).toEqual([200, 300, 400])
+  })
+
+  it('returns nothing when the staff has no width', () => {
+    expect(getMeasureBarlineXs(100, 0, 4)).toEqual([])
+  })
+})
+
+describe('spreadMeasures', () => {
+  it('divides evenly when the total divides cleanly', () => {
+    expect(spreadMeasures(20, 5, {})).toEqual([4, 4, 4, 4, 4])
+  })
+
+  it('gives the remainder to the earlier systems', () => {
+    expect(spreadMeasures(22, 5, {})).toEqual([5, 5, 4, 4, 4])
+  })
+
+  it('keeps overrides and splits what remains', () => {
+    expect(spreadMeasures(20, 5, { 0: 2 })).toEqual([2, 5, 5, 4, 4])
+  })
+
+  it('never goes negative when overrides exceed the total', () => {
+    expect(spreadMeasures(4, 3, { 0: 10 })).toEqual([10, 0, 0])
+  })
+
+  it('ignores overrides for systems that no longer exist', () => {
+    expect(spreadMeasures(8, 2, { 5: 3 })).toEqual([4, 4])
+  })
+
+  it('returns all zeros when the total is zero', () => {
+    expect(spreadMeasures(0, 3, {})).toEqual([0, 0, 0])
+  })
+
+  it('returns an empty list when there are no systems', () => {
+    expect(spreadMeasures(10, 0, {})).toEqual([])
   })
 })

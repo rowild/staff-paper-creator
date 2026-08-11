@@ -54,3 +54,58 @@ export const getBarlineSpans = (spanMode, groups = [], staffPositions = []) => {
 
   return mergeSpans(getGroupBarlineSpans(groups, staffPositions))
 }
+
+export const getMeasureBarlineXs = (staffLeftX, staffWidth, measureCount) => {
+  const count = Math.trunc(Number(measureCount))
+  const width = Number(staffWidth)
+  const left = Number(staffLeftX)
+
+  if (!Number.isFinite(count) || count < 2) return []
+  if (!Number.isFinite(width) || width <= 0) return []
+  if (!Number.isFinite(left)) return []
+
+  const positions = []
+
+  for (let index = 1; index < count; index += 1) {
+    positions.push(left + (width * index) / count)
+  }
+
+  return positions
+}
+
+// Overrides are sparse and keyed by system index. Systems without an override
+// share whatever the total leaves over, earlier systems taking the remainder.
+export const spreadMeasures = (total, systemCount, overrides = {}) => {
+  const count = Math.max(0, Math.trunc(Number(systemCount)) || 0)
+  const counts = new Array(count).fill(0)
+
+  if (count === 0) return counts
+
+  const freeIndexes = []
+  let overrideSum = 0
+
+  for (let index = 0; index < count; index += 1) {
+    const override = Number(overrides?.[index])
+
+    if (Number.isFinite(override)) {
+      counts[index] = Math.max(0, Math.trunc(override))
+      overrideSum += counts[index]
+      continue
+    }
+
+    freeIndexes.push(index)
+  }
+
+  if (freeIndexes.length === 0) return counts
+
+  const requested = Math.max(0, Math.trunc(Number(total)) || 0)
+  const remaining = Math.max(0, requested - overrideSum)
+  const base = Math.floor(remaining / freeIndexes.length)
+  const extra = remaining % freeIndexes.length
+
+  freeIndexes.forEach((systemIndex, position) => {
+    counts[systemIndex] = base + (position < extra ? 1 : 0)
+  })
+
+  return counts
+}
