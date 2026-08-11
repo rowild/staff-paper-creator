@@ -116,6 +116,16 @@ export const spreadMeasures = (total, systemCount, overrides = {}) => {
   return counts
 }
 
+const BARLINE_SPANNING_CONNECTOR_TYPES = new Set(['BRACKET', 'BRACE'])
+
+// Defaulting from connector type reproduces the behaviour of the old
+// ACCOLADE_CONNECTOR_TYPES set, so saved presets render unchanged.
+export const resolveGroupSpansBarline = (group = {}) => {
+  if (typeof group.spansBarline === 'boolean') return group.spansBarline
+
+  return BARLINE_SPANNING_CONNECTOR_TYPES.has(group.connectorType)
+}
+
 export const BARLINE_STYLES = Object.freeze({
   SINGLE: 'single',
   DOUBLE: 'double',

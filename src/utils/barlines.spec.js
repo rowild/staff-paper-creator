@@ -8,6 +8,7 @@ import {
   getGroupBarlineSpans,
   getMeasureBarlineXs,
   mergeSpans,
+  resolveGroupSpansBarline,
   spreadMeasures,
 } from './barlines.js'
 
@@ -196,5 +197,22 @@ describe('drawBarline', () => {
     drawBarline(ctx, 200, [], { style: BARLINE_STYLES.SINGLE })
 
     expect(ctx.calls.strokes).toBe(0)
+  })
+})
+
+describe('resolveGroupSpansBarline', () => {
+  it('defaults to true for bracket and brace groups', () => {
+    expect(resolveGroupSpansBarline({ connectorType: 'BRACKET' })).toBe(true)
+    expect(resolveGroupSpansBarline({ connectorType: 'BRACE' })).toBe(true)
+  })
+
+  it('defaults to false for single and double line groups', () => {
+    expect(resolveGroupSpansBarline({ connectorType: 'SINGLE' })).toBe(false)
+    expect(resolveGroupSpansBarline({ connectorType: 'DOUBLE' })).toBe(false)
+  })
+
+  it('respects an explicit value over the default', () => {
+    expect(resolveGroupSpansBarline({ connectorType: 'BRACKET', spansBarline: false })).toBe(false)
+    expect(resolveGroupSpansBarline({ connectorType: 'SINGLE', spansBarline: true })).toBe(true)
   })
 })

@@ -145,6 +145,16 @@ import { ELEMENT_TYPES, clearRegistry, findElementAt, registerElement } from './
 import { useCanvasEvents } from './composables/useCanvasEvents.js'
 import { BUILT_IN_PRESETS } from './utils/builtInPresets.js'
 import {
+  BARLINE_SPAN_MODES,
+  BARLINE_STYLES,
+  drawBarline,
+  getBarlineSpans,
+  getFullScoreSpan,
+  getMeasureBarlineXs,
+  resolveGroupSpansBarline,
+  spreadMeasures,
+} from './utils/barlines.js'
+import {
   createConnectorRenderer,
   getDefaultConnectorVariantForType,
   normalizeConnectorOptions,
@@ -2313,11 +2323,13 @@ const normalizeGroupDefinition = (group = {}) => {
   const nameOffsetY = Number(group.nameOffsetY ?? 0)
   const legacyShowGroupName = group.showGroupName ?? false
 
+  const connectorType = group.connectorType || 'BRACKET'
+
   return {
     ...group,
     startStaffIndex: Math.min(startStaffIndex, endStaffIndex),
     endStaffIndex: Math.max(startStaffIndex, endStaffIndex),
-    connectorType: group.connectorType || 'BRACKET',
+    connectorType,
     connectorVariant: normalizeConnectorVariant(group.connectorVariant),
     connectorOptions: normalizeConnectorOptions(group.connectorOptions),
     name: group.name || '',
@@ -2326,6 +2338,9 @@ const normalizeGroupDefinition = (group = {}) => {
     showGroupFullName: group.showGroupFullName ?? legacyShowGroupName,
     showGroupAbbreviatedName: group.showGroupAbbreviatedName ?? legacyShowGroupName,
     invisible: group.invisible === true,
+    // Resolve against the normalized type so a group with no explicit
+    // connectorType still defaults to spanning barlines.
+    spansBarline: resolveGroupSpansBarline({ ...group, connectorType }),
     fontSize,
     textStyles: normalizeTextStyles(group.textStyles),
     nameOffsetX: Number.isFinite(nameOffsetX) ? nameOffsetX : -2,
