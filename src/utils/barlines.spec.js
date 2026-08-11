@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   BARLINE_SPAN_MODES,
+  BARLINE_STYLES,
+  drawBarline,
   getBarlineSpans,
   getFullScoreSpan,
   getGroupBarlineSpans,
@@ -131,5 +133,68 @@ describe('spreadMeasures', () => {
 
   it('returns an empty list when there are no systems', () => {
     expect(spreadMeasures(10, 0, {})).toEqual([])
+  })
+})
+
+const createStubContext = () => {
+  const calls = { moveTo: [], lineTo: [], lineWidths: [], strokes: 0 }
+
+  return {
+    calls,
+    save() {},
+    restore() {},
+    beginPath() {},
+    stroke() { calls.strokes += 1 },
+    moveTo(x, y) { calls.moveTo.push([x, y]) },
+    lineTo(x, y) { calls.lineTo.push([x, y]) },
+    setLineWidth(width) { calls.lineWidths.push(width) },
+    setStrokeStyle() {},
+    setLineCap() {},
+  }
+}
+
+describe('drawBarline', () => {
+  const spans = [{ top: 0, bottom: 100 }]
+
+  it('draws one stroke for a single barline, centred on x', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, spans, { style: BARLINE_STYLES.SINGLE })
+
+    expect(ctx.calls.moveTo).toEqual([[200, 0]])
+    expect(ctx.calls.lineTo).toEqual([[200, 100]])
+    expect(ctx.calls.lineWidths).toEqual([1.5])
+  })
+
+  it('draws two thin strokes for a double barline', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, spans, { style: BARLINE_STYLES.DOUBLE })
+
+    expect(ctx.calls.moveTo).toEqual([[196, 0], [200, 0]])
+    expect(ctx.calls.lineWidths).toEqual([1.5, 1.5])
+  })
+
+  it('draws thin then thick for a final barline, thick on the outside', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, spans, { style: BARLINE_STYLES.FINAL })
+
+    expect(ctx.calls.moveTo).toEqual([[194, 0], [200, 0]])
+    expect(ctx.calls.lineWidths).toEqual([1.5, 4.5])
+  })
+
+  it('merges overlapping spans before drawing', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, [{ top: 0, bottom: 100 }, { top: 60, bottom: 220 }], {
+      style: BARLINE_STYLES.SINGLE,
+    })
+
+    expect(ctx.calls.moveTo).toEqual([[200, 0]])
+    expect(ctx.calls.lineTo).toEqual([[200, 220]])
+  })
+
+  it('draws nothing when there are no spans', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, [], { style: BARLINE_STYLES.SINGLE })
+
+    expect(ctx.calls.strokes).toBe(0)
   })
 })

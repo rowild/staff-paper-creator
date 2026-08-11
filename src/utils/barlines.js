@@ -1,3 +1,9 @@
+import {
+  setRenderContextLineCap,
+  setRenderContextLineWidth,
+  setRenderContextStrokeStyle,
+} from './renderContext.js'
+
 export const BARLINE_SPAN_MODES = Object.freeze({
   GROUPS_ONLY: 'groups-only',
   FULL_SCORE: 'full-score',
@@ -108,4 +114,59 @@ export const spreadMeasures = (total, systemCount, overrides = {}) => {
   })
 
   return counts
+}
+
+export const BARLINE_STYLES = Object.freeze({
+  SINGLE: 'single',
+  DOUBLE: 'double',
+  FINAL: 'final',
+})
+
+const THIN_WIDTH = 1.5
+const THICK_WIDTH = 4.5
+
+// Each stroke is { dx, width }. dx is measured from the barline's x, and the
+// outermost stroke always sits at dx 0 so switching style never moves the line
+// a single barline would have drawn.
+const STYLE_STROKES = Object.freeze({
+  [BARLINE_STYLES.SINGLE]: [{ dx: 0, width: THIN_WIDTH }],
+  [BARLINE_STYLES.DOUBLE]: [
+    { dx: -4, width: THIN_WIDTH },
+    { dx: 0, width: THIN_WIDTH },
+  ],
+  [BARLINE_STYLES.FINAL]: [
+    { dx: -6, width: THIN_WIDTH },
+    { dx: 0, width: THICK_WIDTH },
+  ],
+})
+
+export const drawBarline = (
+  ctx,
+  x,
+  spans = [],
+  { style = BARLINE_STYLES.SINGLE, color = '#000000' } = {}
+) => {
+  if (!ctx) return
+
+  const merged = mergeSpans(spans)
+  if (merged.length === 0) return
+
+  const strokes = STYLE_STROKES[style] || STYLE_STROKES[BARLINE_STYLES.SINGLE]
+
+  ctx.save()
+  setRenderContextStrokeStyle(ctx, color)
+  setRenderContextLineCap(ctx, 'butt')
+
+  for (const stroke of strokes) {
+    setRenderContextLineWidth(ctx, stroke.width)
+
+    for (const span of merged) {
+      ctx.beginPath()
+      ctx.moveTo(x + stroke.dx, span.top)
+      ctx.lineTo(x + stroke.dx, span.bottom)
+      ctx.stroke()
+    }
+  }
+
+  ctx.restore()
 }
