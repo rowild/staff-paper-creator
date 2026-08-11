@@ -1530,6 +1530,42 @@ const actualMeasureTotal = computed(() =>
   measureCountsPerSystem.value.reduce((sum, count) => sum + count, 0)
 )
 
+const measureSpreadDialogOpen = ref(false)
+
+const hasMeasureOverrides = computed(() => Object.keys(measureOverrides.value).length > 0)
+
+// The spread is a derived computed, so "spread evenly" only has to decide
+// whether the hand-edited systems survive.
+const applyMeasureSpread = ({ keepOverrides }) => {
+  if (!keepOverrides) measureOverrides.value = {}
+  measureSpreadDialogOpen.value = false
+}
+
+const requestMeasureSpread = () => {
+  if (!hasMeasureOverrides.value) {
+    applyMeasureSpread({ keepOverrides: false })
+    return
+  }
+
+  measureSpreadDialogOpen.value = true
+}
+
+const setMeasureOverride = (systemIndex, value) => {
+  const next = { ...measureOverrides.value }
+  const parsed = Number(value)
+
+  if (value === '' || value === null || !Number.isFinite(parsed)) {
+    delete next[systemIndex]
+  } else {
+    next[systemIndex] = Math.max(0, Math.min(64, Math.trunc(parsed)))
+  }
+
+  // Assign a new object so the render watcher fires without deep watching.
+  measureOverrides.value = next
+}
+
+const clearMeasureOverride = (systemIndex) => setMeasureOverride(systemIndex, null)
+
 const canvasContentWidth = computed(() => {
   const pageCount = pageRenderPlans.value.length
   if (pageCount <= 0) return 0
@@ -3859,8 +3895,13 @@ provide(sidebarPanelContextKey, {
   BARLINE_SPAN_MODES,
   BARLINE_STYLES,
   actualMeasureTotal,
+  applyMeasureSpread,
+  clearMeasureOverride,
   finalBarlineAtEndOfScore,
   hasBarlineSpanningGroup,
+  measureSpreadDialogOpen,
+  requestMeasureSpread,
+  setMeasureOverride,
   measureCountsPerSystem,
   measureOverrides,
   measureSpreadTotal,

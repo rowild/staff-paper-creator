@@ -295,6 +295,69 @@
           />
         </div>
       </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-1/3 text-xs text-text-subtle">Spread evenly</span>
+          <input
+            v-model.number="measureSpreadTotal"
+            type="number"
+            min="0"
+            max="512"
+            step="1"
+            class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-sm text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+          <button
+            type="button"
+            class="rounded border border-border-control px-2 py-1 text-xs text-text-body transition-colors hover:bg-surface-muted"
+            @click="requestMeasureSpread"
+          >
+            Spread
+          </button>
+        </div>
+
+        <template v-if="measureSpreadTotal > 0">
+          <p class="text-[11px] text-text-muted">
+            Actual total: {{ actualMeasureTotal }} over {{ totalSystemCount }} system(s)
+          </p>
+
+          <div
+            v-for="(count, systemIndex) in measureCountsPerSystem"
+            :key="systemIndex"
+            class="flex items-center gap-2"
+          >
+            <span class="w-1/3 text-xs text-text-subtle">System {{ systemIndex + 1 }}</span>
+            <input
+              :value="count"
+              type="number"
+              min="0"
+              max="64"
+              step="1"
+              class="w-20 rounded border border-border-control bg-surface px-2 py-1 text-sm text-center text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              @change="setMeasureOverride(systemIndex, $event.target.value)"
+            />
+            <button
+              v-if="measureOverrides[systemIndex] !== undefined"
+              type="button"
+              class="text-[11px] text-accent hover:underline"
+              @click="clearMeasureOverride(systemIndex)"
+            >
+              edited — reset
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <ConfirmModal
+        :is-open="measureSpreadDialogOpen"
+        title="Spread measures again"
+        message="Some systems have measure counts you set by hand. Keep them and share the rest, or reset everything and spread the total evenly?"
+        secondary-label="Keep my overrides"
+        confirm-label="Reset everything"
+        @close="measureSpreadDialogOpen = false"
+        @secondary="applyMeasureSpread({ keepOverrides: true })"
+        @confirm="applyMeasureSpread({ keepOverrides: false })"
+      />
     </SidebarAccordionSection>
 
     <SidebarAccordionSection v-model:open="bracketsAccordionOpen" title="Brackets" content-class="mt-4 px-1">
