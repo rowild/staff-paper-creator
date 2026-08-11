@@ -308,72 +308,6 @@ const drawAlignedBracket = (ctx, x, topY, bottomY, options = {}) => {
   ctx.restore()
 }
 
-const ACCOLADE_CONNECTOR_TYPES = new Set(['BRACKET', 'BRACE'])
-
-const drawContinuousGroupBarlines = (ctx, x, intervals) => {
-  if (intervals.length === 0) return
-
-  const sorted = [...intervals].sort((a, b) => a.top - b.top)
-  const merged = []
-
-  for (const interval of sorted) {
-    const last = merged[merged.length - 1]
-    if (!last || interval.top > last.bottom) {
-      merged.push({ ...interval })
-      continue
-    }
-
-    last.bottom = Math.max(last.bottom, interval.bottom)
-  }
-
-  ctx.save()
-  setRenderContextStrokeStyle(ctx, '#000000')
-  setRenderContextLineWidth(ctx, 1.5)
-
-  if (typeof ctx?.setLineCap === 'function') {
-    ctx.setLineCap('butt')
-  } else if (ctx && 'lineCap' in ctx) {
-    ctx.lineCap = 'butt'
-  }
-
-  for (const interval of merged) {
-    ctx.beginPath()
-    ctx.moveTo(x, interval.top)
-    ctx.lineTo(x, interval.bottom)
-    ctx.stroke()
-  }
-
-  ctx.restore()
-}
-
-const getFullScoreInterval = (staffPositions = []) => {
-  const topPos = staffPositions[0]
-  const bottomPos = staffPositions[staffPositions.length - 1]
-
-  if (!topPos || !bottomPos) return null
-
-  return {
-    top: topPos.staveTop,
-    bottom: bottomPos.staveBottom,
-  }
-}
-
-const getAccoladeIntervals = (systemGroups = [], staffPositions = []) =>
-  systemGroups
-    .filter(group => ACCOLADE_CONNECTOR_TYPES.has(group.connectorType))
-    .map(group => {
-      const topPos = staffPositions[group.startStaffIndex]
-      const bottomPos = staffPositions[group.endStaffIndex]
-
-      if (!topPos || !bottomPos) return null
-
-      return {
-        top: topPos.staveTop,
-        bottom: bottomPos.staveBottom,
-      }
-    })
-    .filter(Boolean)
-
 const getConnectorGapPx = () => spatiumValue.value * BRACKET_STAFF_GAP_SPATIUM
 
 const getPrimaryNameGapPx = () => Math.max(1, nameDistanceSpatium.value) * spatiumValue.value
@@ -3257,42 +3191,50 @@ const drawStaves = () => {
       accumulatedSystemYOffset += systemHeight + resolvedSystemSpacing
     }
 
-    if (showLeftBarline.value || showRightBarline.value) {
-      for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
-        const systemIndex = pagePlan.startSystemIndex + sysIdx
-        const systemGroups = getSystemGroupsForIndex(systemIndex)
-        const staffPositions = allStaffPositions[sysIdx] || []
-        const systemLayout = systemLayouts[sysIdx]
+    const measureCounts = measureCountsPerSystem.value
+    const isLastPage = pagePlan.pageIndex === pagePlans.length - 1
 
-        if (staffPositions.length === 0 || !systemLayout) continue
+    // Runs unconditionally: measure dividers must draw even when both the left
+    // and right barlines are switched off.
+    for (let sysIdx = 0; sysIdx < allStaffPositions.length; sysIdx += 1) {
+      const systemIndex = pagePlan.startSystemIndex + sysIdx
+      const systemGroups = getSystemGroupsForIndex(systemIndex)
+      const staffPositions = allStaffPositions[sysIdx] || []
+      const systemLayout = systemLayouts[sysIdx]
 
-        const accoladeIntervals = getAccoladeIntervals(systemGroups, staffPositions)
-        const fullScoreInterval = getFullScoreInterval(staffPositions)
-        const leftBarlineIntervals =
-          fullScoreInterval
-            ? [fullScoreInterval]
-            : accoladeIntervals
-        const rightBarlineIntervals =
-          rightBarlineSpanMode.value === BARLINE_SPAN_MODES.FULL_SCORE && fullScoreInterval
-            ? [fullScoreInterval]
-            : accoladeIntervals.length === 0 && fullScoreInterval
-              ? [fullScoreInterval]
-              : accoladeIntervals
+      if (staffPositions.length === 0 || !systemLayout) continue
 
-        if (showLeftBarline.value) {
-          drawContinuousGroupBarlines(
-            overlayContext,
-            getContinuousLeftBarlineX(systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft),
-            leftBarlineIntervals
-          )
+      const leftX = getContinuousLeftBarlineX(
+        systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft
+      )
+      const staffWidth = systemLayout.effectiveStaffWidth
+      const rightX = leftX + staffWidth
+
+      // The left barline always runs the full height of the system.
+      if (showLeftBarline.value) {
+        const fullScoreSpan = getFullScoreSpan(staffPositions)
+        if (fullScoreSpan) {
+          drawBarline(overlayContext, leftX, [fullScoreSpan], {
+            style: BARLINE_STYLES.SINGLE,
+          })
         }
-        if (showRightBarline.value) {
-          drawContinuousGroupBarlines(
-            overlayContext,
-            (systemLayout.renderedStaffLeftX ?? systemLayout.effectiveMarginLeft) + systemLayout.effectiveStaffWidth,
-            rightBarlineIntervals
-          )
-        }
+      }
+
+      const spans = getBarlineSpans(rightBarlineSpanMode.value, systemGroups, staffPositions)
+
+      // Measure dividers follow the same grouping rule as the right barline.
+      const measureCount = measureCounts[systemIndex] ?? 0
+      for (const measureX of getMeasureBarlineXs(leftX, staffWidth, measureCount)) {
+        drawBarline(overlayContext, measureX, spans, { style: BARLINE_STYLES.SINGLE })
+      }
+
+      if (showRightBarline.value) {
+        const isLastSystem = isLastPage && sysIdx === allStaffPositions.length - 1
+        const style = finalBarlineAtEndOfScore.value && isLastSystem
+          ? BARLINE_STYLES.FINAL
+          : rightBarlineStyle.value
+
+        drawBarline(overlayContext, rightX, spans, { style })
       }
     }
 
