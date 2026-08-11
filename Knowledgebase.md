@@ -326,6 +326,46 @@ stave.setEndBarType(BarlineType.NONE);
 - `BarlineType.REPEAT_BOTH` - Both repeat signs
 - `BarlineType.NONE` - No barline
 
+### Why this app draws its own barlines
+
+The app does **not** use VexFlow's `Barline` for the barlines it renders. It
+draws them by hand onto the render context, in `src/utils/barlines.js`.
+
+The reason is structural: a VexFlow `Barline` is a stave modifier, so it can
+only cross its own staff. It cannot span the gap between two staves. Every
+barline in this app needs to span — down a bracketed group, or down the whole
+system — so the drawing has to happen outside VexFlow. `App.vue` explicitly
+calls `stave.setBegBarType(Barline.type.NONE)` to suppress VexFlow's own left
+barline for exactly this reason. Do not "simplify" that away.
+
+### `src/utils/barlines.js`
+
+Plain functions with no Vue and no app state, so they unit-test without a
+canvas:
+
+- `getBarlineSpans(spanMode, groups, staffPositions)` — which vertical stretches
+  get ink. `FULL_SCORE` gives one span for the whole system; `GROUPS_ONLY` gives
+  one per group whose `spansBarline` is true, merged where they overlap.
+  **There is no fallback when no group qualifies** — groups-only means exactly
+  that. The fallback that used to exist made adding a first bracket delete
+  barlines from every staff outside it.
+- `spreadMeasures(total, systemCount, overrides)` — distributes a score-wide
+  measure total across systems, remainder to the earlier ones, with hand-edited
+  systems held fixed.
+- `getMeasureBarlineXs(leftX, width, count)` — the evenly spaced divider
+  positions inside one system.
+- `drawBarline(ctx, x, spans, { style })` — merge-and-stroke, with
+  single/double/final styles.
+
+**Style geometry rule:** the outermost stroke always sits at `dx: 0`, i.e. on
+the same x a single barline would use, and extra strokes are added to its left.
+This is why switching style never moves the line the default `SINGLE` draws.
+
+`resolveGroupSpansBarline(group)` defaults from connector type — true for
+`BRACKET` and `BRACE`, false for `SINGLE` and `DOUBLE`. That reproduces the
+behaviour of the old hard-coded `ACCOLADE_CONNECTOR_TYPES` set, so presets saved
+before the flag existed render unchanged.
+
 ## Connector Architecture and Custom Brace
 
 ### The Problem

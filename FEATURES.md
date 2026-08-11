@@ -2,6 +2,27 @@
 
 ## Completed Features ✅
 
+### Unreleased — barlines
+- [x] Barline styles for the right barline (single, double, final) chosen from
+  an icon row; the outermost stroke sits on the single-barline x so switching
+  style never shifts the line
+- [x] "Final bar at end of score" toggle, applied to the last system of the
+  last page only
+- [x] Measures per system: a score-wide total spread across the systems, with
+  the remainder going to the earlier ones
+- [x] Per-system measure overrides, with a three-way dialog on re-spread
+  (Cancel / Keep my overrides / Reset everything) and an always-truthful
+  "actual total" readout
+- [x] Per-group "Barlines span this group" checkbox, defaulting from connector
+  type so existing presets render unchanged
+- [x] "Groups only" no longer falls back to a full-height line when no group
+  spans barlines; span-mode default flipped to Full score and an explanatory
+  hint added so the strict rule is visible rather than mysterious
+- [x] Barline geometry extracted from `App.vue` to `src/utils/barlines.js`
+  with 29 unit tests that need no canvas
+- [x] Reusable `IconPickerRow` component and an optional second action on
+  `ConfirmModal`
+
 ### Unreleased — design-system overhaul
 - [x] Semantic design-token system (`src/css/tokens.css`, 22 required colour
   tokens plus a deliberately unthemed `paper` token) with contrast enforced

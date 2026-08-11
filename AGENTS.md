@@ -70,7 +70,7 @@ The repository declares pnpm 10 in `package.json`.
 - Use browser-based verification for visual, Canvas/SVG, or print-sensitive changes.
 - Treat printed staff-paper output as critical behavior.
 
-Verified on 2026-08-05: `pnpm test` passes 120 tests in 11 files, and `pnpm build` succeeds. The build currently emits a non-fatal large-chunk warning. Re-run the commands instead of assuming this baseline remains current.
+Verified on 2026-08-11: `pnpm test` passes 343 tests in 17 files, and `pnpm build` succeeds. The build currently emits a non-fatal large-chunk warning. Re-run the commands instead of assuming this baseline remains current.
 
 ## Domain Notes
 

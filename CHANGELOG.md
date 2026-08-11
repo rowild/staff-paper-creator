@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Barline styles for the right barline — single, double, and final (thin +
+  thick) — chosen from an icon row. The outermost stroke sits on the same x a
+  single barline uses, so switching style never shifts the line.
+- "Final bar at end of score" toggle: the last system of the last page uses a
+  final barline regardless of the chosen style.
+- Measures per system. Type a total into "Spread evenly over the whole score"
+  and press Spread; the app divides it across the systems, giving the remainder
+  to the earlier ones. Individual systems can be overridden by hand, and the
+  panel always shows the actual total rather than the requested one.
+- Re-pressing Spread with hand-edited systems present asks whether to keep those
+  overrides and share the rest, or reset everything and spread evenly.
+- Per-group "Barlines span this group" checkbox. It defaults to on for bracket
+  and brace groups and off for single/double-line groups, which reproduces the
+  previous behaviour exactly, and it now lets a thin-line group carry barlines
+  or a bracket group opt out.
+- Reusable `IconPickerRow` component, extracted from the bracket type row so the
+  barline style row and future bracket variants share one control.
+- `ConfirmModal` accepts an optional second action button. Existing callers are
+  unaffected.
+
 - Semantic design-token system (`src/css/tokens.css`) of 22 required colour
   tokens plus a deliberately unthemed `paper` token, with automated WCAG
   contrast enforcement in `src/css/tokens.spec.js`: every text/surface pair
@@ -33,6 +53,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **"Groups only" now means exactly that.** Previously, if no group existed at
+  all, the right barline quietly fell back to a full-height line. That fallback
+  is gone: no group, no barline. The old behaviour meant adding your *first*
+  bracket silently deleted barlines from every staff outside it.
+- **The barline span default is now "Full score"** (was "Groups only"). Without
+  this, a bracket-free sheet would draw nothing when the right barline is
+  switched on, which reads as a broken toggle. Presets that saved a span mode
+  explicitly are unaffected.
+- When "Groups only" is selected and no bracket is set to span barlines, the
+  sidebar now explains why nothing is drawn and names both ways forward.
+- "Right barline span" is relabelled "Barline span", since measure dividers use
+  the same setting.
+- Barline geometry moved out of `App.vue` into `src/utils/barlines.js`, covered
+  by unit tests that need no canvas.
 - Typography moved to IBM Plex Sans Variable and IBM Plex Mono on a defined
   type scale (11px–22px); numeric fields now use tabular figures.
 - The font-weight ramp is remapped one step lighter than Tailwind's
