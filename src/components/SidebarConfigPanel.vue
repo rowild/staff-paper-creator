@@ -261,8 +261,9 @@
       <div class="flex flex-col gap-2">
         <SidebarToggleRow v-model="showLeftBarline" label="Left barline" />
         <SidebarToggleRow v-model="showRightBarline" label="Right barline" />
-        <div v-if="showRightBarline" class="flex items-center gap-2">
-          <span class="w-1/3 text-xs text-text-subtle">Right barline span</span>
+
+        <div v-if="showRightBarline || measureSpreadTotal > 0" class="flex items-center gap-2">
+          <span class="w-1/3 text-xs text-text-subtle">Barline span</span>
           <select
             v-model="rightBarlineSpanMode"
             class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -270,6 +271,28 @@
             <option :value="BARLINE_SPAN_MODES.GROUPS_ONLY">Groups only</option>
             <option :value="BARLINE_SPAN_MODES.FULL_SCORE">Full score</option>
           </select>
+        </div>
+
+        <p
+          v-if="(showRightBarline || measureSpreadTotal > 0)
+            && rightBarlineSpanMode === BARLINE_SPAN_MODES.GROUPS_ONLY
+            && !hasBarlineSpanningGroup"
+          class="text-[11px] leading-tight text-text-muted"
+        >
+          No groups yet — no barlines will be drawn. Add a bracket, or choose Full score.
+        </p>
+
+        <div v-if="showRightBarline" class="flex flex-col gap-2">
+          <span class="text-xs text-text-subtle">Right barline style</span>
+          <IconPickerRow
+            v-model="rightBarlineStyle"
+            :options="barlineStyleOptions"
+            :columns="3"
+          />
+          <SidebarToggleRow
+            v-model="finalBarlineAtEndOfScore"
+            label="Final bar at end of score"
+          />
         </div>
       </div>
     </SidebarAccordionSection>
@@ -447,7 +470,9 @@
 <script>
 import { defineComponent } from 'vue'
 import BracketsSidebar from './BracketsSidebar.vue'
+import ConfirmModal from './ConfirmModal.vue'
 import DirectionalMarginControl from './DirectionalMarginControl.vue'
+import IconPickerRow from './IconPickerRow.vue'
 import SidebarAccordionSection from './SidebarAccordionSection.vue'
 import SidebarFieldRow from './SidebarFieldRow.vue'
 import SidebarToggleRow from './SidebarToggleRow.vue'
@@ -455,12 +480,15 @@ import StaffAssignmentCard from './StaffAssignmentCard.vue'
 import TextStyleToggleGroup from './TextStyleToggleGroup.vue'
 import VerticalSliderControl from './VerticalSliderControl.vue'
 import { useSidebarPanelContext } from '../composables/sidebarPanelContext.js'
+import { BARLINE_STYLE_ICONS } from '../utils/barlineIcons.js'
 
 export default defineComponent({
   name: 'SidebarConfigPanel',
   components: {
     BracketsSidebar,
+    ConfirmModal,
     DirectionalMarginControl,
+    IconPickerRow,
     SidebarAccordionSection,
     SidebarFieldRow,
     SidebarToggleRow,
@@ -469,7 +497,15 @@ export default defineComponent({
     VerticalSliderControl,
   },
   setup() {
-    return useSidebarPanelContext()
+    const context = useSidebarPanelContext()
+
+    const barlineStyleOptions = [
+      { value: 'single', label: 'Single barline', icon: BARLINE_STYLE_ICONS.single },
+      { value: 'double', label: 'Double barline', icon: BARLINE_STYLE_ICONS.double },
+      { value: 'final', label: 'Final barline', icon: BARLINE_STYLE_ICONS.final },
+    ]
+
+    return { ...context, barlineStyleOptions }
   },
 })
 </script>

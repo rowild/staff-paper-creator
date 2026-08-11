@@ -920,6 +920,12 @@ watch(systemsPerPage, (newCount, oldCount) => {
 // Group definitions are global across all rendered systems.
 const groups = computed(() => getSystemGroupsForIndex(selectedSystemIndex.value))
 
+// Drives the "no groups yet" hint. Without it, choosing Groups only on a
+// bracket-free sheet silently draws nothing and reads as a broken toggle.
+const hasBarlineSpanningGroup = computed(() =>
+  groups.value.some((group) => resolveGroupSpansBarline(group))
+)
+
 // Current bracket type for UI binding
 const currentBracketType = ref(null)
 
@@ -3854,6 +3860,7 @@ provide(sidebarPanelContextKey, {
   BARLINE_STYLES,
   actualMeasureTotal,
   finalBarlineAtEndOfScore,
+  hasBarlineSpanningGroup,
   measureCountsPerSystem,
   measureOverrides,
   measureSpreadTotal,
