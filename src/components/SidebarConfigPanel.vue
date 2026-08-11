@@ -267,8 +267,8 @@
             v-model="rightBarlineSpanMode"
             class="w-2/3 rounded border border-border-control bg-surface px-2 py-1 text-sm text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <option :value="RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY">Groups only</option>
-            <option :value="RIGHT_BARLINE_SPAN_MODES.FULL_SCORE">Full score</option>
+            <option :value="BARLINE_SPAN_MODES.GROUPS_ONLY">Groups only</option>
+            <option :value="BARLINE_SPAN_MODES.FULL_SCORE">Full score</option>
           </select>
         </div>
       </div>

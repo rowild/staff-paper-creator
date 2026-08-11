@@ -572,13 +572,16 @@ const setStaffCount = (value) => {
   customStaffCountInput.value = String(nextCount)
   selectedStaffOption.value = 'custom'
 }
-const RIGHT_BARLINE_SPAN_MODES = Object.freeze({
-  GROUPS_ONLY: 'groups-only',
-  FULL_SCORE: 'full-score',
-})
 const showLeftBarline = ref(false)
 const showRightBarline = ref(false)
-const rightBarlineSpanMode = ref(RIGHT_BARLINE_SPAN_MODES.GROUPS_ONLY)
+// Full score, not groups only. A groups-only default draws nothing at all on a
+// bracket-free sheet, which reads as a broken toggle. Prefer a wrong default
+// that is visible over one that is invisible.
+const rightBarlineSpanMode = ref(BARLINE_SPAN_MODES.FULL_SCORE)
+const rightBarlineStyle = ref(BARLINE_STYLES.SINGLE)
+const finalBarlineAtEndOfScore = ref(false)
+const measureSpreadTotal = ref(0)
+const measureOverrides = ref({})
 const verticalAlignment = ref('spread') // 'spread' or 'top'
 const interStaveSpacing = ref(-1) // 0 = default, -1 = auto (calculated based on vertical alignment), 1+ = manual spacing in pixels
 const legacyCustomStaffGaps = ref([])
@@ -1569,6 +1572,24 @@ const buildPageRenderPlans = () => {
 }
 
 const pageRenderPlans = computed(() => buildPageRenderPlans())
+
+const totalSystemCount = computed(() => {
+  const plans = pageRenderPlans.value
+  const lastPlan = plans[plans.length - 1]
+
+  return lastPlan ? lastPlan.startSystemIndex + lastPlan.systemCount : 0
+})
+
+// Measure counts are derived, never stored: overrides win, everything else
+// shares what the spread total leaves over.
+const measureCountsPerSystem = computed(() =>
+  spreadMeasures(measureSpreadTotal.value, totalSystemCount.value, measureOverrides.value)
+)
+
+const actualMeasureTotal = computed(() =>
+  measureCountsPerSystem.value.reduce((sum, count) => sum + count, 0)
+)
+
 const canvasContentWidth = computed(() => {
   const pageCount = pageRenderPlans.value.length
   if (pageCount <= 0) return 0
@@ -2410,6 +2431,10 @@ const createPresetSnapshot = () => ({
     showLeftBarline: showLeftBarline.value,
     showRightBarline: showRightBarline.value,
     rightBarlineSpanMode: rightBarlineSpanMode.value,
+    rightBarlineStyle: rightBarlineStyle.value,
+    finalBarlineAtEndOfScore: finalBarlineAtEndOfScore.value,
+    measureSpreadTotal: measureSpreadTotal.value,
+    measureOverrides: cloneValue(measureOverrides.value),
     spatiumValue: spatiumValue.value,
     spaceAboveStaffLn: spaceAboveStaffLn.value,
     spaceBelowStaffLn: spaceBelowStaffLn.value,
@@ -2503,9 +2528,19 @@ const applyPresetData = (presetData) => {
   const legacyBarlines = layout.showBarlines
   showLeftBarline.value = layout.showLeftBarline ?? legacyBarlines ?? showLeftBarline.value
   showRightBarline.value = layout.showRightBarline ?? legacyBarlines ?? showRightBarline.value
-  rightBarlineSpanMode.value = Object.values(RIGHT_BARLINE_SPAN_MODES).includes(layout.rightBarlineSpanMode)
+  rightBarlineSpanMode.value = Object.values(BARLINE_SPAN_MODES).includes(layout.rightBarlineSpanMode)
     ? layout.rightBarlineSpanMode
     : rightBarlineSpanMode.value
+  rightBarlineStyle.value = Object.values(BARLINE_STYLES).includes(layout.rightBarlineStyle)
+    ? layout.rightBarlineStyle
+    : rightBarlineStyle.value
+  finalBarlineAtEndOfScore.value = layout.finalBarlineAtEndOfScore ?? finalBarlineAtEndOfScore.value
+  measureSpreadTotal.value = Number.isFinite(Number(layout.measureSpreadTotal))
+    ? Math.max(0, Math.trunc(Number(layout.measureSpreadTotal)))
+    : measureSpreadTotal.value
+  measureOverrides.value = layout.measureOverrides && typeof layout.measureOverrides === 'object'
+    ? { ...layout.measureOverrides }
+    : {}
   const nextVerticalAlignment = layout.verticalAlignment || verticalAlignment.value
   verticalAlignment.value = nextVerticalAlignment
   interStaveSpacing.value = layout.interStaveSpacing
@@ -3238,7 +3273,7 @@ const drawStaves = () => {
             ? [fullScoreInterval]
             : accoladeIntervals
         const rightBarlineIntervals =
-          rightBarlineSpanMode.value === RIGHT_BARLINE_SPAN_MODES.FULL_SCORE && fullScoreInterval
+          rightBarlineSpanMode.value === BARLINE_SPAN_MODES.FULL_SCORE && fullScoreInterval
             ? [fullScoreInterval]
             : accoladeIntervals.length === 0 && fullScoreInterval
               ? [fullScoreInterval]
@@ -3717,6 +3752,12 @@ watch(
     showLeftBarline,
     showRightBarline,
     rightBarlineSpanMode,
+    rightBarlineStyle,
+    finalBarlineAtEndOfScore,
+    measureSpreadTotal,
+    // Always reassigned as a new object, never mutated in place, so this fires
+    // without needing a deep watcher.
+    measureOverrides,
     verticalAlignment,
     interStaveSpacing,
     customStaffGaps,
@@ -3867,7 +3908,15 @@ provide(sidebarPanelContextKey, {
   MARGINALIA_ALIGNMENT_OPTIONS,
   MARGINALIA_FIELD_SPECS,
   NAME_SYMBOL_OPTIONS,
-  RIGHT_BARLINE_SPAN_MODES,
+  BARLINE_SPAN_MODES,
+  BARLINE_STYLES,
+  actualMeasureTotal,
+  finalBarlineAtEndOfScore,
+  measureCountsPerSystem,
+  measureOverrides,
+  measureSpreadTotal,
+  rightBarlineStyle,
+  totalSystemCount,
   activatePreset,
   activePresetId,
   activePresetSearchStaffId,
