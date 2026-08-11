@@ -2711,9 +2711,18 @@ const getTextDecorationYPositions = ({ y, baseline = 'alphabetic', ascent, desce
   }
 }
 
+// Ink metrics describe the glyphs a particular string happens to contain, so
+// "composer:" (no ascenders) reports a smaller ascent than "unknown" (a tall
+// k). Anchoring text by ink ascent therefore puts two same-size strings on
+// different baselines. `fontAscent` is character-independent so top-anchored
+// text lines up regardless of spelling. Ink metrics stay available for
+// decorations, which genuinely should hug the glyphs.
+const FONT_ASCENT_RATIO = 0.8
+
 const measureTextWithFont = (ctx, text, font, fontSize) => {
   setRenderContextFont(ctx, font)
   const metrics = ctx.measureText(text)
+  const fontAscent = fontSize * FONT_ASCENT_RATIO
 
   if (isCanvas2DContext(ctx)) {
     const ascent = metrics.actualBoundingBoxAscent || metrics.fontBoundingBoxAscent || fontSize * 0.8
@@ -2722,6 +2731,7 @@ const measureTextWithFont = (ctx, text, font, fontSize) => {
       width: metrics.width,
       ascent,
       descent,
+      fontAscent,
       height: ascent + descent,
     }
   }
@@ -2734,6 +2744,7 @@ const measureTextWithFont = (ctx, text, font, fontSize) => {
     width: Number(metrics?.width) || 0,
     ascent,
     descent,
+    fontAscent,
     height,
   }
 }
@@ -2796,8 +2807,11 @@ const drawStyledText = (ctx, {
     : (align === 'right' || align === 'end')
       ? x - textWidth
       : x
+  // Top anchoring uses the font ascent, not the ink ascent, so strings with and
+  // without ascenders share a baseline. 'middle' still centres on the ink, which
+  // is what optical centring of a single label wants.
   const drawY = baseline === 'top'
-    ? y + ascent
+    ? y + metrics.fontAscent
     : baseline === 'middle'
       ? y + ((ascent - descent) / 2)
       : y
