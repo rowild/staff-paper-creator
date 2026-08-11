@@ -137,9 +137,14 @@ export const BARLINE_STYLES = Object.freeze({
 const THIN_WIDTH = 1.5
 const THICK_WIDTH = 4.5
 
-// How far a tick hangs below a staff's top line, as a fraction of staff height.
-// A staff is four spaces tall, so 0.4 is roughly 1.6 spaces.
-export const DEFAULT_TICK_RATIO = 0.4
+// A tick is one spatium long and sits centred on the staff's top line — half of
+// it above the line, half below.
+export const DEFAULT_TICK_SPATIA = 1
+
+// A staff spans four spaces between its five lines, so the spatium is a quarter
+// of the staff height. Deriving it per staff rather than from the global setting
+// means a staff with a spatium override gets a tick scaled to match it.
+const STAFF_SPACES = 4
 
 // Each stroke is { dx, width }. dx is measured from the barline's x, and the
 // outermost stroke always sits at dx 0 so switching style never moves the line
@@ -165,19 +170,26 @@ const STYLE_STROKES = Object.freeze({
 // A tick hangs from each staff's own top line, so it cannot use the merged
 // spans other styles share — those run straight through the gaps between
 // staves. Convert them to one short span per staff the spans cover.
-export const getTickSpans = (spans = [], staffPositions = [], tickRatio = DEFAULT_TICK_RATIO) => {
+export const getTickSpans = (spans = [], staffPositions = [], lengthInSpatia = DEFAULT_TICK_SPATIA) => {
   if (spans.length === 0) return []
 
-  const ratio = Number.isFinite(Number(tickRatio)) ? Number(tickRatio) : DEFAULT_TICK_RATIO
+  const spatia = Number.isFinite(Number(lengthInSpatia))
+    ? Number(lengthInSpatia)
+    : DEFAULT_TICK_SPATIA
 
   return staffPositions
     .filter((position) =>
       spans.some((span) => position.staveTop >= span.top && position.staveBottom <= span.bottom)
     )
-    .map((position) => ({
-      top: position.staveTop,
-      bottom: position.staveTop + (position.staveBottom - position.staveTop) * ratio,
-    }))
+    .map((position) => {
+      const spatium = (position.staveBottom - position.staveTop) / STAFF_SPACES
+      const half = (spatium * spatia) / 2
+
+      return {
+        top: position.staveTop - half,
+        bottom: position.staveTop + half,
+      }
+    })
 }
 
 export const drawBarline = (

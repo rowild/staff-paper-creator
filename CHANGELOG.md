@@ -12,9 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Barline styles for the right barline — invisible, tick, single, double, and
   final (thin + thick) — chosen from an icon row. The outermost stroke sits on
   the same x a single barline uses, so switching style never shifts the line.
-- The tick barline hangs a short stroke from each staff's own top line rather
-  than running through the gaps between staves, so it is drawn per staff and
-  not per group.
+- The tick barline is one spatium long and sits centred on each staff's own top
+  line — half above, half below — rather than running through the gaps between
+  staves, so it is drawn per staff and not per group. The spatium is derived
+  from each staff's own height, so a staff with a spatium override gets a
+  matching tick.
 - The invisible barline draws nothing, which makes "no right barline except a
   final bar at the end" reachable in one setting.
 - "Final bar at end of score" toggle: the last system of the last page carries

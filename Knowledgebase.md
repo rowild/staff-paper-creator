@@ -386,8 +386,11 @@ canvas:
   positions inside one system.
 - `drawBarline(ctx, x, spans, { style })` — merge-and-stroke, with
   invisible/tick/single/double/final styles.
-- `getTickSpans(spans, staffPositions, ratio)` — converts merged spans into one
-  short span per covered staff.
+- `getTickSpans(spans, staffPositions, lengthInSpatia)` — converts merged spans
+  into one short span per covered staff. A tick is one spatium long and centred
+  on the staff's top line, half above and half below. The spatium is derived per
+  staff as `(staveBottom − staveTop) / 4`, not read from the global setting, so a
+  staff carrying a `spatiumOverride` gets a tick scaled to it.
 
 **Style geometry rule:** the outermost stroke always sits at `dx: 0`, i.e. on
 the same x a single barline would use, and extra strokes are added to its left.

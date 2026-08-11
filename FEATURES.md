@@ -6,8 +6,10 @@
 - [x] Barline styles for the right barline (invisible, tick, single, double,
   final) chosen from an icon row; the outermost stroke sits on the
   single-barline x so switching style never shifts the line
-- [x] Tick barline drawn per staff, hanging 0.4 of the staff height from each
-  staff's own top line instead of running through the gaps between staves
+- [x] Tick barline drawn per staff — one spatium long, centred on each staff's
+  own top line — instead of running through the gaps between staves. The
+  spatium is derived per staff, so a staff with a spatium override gets a tick
+  scaled to match
 - [x] Invisible barline style, making "nothing except a final bar at the end"
   reachable in one setting
 - [x] "Final bar at end of score" toggle, applied to the last system of the

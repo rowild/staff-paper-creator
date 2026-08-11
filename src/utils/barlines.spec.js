@@ -202,24 +202,42 @@ describe('drawBarline', () => {
 })
 
 describe('getTickSpans', () => {
-  it('returns a short stroke hanging from each covered staff top', () => {
+  // Each staff here is 40 tall, so one spatium is 10 and a default tick runs
+  // from 5 above the top line to 5 below it.
+  it('centres a one-spatium stroke on each covered staff top line', () => {
     const spans = [{ top: 0, bottom: 100 }]
-    expect(getTickSpans(spans, positions, 0.4)).toEqual([
-      { top: 0, bottom: 16 },
-      { top: 60, bottom: 76 },
+    expect(getTickSpans(spans, positions)).toEqual([
+      { top: -5, bottom: 5 },
+      { top: 55, bottom: 65 },
     ])
   })
 
   it('skips staves outside the spans', () => {
     const spans = [{ top: 120, bottom: 220 }]
-    expect(getTickSpans(spans, positions, 0.5)).toEqual([
-      { top: 120, bottom: 140 },
-      { top: 180, bottom: 200 },
+    expect(getTickSpans(spans, positions)).toEqual([
+      { top: 115, bottom: 125 },
+      { top: 175, bottom: 185 },
+    ])
+  })
+
+  it('scales the stroke with the requested number of spatia', () => {
+    const spans = [{ top: 0, bottom: 40 }]
+    expect(getTickSpans(spans, positions, 2)).toEqual([{ top: -10, bottom: 10 }])
+  })
+
+  it('derives the spatium per staff, so an overridden staff scales with it', () => {
+    const mixed = [
+      { staveTop: 0, staveBottom: 40 },   // spatium 10
+      { staveTop: 60, staveBottom: 140 }, // spatium 20
+    ]
+    expect(getTickSpans([{ top: 0, bottom: 140 }], mixed)).toEqual([
+      { top: -5, bottom: 5 },
+      { top: 50, bottom: 70 },
     ])
   })
 
   it('returns nothing when there are no spans', () => {
-    expect(getTickSpans([], positions, 0.4)).toEqual([])
+    expect(getTickSpans([], positions)).toEqual([])
   })
 })
 
