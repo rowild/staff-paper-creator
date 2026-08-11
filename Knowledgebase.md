@@ -334,9 +334,39 @@ draws them by hand onto the render context, in `src/utils/barlines.js`.
 The reason is structural: a VexFlow `Barline` is a stave modifier, so it can
 only cross its own staff. It cannot span the gap between two staves. Every
 barline in this app needs to span — down a bracketed group, or down the whole
-system — so the drawing has to happen outside VexFlow. `App.vue` explicitly
-calls `stave.setBegBarType(Barline.type.NONE)` to suppress VexFlow's own left
-barline for exactly this reason. Do not "simplify" that away.
+system — so the drawing has to happen outside VexFlow.
+
+**Both edges must therefore be suppressed unconditionally:**
+
+```js
+stave.setBegBarType(Barline.type.NONE)
+stave.setEndBarType(Barline.type.NONE)
+```
+
+Do not "simplify" either of these away, and do not make them conditional.
+
+The end bar type was once suppressed only when the right barline was switched
+*off*. With it on, VexFlow kept drawing its default full-height `SINGLE` bar on
+every stave underneath the hand-drawn one. That was invisible for the `SINGLE`
+style because the two coincided exactly, so it survived review — but it made the
+`INVISIBLE` style still show barlines and the `TICK` style show full bars with
+ticks laid on top.
+
+Note for anyone verifying this in the DOM: VexFlow draws its barlines as
+**`<rect>`** elements, while `drawBarline` emits **`<path>`**. Counting only one
+kind will miss the other and give a false pass.
+
+### What VexFlow does and does not offer
+
+`BarlineType` is `SINGLE, DOUBLE, END, REPEAT_BEGIN, REPEAT_END, REPEAT_BOTH,
+NONE`. So:
+
+- **"no barline" is native** (`NONE`) — but only per stave, so it cannot express
+  "no spanning barline".
+- **there is no tick barline type.** VexFlow ships the SMuFL glyph `barlineTick`
+  (U+E039) in its glyph table, but nothing draws it as a barline.
+- **repeats are native and this app does not implement them** — the one place
+  VexFlow's barlines are ahead of the hand-drawn ones.
 
 ### `src/utils/barlines.js`
 

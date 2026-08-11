@@ -3075,10 +3075,18 @@ const drawStaves = () => {
           timeSignature: timeSignatureSpec,
         })
 
+        // Both edges suppress VexFlow's own barlines unconditionally. A VexFlow
+        // Barline is a stave modifier, so it can only cross its own staff and
+        // cannot span the gap to the next one — every barline this app draws has
+        // to span, so all of them are drawn by hand in barlines.js.
+        //
+        // The right edge used to be suppressed only when the right barline was
+        // switched off, which left VexFlow drawing a full-height SINGLE bar on
+        // every stave underneath ours. That was invisible for the SINGLE style
+        // because the two coincided, but it made the invisible style show
+        // barlines and the tick style show full bars with ticks on top.
         stave.setBegBarType(Barline.type.NONE)
-        if (!showRightBarline.value) {
-          stave.setEndBarType(Barline.type.NONE)
-        }
+        stave.setEndBarType(Barline.type.NONE)
 
         staveInstances.push(stave)
 
