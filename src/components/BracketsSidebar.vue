@@ -278,6 +278,17 @@
               />
               <span class="text-xs text-text-muted">px</span>
             </div>
+            <div class="mt-2 flex items-center gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer text-xs text-text-subtle">
+                <input
+                  type="checkbox"
+                  :checked="group.spansBarline !== false"
+                  class="w-3.5 h-3.5 rounded border-border-control text-accent focus:ring-accent"
+                  @change="updateGroupSpansBarline(group, $event.target.checked)"
+                />
+                Barlines span this group
+              </label>
+            </div>
             <div v-if="getConnectorVariantOptions(group).length > 0" class="mt-3 space-y-2">
               <div class="flex items-center gap-2">
                 <span class="text-xs text-text-subtle w-20">Bracket Type</span>
@@ -665,6 +676,14 @@ const updateGroupName = (group, newName) => {
 
 const updateGroupAbbreviation = (group, abbreviation) => {
   group.abbreviation = abbreviation
+  emit('update-group', group)
+}
+
+// handleUpdateGroup replaces the whole group with what it receives, so mutate
+// the group first and emit it entire. Emitting a partial patch would wipe every
+// other field.
+const updateGroupSpansBarline = (group, spansBarline) => {
+  group.spansBarline = spansBarline
   emit('update-group', group)
 }
 

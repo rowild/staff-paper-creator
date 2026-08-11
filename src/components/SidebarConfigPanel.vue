@@ -279,7 +279,8 @@
             && !hasBarlineSpanningGroup"
           class="text-[11px] leading-tight text-text-muted"
         >
-          No groups yet — no barlines will be drawn. Add a bracket, or choose Full score.
+          No bracket is set to span barlines, so none will be drawn. Choose Full score,
+          or tick “Barlines span this group” on a bracket.
         </p>
 
         <div v-if="showRightBarline" class="flex flex-col gap-2">
