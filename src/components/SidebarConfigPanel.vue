@@ -290,6 +290,19 @@
             :options="barlineStyleOptions"
             :columns="5"
           />
+          <p
+            v-if="finalBarlineAtEndOfScore"
+            class="text-[11px] leading-tight text-text-muted"
+          >
+            <template v-if="totalSystemCount <= 1">
+              The final bar below applies to this score's only system, so this style
+              is not used. Add a system, or switch the final bar off.
+            </template>
+            <template v-else>
+              The last system carries the final bar below; this style applies to the
+              other systems.
+            </template>
+          </p>
         </div>
 
         <SidebarToggleRow
