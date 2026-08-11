@@ -17,6 +17,14 @@
         Cancel
       </button>
       <button
+        v-if="secondaryLabel"
+        type="button"
+        class="rounded-md border border-border-control px-4 py-2 text-sm text-text-body transition-colors hover:bg-surface-muted"
+        @click="$emit('secondary')"
+      >
+        {{ secondaryLabel }}
+      </button>
+      <button
         type="button"
         class="rounded-md bg-danger-fill px-4 py-2 text-sm font-medium text-on-danger transition-colors hover:opacity-90"
         @click="$emit('confirm')"
@@ -47,7 +55,13 @@ defineProps({
     type: String,
     default: 'Confirm',
   },
+  // Optional middle action. Omit it and the dialog stays Cancel + Confirm,
+  // so existing callers are untouched.
+  secondaryLabel: {
+    type: String,
+    default: '',
+  },
 })
 
-defineEmits(['close', 'confirm'])
+defineEmits(['close', 'confirm', 'secondary'])
 </script>
