@@ -151,6 +151,7 @@ import {
   getBarlineSpans,
   getFullScoreSpan,
   getMeasureBarlineXs,
+  getTickSpans,
   resolveGroupSpansBarline,
   spreadMeasures,
 } from './utils/barlines.js'
@@ -3284,13 +3285,20 @@ const drawStaves = () => {
         drawBarline(overlayContext, measureX, spans, { style: BARLINE_STYLES.SINGLE })
       }
 
-      if (showRightBarline.value) {
-        const isLastSystem = isLastPage && sysIdx === allStaffPositions.length - 1
-        const style = finalBarlineAtEndOfScore.value && isLastSystem
-          ? BARLINE_STYLES.FINAL
-          : rightBarlineStyle.value
+      // The final bar stands on its own: it marks the end of the piece, so it
+      // draws on the last system whether or not the right barline is switched
+      // on. When both apply it replaces the ordinary style rather than
+      // doubling up on it.
+      const isLastSystem = isLastPage && sysIdx === allStaffPositions.length - 1
+      const drawsFinalBar = finalBarlineAtEndOfScore.value && isLastSystem
+      const rightStyle = drawsFinalBar ? BARLINE_STYLES.FINAL : rightBarlineStyle.value
 
-        drawBarline(overlayContext, rightX, spans, { style })
+      if (drawsFinalBar || showRightBarline.value) {
+        const rightSpans = rightStyle === BARLINE_STYLES.TICK
+          ? getTickSpans(spans, staffPositions)
+          : spans
+
+        drawBarline(overlayContext, rightX, rightSpans, { style: rightStyle })
       }
     }
 

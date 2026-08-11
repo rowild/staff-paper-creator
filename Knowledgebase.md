@@ -355,11 +355,29 @@ canvas:
 - `getMeasureBarlineXs(leftX, width, count)` — the evenly spaced divider
   positions inside one system.
 - `drawBarline(ctx, x, spans, { style })` — merge-and-stroke, with
-  single/double/final styles.
+  invisible/tick/single/double/final styles.
+- `getTickSpans(spans, staffPositions, ratio)` — converts merged spans into one
+  short span per covered staff.
 
 **Style geometry rule:** the outermost stroke always sits at `dx: 0`, i.e. on
 the same x a single barline would use, and extra strokes are added to its left.
 This is why switching style never moves the line the default `SINGLE` draws.
+
+**Tick is a span transformation, not a drawing routine.** A tick hangs from each
+staff's own top line, so it cannot use the merged spans every other style
+shares — those deliberately run straight through the gaps between staves. The
+caller swaps in `getTickSpans(...)` and `drawBarline` then strokes them with the
+same single-stroke geometry `SINGLE` uses. Adding a style that behaves
+per-staff therefore needs no new drawing code, only a different span list.
+
+`INVISIBLE` has an empty stroke list, so it occupies a slot in the picker while
+drawing nothing. It exists so "no right barline except a final bar at the end"
+is one setting rather than a combination.
+
+**The final bar is independent of the right-barline toggle.** It marks the end
+of the piece, so it draws on the last system of the last page whether or not the
+right barline is switched on, and replaces that system's ordinary style rather
+than drawing on top of it.
 
 `resolveGroupSpansBarline(group)` defaults from connector type — true for
 `BRACKET` and `BRACE`, false for `SINGLE` and `DOUBLE`. That reproduces the

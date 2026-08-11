@@ -127,6 +127,8 @@ export const resolveGroupSpansBarline = (group = {}) => {
 }
 
 export const BARLINE_STYLES = Object.freeze({
+  INVISIBLE: 'invisible',
+  TICK: 'tick',
   SINGLE: 'single',
   DOUBLE: 'double',
   FINAL: 'final',
@@ -135,10 +137,20 @@ export const BARLINE_STYLES = Object.freeze({
 const THIN_WIDTH = 1.5
 const THICK_WIDTH = 4.5
 
+// How far a tick hangs below a staff's top line, as a fraction of staff height.
+// A staff is four spaces tall, so 0.4 is roughly 1.6 spaces.
+export const DEFAULT_TICK_RATIO = 0.4
+
 // Each stroke is { dx, width }. dx is measured from the barline's x, and the
 // outermost stroke always sits at dx 0 so switching style never moves the line
 // a single barline would have drawn.
+//
+// A tick uses the same single stroke as SINGLE — what makes it a tick is the
+// short spans it is handed, not a different stroke. INVISIBLE has no strokes,
+// so it occupies its slot in the picker while drawing nothing.
 const STYLE_STROKES = Object.freeze({
+  [BARLINE_STYLES.INVISIBLE]: [],
+  [BARLINE_STYLES.TICK]: [{ dx: 0, width: THIN_WIDTH }],
   [BARLINE_STYLES.SINGLE]: [{ dx: 0, width: THIN_WIDTH }],
   [BARLINE_STYLES.DOUBLE]: [
     { dx: -4, width: THIN_WIDTH },
@@ -149,6 +161,24 @@ const STYLE_STROKES = Object.freeze({
     { dx: 0, width: THICK_WIDTH },
   ],
 })
+
+// A tick hangs from each staff's own top line, so it cannot use the merged
+// spans other styles share — those run straight through the gaps between
+// staves. Convert them to one short span per staff the spans cover.
+export const getTickSpans = (spans = [], staffPositions = [], tickRatio = DEFAULT_TICK_RATIO) => {
+  if (spans.length === 0) return []
+
+  const ratio = Number.isFinite(Number(tickRatio)) ? Number(tickRatio) : DEFAULT_TICK_RATIO
+
+  return staffPositions
+    .filter((position) =>
+      spans.some((span) => position.staveTop >= span.top && position.staveBottom <= span.bottom)
+    )
+    .map((position) => ({
+      top: position.staveTop,
+      bottom: position.staveTop + (position.staveBottom - position.staveTop) * ratio,
+    }))
+}
 
 export const drawBarline = (
   ctx,

@@ -288,13 +288,14 @@
           <IconPickerRow
             v-model="rightBarlineStyle"
             :options="barlineStyleOptions"
-            :columns="3"
-          />
-          <SidebarToggleRow
-            v-model="finalBarlineAtEndOfScore"
-            label="Final bar at end of score"
+            :columns="5"
           />
         </div>
+
+        <SidebarToggleRow
+          v-model="finalBarlineAtEndOfScore"
+          label="Final bar at end of score"
+        />
       </div>
 
       <div class="flex flex-col gap-2">
@@ -564,6 +565,8 @@ export default defineComponent({
     const context = useSidebarPanelContext()
 
     const barlineStyleOptions = [
+      { value: 'invisible', label: 'Invisible barline', icon: BARLINE_STYLE_ICONS.invisible },
+      { value: 'tick', label: 'Tick barline', icon: BARLINE_STYLE_ICONS.tick },
       { value: 'single', label: 'Single barline', icon: BARLINE_STYLE_ICONS.single },
       { value: 'double', label: 'Double barline', icon: BARLINE_STYLE_ICONS.double },
       { value: 'final', label: 'Final barline', icon: BARLINE_STYLE_ICONS.final },

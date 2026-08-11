@@ -9,11 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Barline styles for the right barline — single, double, and final (thin +
-  thick) — chosen from an icon row. The outermost stroke sits on the same x a
-  single barline uses, so switching style never shifts the line.
-- "Final bar at end of score" toggle: the last system of the last page uses a
-  final barline regardless of the chosen style.
+- Barline styles for the right barline — invisible, tick, single, double, and
+  final (thin + thick) — chosen from an icon row. The outermost stroke sits on
+  the same x a single barline uses, so switching style never shifts the line.
+- The tick barline hangs a short stroke from each staff's own top line rather
+  than running through the gaps between staves, so it is drawn per staff and
+  not per group.
+- The invisible barline draws nothing, which makes "no right barline except a
+  final bar at the end" reachable in one setting.
+- "Final bar at end of score" toggle: the last system of the last page carries
+  a final barline. It works **independently of the Right barline toggle** — the
+  end of a piece is its own statement, not a variation on the right barline —
+  and replaces the ordinary style on that one system rather than doubling up.
 - Measures per system. Type a total into "Spread evenly over the whole score"
   and press Spread; the app divides it across the systems, giving the remainder
   to the earlier ones. Individual systems can be overridden by hand, and the

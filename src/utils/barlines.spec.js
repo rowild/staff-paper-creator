@@ -7,6 +7,7 @@ import {
   getFullScoreSpan,
   getGroupBarlineSpans,
   getMeasureBarlineXs,
+  getTickSpans,
   mergeSpans,
   resolveGroupSpansBarline,
   spreadMeasures,
@@ -197,6 +198,49 @@ describe('drawBarline', () => {
     drawBarline(ctx, 200, [], { style: BARLINE_STYLES.SINGLE })
 
     expect(ctx.calls.strokes).toBe(0)
+  })
+})
+
+describe('getTickSpans', () => {
+  it('returns a short stroke hanging from each covered staff top', () => {
+    const spans = [{ top: 0, bottom: 100 }]
+    expect(getTickSpans(spans, positions, 0.4)).toEqual([
+      { top: 0, bottom: 16 },
+      { top: 60, bottom: 76 },
+    ])
+  })
+
+  it('skips staves outside the spans', () => {
+    const spans = [{ top: 120, bottom: 220 }]
+    expect(getTickSpans(spans, positions, 0.5)).toEqual([
+      { top: 120, bottom: 140 },
+      { top: 180, bottom: 200 },
+    ])
+  })
+
+  it('returns nothing when there are no spans', () => {
+    expect(getTickSpans([], positions, 0.4)).toEqual([])
+  })
+})
+
+describe('drawBarline with the new styles', () => {
+  const spans = [{ top: 0, bottom: 100 }]
+
+  it('draws nothing at all for an invisible barline', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, spans, { style: BARLINE_STYLES.INVISIBLE })
+
+    expect(ctx.calls.strokes).toBe(0)
+    expect(ctx.calls.moveTo).toEqual([])
+  })
+
+  it('draws a tick as a single thin stroke over whatever spans it is given', () => {
+    const ctx = createStubContext()
+    drawBarline(ctx, 200, [{ top: 0, bottom: 16 }], { style: BARLINE_STYLES.TICK })
+
+    expect(ctx.calls.moveTo).toEqual([[200, 0]])
+    expect(ctx.calls.lineTo).toEqual([[200, 16]])
+    expect(ctx.calls.lineWidths).toEqual([1.5])
   })
 })
 

@@ -3,11 +3,15 @@
 ## Completed Features ✅
 
 ### Unreleased — barlines
-- [x] Barline styles for the right barline (single, double, final) chosen from
-  an icon row; the outermost stroke sits on the single-barline x so switching
-  style never shifts the line
+- [x] Barline styles for the right barline (invisible, tick, single, double,
+  final) chosen from an icon row; the outermost stroke sits on the
+  single-barline x so switching style never shifts the line
+- [x] Tick barline drawn per staff, hanging 0.4 of the staff height from each
+  staff's own top line instead of running through the gaps between staves
+- [x] Invisible barline style, making "nothing except a final bar at the end"
+  reachable in one setting
 - [x] "Final bar at end of score" toggle, applied to the last system of the
-  last page only
+  last page, working independently of the Right barline toggle
 - [x] Measures per system: a score-wide total spread across the systems, with
   the remainder going to the earlier ones
 - [x] Per-system measure overrides, with a three-way dialog on re-spread
